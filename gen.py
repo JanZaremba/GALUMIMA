@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Generátor "Obraz z ikonek" — standalone, jen standardní knihovna Pythonu.
-Každou minutu: přečte příkon ze Shelly -> průhlednost ikony, nakreslí jednu
-procedurální ikonu do FHD plátna, uloží current.png (+ stav pro přežití vypnutí).
-Ve 22:00 udělá otisk do galerie/. Žádný Pillow, žádné systémové balíky.
+Generátor vrstvené mozaiky GALUMIMA. Model navrhuje vzor a barvu,
+příkon ze Shelly ovlivňuje krytí. Každá dokončená vrstva má vlastní
+snímek a záznamy o dlaždicích. Večer vzniká samostatný denní otisk.
 """
 import os, sys, json, time, math, random, struct, zlib, gzip, urllib.request, argparse, datetime
 
