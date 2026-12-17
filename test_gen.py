@@ -1,3 +1,5 @@
+import json
+import subprocess
 import os
 import sys
 import tempfile
@@ -7,6 +9,21 @@ from pathlib import Path
 
 
 class GalleryTest(unittest.TestCase):
+    def test_demo_resume(self):
+        with tempfile.TemporaryDirectory() as output:
+            for count in (1, 2):
+                subprocess.run([sys.executable, str(Path(__file__).with_name("gen.py")),
+                                "--demo", "1"], check=True,
+                               env=dict(os.environ, GALERIE_OUT=output))
+                root = Path(output)
+                status = json.loads((root / "status.json").read_text())
+                records = json.loads((root / "tiles.json").read_text())["items"]
+                self.assertTrue(status["simulated"])
+                self.assertEqual(status["icons"], count)
+                self.assertEqual(len(records), count)
+                self.assertEqual(records[-1]["x"], (count - 1) * 42)
+                self.assertEqual(records[-1]["layer"], 1)
+
     def test_layers(self):
         with tempfile.TemporaryDirectory() as output, patch.dict(os.environ, GALERIE_OUT=output):
             import gen as g

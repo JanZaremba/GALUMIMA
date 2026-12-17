@@ -231,10 +231,6 @@ def render_tile(col,row,g,c1,v,offx,offy):     # LEVNÉ: jen vykreslení do plá
         for tx in range(TILE):
             put(bx+tx, by+ty, fg if gr[tx*GRID//TILE] else bg, alpha)
 
-def draw_icon(col,row,v,offx,offy):            # zpětná kompatibilita (demo): generuj + vykresli
-    g,c1,_=generate_tile(); render_tile(col,row,g,c1,v,offx,offy)
-
-# ---- PNG zápis (jen zlib) ----
 def write_png(path, w, h, buf):
     def chunk(typ,data):
         return struct.pack(">I",len(data))+typ+data+struct.pack(">I",zlib.crc32(typ+data)&0xffffffff)
@@ -272,10 +268,6 @@ def read_shelly():                         # REÁLNÉ měření: (příkon W, ce
     except Exception as exc:
         print("Chyba měření nebo modelu:",exc,file=sys.stderr)
         return None, None
-def read_power():
-    return read_shelly()[0]
-
-# ---- stav ----
 st={"idx":0,"layer":1,"offx":0,"offy":0,"icons":0,"wh":0.0,"snap_day":"","grids":[],"e0":None}
 tiles={}                                       # rodokmeny: klíč = buňka (str), hodnota = záznam dlaždice
 def save_state():
@@ -359,8 +351,8 @@ def read_cpu_temp():
         print("Chyba měření nebo modelu:",exc,file=sys.stderr)
         return None
 
-def write_status(extra):
-    s={"extra_w":None if extra is None else round(extra,1),"wh":round(st["wh"],3),
+def write_status(extra, simulated=False):
+    s={"simulated":simulated,"extra_w":None if extra is None else round(extra,1),"wh":round(st["wh"],3),
        "czk":round(st["wh"]/1000*TARIFF,5),"icons":st["icons"],
        "run_min":int(st.get("runtime",0)//60),"layer":st["layer"],"cpu_c":read_cpu_temp(),"ts":int(time.time())}
     with open(os.path.join(OUT,"status.json")+".tmp","w") as f: json.dump(s,f)
@@ -390,16 +382,26 @@ def power_to_v(p):
     if p is None: return sim_value()
     return max(0.0,min(1.0,(p-10.0)/20.0))   # 10 W -> 0, 30 W -> 1 (laditelné)
 
-def step():
-    if st["idx"]>=TOTAL:
-        finish_layer()
-    cell=st["idx"]; st["idx"]+=1
-    p=read_power(); v=power_to_v(p)
-    draw_icon(cell%COLS, cell//COLS, v, st["offx"], st["offy"])
-    st["icons"]+=1
-    loadW=3.6+random.random()*1.0; genS=2+random.random()*3
-    st["wh"]+=loadW*genS/3600.0
-    return loadW
+def draw_next(simulate):
+    """Use the same visible cells, offsets and provenance in demo and live mode."""
+    while True:
+        if st["idx"]>=PTOTAL:
+            finish_layer()
+        cell=st["idx"]
+        col=cell%PCOLS-1; row=cell//PCOLS-1          # rozšířená mřížka vč. prstence za okrajem
+        bx=col*TILE+st["offx"]; by=row*TILE+st["offy"]
+        if bx>=W or bx+TILE<=0 or by>=H or by+TILE<=0:  # úplně mimo plátno -> přeskoč, žádný model
+            st["idx"]+=1; continue
+        g,c1,tmeta=generate_tile()                    # vygeneruj JEDNU dlaždici (+ rodokmen) -> hned se zobrazí
+        st["idx"]+=1
+        p,etot=read_shelly()                          # REÁLNÉ měření: příkon (W) + HW počítadlo (Wh)
+        if p is not None:
+            st["last_power"]=p
+        v=sim_value() if simulate else power_to_v(st.get("last_power",20.0))
+        render_tile(col, row, g, c1, v, st["offx"], st["offy"])
+        st["icons"]+=1
+        record_tile(cell, bx, by, tmeta, p, v)        # zapiš rodokmen dlaždice (kdy/jak/proč)
+        return p,etot
 
 def main():
     ap=argparse.ArgumentParser()
@@ -415,8 +417,8 @@ def main():
     load_state()
     if a.demo:
         USE_SHELLY=False; USE_MODEL=False   # demo: rychlé, bez sítě i bez modelu
-        for _ in range(a.demo): step()
-        write_png(os.path.join(OUT,"current.png"),W,H,fb); write_status(0); save_state()
+        for _ in range(a.demo): draw_next(True)
+        write_png(os.path.join(OUT,"current.png"),W,H,fb); write_tiles(); write_status(None, True); save_state()
         if not os.listdir(GAL): snapshot()
         update_gallery_json()
         print("demo hotovo: icons=%d layer=%d -> %s"%(st["icons"],st["layer"],OUT)); return
@@ -426,28 +428,13 @@ def main():
     started=time.monotonic()
     elapsed=st.get("runtime",0)
     while True:
-        if st["idx"]>=PTOTAL:
-            finish_layer()
-        cell=st["idx"]
-        col=cell%PCOLS-1; row=cell//PCOLS-1          # rozšířená mřížka vč. prstence za okrajem
-        bx=col*TILE+st["offx"]; by=row*TILE+st["offy"]
-        if bx>=W or bx+TILE<=0 or by>=H or by+TILE<=0:  # úplně mimo plátno -> přeskoč, žádný model
-            st["idx"]+=1; continue
         deadline=time.monotonic()+a.interval
-        g,c1,tmeta=generate_tile()                    # vygeneruj JEDNU dlaždici (+ rodokmen) -> hned se zobrazí
-        st["idx"]+=1
-        p,etot=read_shelly()                          # REÁLNÉ měření: příkon (W) + HW počítadlo (Wh)
-        if p is not None:
-            st["last_power"]=p
-        v=sim_value() if a.sim else power_to_v(st.get("last_power",20.0))
-        render_tile(col, row, g, c1, v, st["offx"], st["offy"])
-        st["icons"]+=1
-        record_tile(cell, bx, by, tmeta, p, v)        # zapiš rodokmen dlaždice (kdy/jak/proč)
+        p,etot=draw_next(a.sim)
         meter(etot)
         st["runtime"]=elapsed+time.monotonic()-started
         save_state()
         write_png(os.path.join(OUT,"current.png"),W,H,fb)
-        write_status(p); write_tiles()
+        write_tiles(); write_status(p, a.sim)
         today=datetime.date.today().isoformat()
         if datetime.datetime.now().hour>=SNAP_HOUR and st["snap_day"]!=today:
             snapshot(); st["snap_day"]=today; save_state()

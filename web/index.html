@@ -109,13 +109,13 @@
     <figure class="label">
       <div class="live">
         <span class="extra" id="wExtra">–&nbsp;W</span>
-        <span class="live-lbl">okamžitý příkon</span>
+        <span class="live-lbl" id="powerLabel">okamžitý příkon</span>
       </div>
       <div class="meta">
         <span>jádro&nbsp;<b id="cTemp">–</b>&nbsp;°C</span>
         <span><b id="cCount">0</b>&nbsp;dlaždic</span>
         <span>vrstva <b id="layer">–</b></span>
-        <span>od aktualizace v provozu&nbsp;<b id="cRun">0 min</b></span>
+        <span>doba provozu&nbsp;<b id="cRun">0 min</b></span>
         <span><b id="cWh">0,000</b>&nbsp;Wh</span>
         <span><b id="cCzk">0,00000</b>&nbsp;Kč</span>
       </div>
@@ -143,13 +143,20 @@
   var $=function(i){return document.getElementById(i);};
   function cz(n,d){return n.toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d});}
   function runStr(m){var d=Math.floor(m/1440),h=Math.floor((m%1440)/60),mm=m%60,o='';if(d)o+=d+' d ';if(d||h)o+=h+' h ';return o+mm+' min';}
-  var art=$('art');
+  var art=$('art'), lastFrame='', lastGallery='';
+  art.onerror=function(){ lastFrame=''; };
   function refreshImg(){ art.src='out/current.png?t='+Date.now(); }
   async function refreshStatus(){
     try{ var s=await (await fetch('out/status.json?t='+Date.now())).json();
+      var frame=s.ts+'-'+s.icons;
+      if(frame!==lastFrame){
+        lastFrame=frame;
+        refreshImg(); refreshTiles();
+      }
       $('layer').textContent=s.layer;
+      $('powerLabel').textContent=s.simulated?'ukázka bez měřiče':'okamžitý příkon';
       var busy=s.extra_w>20;                  // zvýšený odběr (např. při generování)
-      $('wExtra').innerHTML=s.extra_w==null?'měření nedostupné':cz(s.extra_w,1)+'&nbsp;W';
+      $('wExtra').innerHTML=s.simulated?'Simulace':s.extra_w==null?'měření nedostupné':cz(s.extra_w,1)+'&nbsp;W';
       $('wExtra').className='extra'+(busy?' busy':'');
       $('cWh').textContent=cz(s.wh||0,3); $('cCzk').textContent=cz(s.czk||0,5);
       $('cCount').textContent=(s.icons||0).toLocaleString('cs-CZ'); $('cRun').textContent=runStr(s.run_min||0);
@@ -158,16 +165,19 @@
   }
   async function refreshGallery(){
     try{ var g=await (await fetch('out/gallery.json?t='+Date.now())).json(); var el=$('gallery');
+      var fingerprint=JSON.stringify(g);
+      if(fingerprint===lastGallery)return;
+      lastGallery=fingerprint;
       if(!g.length){el.hidden=true;return;} el.hidden=false; el.innerHTML='';
       g.forEach(function(it){ var f=document.createElement('figure');
         var a=document.createElement('a'); a.href='out/'+it.file; a.download=it.file.split('/').pop(); a.title='uložit otisk';
-        var im=document.createElement('img'); im.src='out/'+it.file; a.appendChild(im);
+        var im=document.createElement('img'); im.alt=it.day; im.loading='lazy'; im.src='out/'+it.file; a.appendChild(im);
         var c=document.createElement('figcaption'); c.textContent=it.day; f.appendChild(a); f.appendChild(c); el.appendChild(f); });
     }catch(e){}
   }
   // --- rodokmen dlaždic: po najetí myší malá kartička (kdy / jak / proč) ---
   var tilesData=null, ped=$('ped');
-  async function refreshTiles(){ try{ tilesData=await (await fetch('out/tiles.json?t='+Date.now())).json(); }catch(e){} }
+  async function refreshTiles(){ try{ tilesData=await (await fetch('out/tiles.json?t='+Date.now())).json(); }catch(e){lastFrame="";} }
   function hexRgb(h){return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)];}
   function shc(rgb,f){return 'rgb('+rgb.map(function(c){return Math.max(0,Math.min(255,Math.round(c*f)));}).join(',')+')';}
   function patGrid(gnum,h){
@@ -180,7 +190,7 @@
     $('pedN').textContent='#'+(it.n||0).toLocaleString('cs-CZ');
     patGrid(it.g,it.h); $('pedSw').style.background=it.h; $('pedC').textContent=it.c||'—';
     var orig=(it.s==='m')?('model'+(it.a>1?' · '+it.a+' pokusy':'')):'náhodný doplněk';
-    var rows=[['vznik',fmtTime(it.t)],['původ',orig],['odlišnost',Math.round(it.d/49*100)+' %'],
+    var rows=[['vrstva',Number(it.layer)||'—'],['vznik',fmtTime(it.t)],['původ',orig],['odlišnost',Math.round(it.d/49*100)+' %'],
       ['příkon',(it.w!=null)?cz(it.w,1)+' W':'—'],['sytost',Math.round((it.v!=null?it.v:0)*100)+' %']];
     $('pedMeta').innerHTML=rows.map(function(r){return '<div><span class="k">'+r[0]+'</span>'+r[1]+'</div>';}).join('');
     ped.hidden=false;
@@ -194,15 +204,22 @@
       if(px>=t.x&&px<t.x+T&&py>=t.y&&py<t.y+T&&(!best||t.n>best.n))best=t;}
     return best;
   }
-  art.addEventListener('mousemove',function(e){
+  function inspectTile(e){
     var r=art.getBoundingClientRect(); if(!r.width)return;
     var it=hitTest((e.clientX-r.left)*(1920/r.width),(e.clientY-r.top)*(1080/r.height));
     if(it)showPed(it,e.clientX,e.clientY); else ped.hidden=true;
-  });
+  }
+  art.addEventListener('mousemove',inspectTile);
+  art.addEventListener('click',inspectTile);
   art.addEventListener('mouseleave',function(){ped.hidden=true;});
+  document.addEventListener('click',function(e){if(e.target!==art)ped.hidden=true;});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')ped.hidden=true;});
 
-  refreshImg(); refreshStatus(); refreshGallery(); refreshTiles();
-  setInterval(refreshImg,2000); setInterval(refreshStatus,2000); setInterval(refreshGallery,8000); setInterval(refreshTiles,10000);
+  function update(){ if(!document.hidden){refreshStatus(); refreshGallery();} }
+  refreshStatus(); refreshGallery();
+  document.addEventListener('visibilitychange',update);
+  setInterval(function(){if(!document.hidden)refreshStatus();},5000);
+  setInterval(function(){if(!document.hidden)refreshGallery();},30000);
 })();
 </script>
 </body>
