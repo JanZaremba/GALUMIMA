@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galerie umělé imaginace</title>
+<style>
+  :root{
+    --wall:#f4f2ec; --wall2:#ece9e1;
+    --ink:#1c1b18; --muted:#6c6a62; --faint:#9b998f;
+    --gold:#9a7b33; --green:#5a7a3a; --orange:#c05a2b; --frame:#26241f;
+    --sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,'Times New Roman',serif;
+  }
+  *{box-sizing:border-box}
+  html,body{min-height:100%}
+  body{margin:0;color:var(--ink);font-family:var(--sans);
+    background:radial-gradient(1200px 760px at 50% -8%,#fcfbf7,var(--wall) 58%,var(--wall2));
+    display:flex;flex-direction:column;align-items:center;
+    padding:clamp(24px,5vw,66px) 20px;gap:clamp(20px,3.2vw,36px);image-rendering:pixelated}
+  .wrap{width:100%;max-width:1100px;display:flex;flex-direction:column;align-items:center;gap:clamp(18px,2.8vw,32px)}
+
+  /* honosný nadpis */
+  .topbar{width:100%;display:flex;justify-content:flex-end;margin-bottom:-8px}
+  .topbar .g{font-family:var(--serif);font-size:22px;color:var(--gold);text-decoration:none;
+    line-height:1;border-bottom:1px solid rgba(154,123,51,.45);padding-bottom:1px}
+  .topbar .g:hover{border-bottom-color:var(--gold)}
+  .source{display:inline-flex;align-items:center;gap:7px;color:var(--muted);
+    padding:10px 8px;font-size:13px;text-decoration:none}
+  .source:hover,.source:focus-visible{color:var(--ink);text-decoration:underline}
+  .hero{text-align:center}
+  .hero .kicker{text-transform:uppercase;letter-spacing:.32em;font-size:12px;font-weight:600;
+    color:var(--gold);margin:0 0 12px}
+  .hero .kicker .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);
+    margin-right:9px;vertical-align:middle;animation:pulse 2.4s ease-out infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(74,143,60,.45)}
+    70%{box-shadow:0 0 0 7px rgba(74,143,60,0)}100%{box-shadow:0 0 0 0 rgba(74,143,60,0)}}
+  .hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,5.2vw,52px);
+    line-height:1.05;letter-spacing:.01em;margin:0;color:var(--ink)}
+  .hero .tag{font-family:var(--serif);font-style:italic;color:var(--muted);
+    font-size:clamp(15px,1.9vw,19px);line-height:1.5;max-width:720px;margin:14px auto 0}
+
+  /* plátno na stěně */
+  .frame{margin:0;max-width:1040px;width:100%}
+  .canvas{background:#0c0d12;line-height:0;border-radius:3px;
+    box-shadow:0 30px 70px -30px rgba(28,27,24,.45),0 3px 10px rgba(28,27,24,.09)}
+  img#art{width:100%;height:auto;display:block;background:#0c0d12;image-rendering:pixelated;border-radius:3px}
+
+  /* muzejní popisek s živými údaji */
+  .label{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px}
+  .label .live{display:flex;flex-direction:column;align-items:center;gap:3px}
+  .label .extra{font-family:var(--serif);font-size:clamp(28px,4vw,38px);font-weight:600;color:var(--green);
+    line-height:1;font-variant-numeric:tabular-nums}
+  .label .extra.busy{color:var(--orange)}
+  .label .live-lbl{text-transform:uppercase;letter-spacing:.24em;font-size:10.5px;font-weight:600;color:var(--faint)}
+  .label .meta{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:8px 24px;
+    font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums;max-width:660px;
+    padding-top:13px;border-top:1px solid rgba(28,27,24,.1)}
+  .label .meta b{color:var(--ink);font-weight:600}
+
+  /* muzejní popisek */
+  .about{font-family:var(--serif);font-size:clamp(15px,1.75vw,18px);line-height:1.65;
+    color:var(--muted);max-width:760px;text-align:center;margin:0}
+  .about b{color:var(--ink);font-weight:600}
+
+  /* pás otisků */
+  .gallery{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;max-width:100%}
+  .gallery[hidden]{display:none}
+  .gallery a{display:block}
+  .gallery img{height:66px;display:block;image-rendering:pixelated;border:1px solid rgba(0,0,0,.15);background:#0c0d12}
+  .gallery a:hover img{border-color:var(--gold)}
+  .gallery figcaption{font-size:11px;color:var(--faint);text-align:center;margin-top:3px}
+  figure{margin:0;flex:none}
+
+  /* rodokmen dlaždice (po najetí myší) */
+  .ped{position:fixed;z-index:60;pointer-events:none;max-width:244px;
+    background:rgba(250,248,242,.90);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+    border:1px solid rgba(28,27,24,.14);border-radius:7px;
+    box-shadow:0 16px 36px -16px rgba(28,27,24,.5),0 2px 6px rgba(28,27,24,.08);
+    padding:12px 14px 11px;color:var(--ink);font-size:12.5px;line-height:1.5}
+  .ped[hidden]{display:none}
+  .ped .ped-head{display:flex;align-items:baseline;gap:8px;margin-bottom:9px}
+  .ped .ped-n{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1}
+  .ped .ped-sub{text-transform:uppercase;letter-spacing:.22em;font-size:9.5px;color:var(--faint)}
+  .ped .ped-mid{display:flex;align-items:center;gap:13px;margin-bottom:10px}
+  .ped .ped-grid{display:grid;grid-template-columns:repeat(7,4px);grid-auto-rows:4px;gap:1px;flex:none;
+    padding:4px;background:#0c0d12;border-radius:3px}
+  .ped .ped-grid i{display:block;width:4px;height:4px;border-radius:1px}
+  .ped .ped-col{display:flex;align-items:center;gap:7px}
+  .ped .ped-sw{width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.18);flex:none}
+  .ped .ped-meta{display:flex;flex-direction:column;gap:3px;padding-top:9px;
+    border-top:1px solid rgba(28,27,24,.1);color:var(--muted);font-variant-numeric:tabular-nums}
+  .ped .ped-meta .k{display:inline-block;min-width:66px;color:var(--faint)}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    
+
+    <header class="hero">
+      <p class="kicker"><span class="dot"></span>Strojová tvorba v přímém přenosu</p>
+      <h1>Galerie umělé imaginace</h1>
+    </header>
+
+    <figure class="frame">
+      <div class="canvas"><img id="art" alt="obraz z ikonek" width="1920" height="1080"></div>
+    </figure>
+
+    <figure class="label">
+      <div class="live">
+        <span class="extra" id="wExtra">–&nbsp;W</span>
+        <span class="live-lbl">okamžitý příkon</span>
+      </div>
+      <div class="meta">
+        <span>jádro&nbsp;<b id="cTemp">–</b>&nbsp;°C</span>
+        <span><b id="cCount">0</b>&nbsp;dlaždic</span>
+        <span>vrstva <b id="layer">–</b></span>
+        <span>od aktualizace v provozu&nbsp;<b id="cRun">0 min</b></span>
+        <span><b id="cWh">0,000</b>&nbsp;Wh</span>
+        <span><b id="cCzk">0,00000</b>&nbsp;Kč</span>
+      </div>
+    </figure>
+
+    <p class="about">Zhruba jednou za minutu přibude dlaždice, kterou tu navrhuje model Gemma 270M. Její sytost vychází z příkonu měřeného zásuvkou Shelly. Po zaplnění plátna se mřížka posune a nová vrstva se prolíná s předchozími. Každou dokončenou vrstvu ukládáme zvlášť. Ve 22 hodin vzniká také denní otisk.</p>
+
+    <div class="gallery" id="gallery" hidden></div>
+    <a class="source" href="https://github.com/JanZaremba/GALUMIMA" target="_blank" rel="noopener noreferrer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
+      Zdrojový kód na GitHubu
+    </a>
+  </div>
+
+  <div class="ped" id="ped" hidden>
+    <div class="ped-head"><span class="ped-n" id="pedN">#0</span><span class="ped-sub">dílek</span></div>
+    <div class="ped-mid">
+      <div class="ped-grid" id="pedGrid"></div>
+      <div class="ped-col"><span class="ped-sw" id="pedSw"></span><span id="pedC">—</span></div>
+    </div>
+    <div class="ped-meta" id="pedMeta"></div>
+  </div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i);};
+  function cz(n,d){return n.toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d});}
+  function runStr(m){var d=Math.floor(m/1440),h=Math.floor((m%1440)/60),mm=m%60,o='';if(d)o+=d+' d ';if(d||h)o+=h+' h ';return o+mm+' min';}
+  var art=$('art');
+  function refreshImg(){ art.src='out/current.png?t='+Date.now(); }
+  async function refreshStatus(){
+    try{ var s=await (await fetch('out/status.json?t='+Date.now())).json();
+      $('layer').textContent=s.layer;
+      var busy=s.extra_w>20;                  // zvýšený odběr (např. při generování)
+      $('wExtra').innerHTML=s.extra_w==null?'měření nedostupné':cz(s.extra_w,1)+'&nbsp;W';
+      $('wExtra').className='extra'+(busy?' busy':'');
+      $('cWh').textContent=cz(s.wh||0,3); $('cCzk').textContent=cz(s.czk||0,5);
+      $('cCount').textContent=(s.icons||0).toLocaleString('cs-CZ'); $('cRun').textContent=runStr(s.run_min||0);
+      $('cTemp').textContent=(s.cpu_c!=null)?cz(s.cpu_c,1):'–';
+    }catch(e){}
+  }
+  async function refreshGallery(){
+    try{ var g=await (await fetch('out/gallery.json?t='+Date.now())).json(); var el=$('gallery');
+      if(!g.length){el.hidden=true;return;} el.hidden=false; el.innerHTML='';
+      g.forEach(function(it){ var f=document.createElement('figure');
+        var a=document.createElement('a'); a.href='out/'+it.file; a.download=it.file.split('/').pop(); a.title='uložit otisk';
+        var im=document.createElement('img'); im.src='out/'+it.file; a.appendChild(im);
+        var c=document.createElement('figcaption'); c.textContent=it.day; f.appendChild(a); f.appendChild(c); el.appendChild(f); });
+    }catch(e){}
+  }
+  // --- rodokmen dlaždic: po najetí myší malá kartička (kdy / jak / proč) ---
+  var tilesData=null, ped=$('ped');
+  async function refreshTiles(){ try{ tilesData=await (await fetch('out/tiles.json?t='+Date.now())).json(); }catch(e){} }
+  function hexRgb(h){return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)];}
+  function shc(rgb,f){return 'rgb('+rgb.map(function(c){return Math.max(0,Math.min(255,Math.round(c*f)));}).join(',')+')';}
+  function patGrid(gnum,h){
+    var el=$('pedGrid'); el.innerHTML=''; var rgb=hexRgb(h), fg=shc(rgb,1.14), bg=shc(rgb,0.5), g=BigInt(gnum);
+    for(var i=0;i<49;i++){ var c=document.createElement('i'); c.style.background=(((g>>BigInt(48-i))&1n)===1n)?fg:bg; el.appendChild(c); }
+  }
+  function fmtTime(t){var d=new Date(t*1000);
+    return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' · '+d.getDate()+'. '+(d.getMonth()+1)+'.';}
+  function showPed(it,cx,cy){
+    $('pedN').textContent='#'+(it.n||0).toLocaleString('cs-CZ');
+    patGrid(it.g,it.h); $('pedSw').style.background=it.h; $('pedC').textContent=it.c||'—';
+    var orig=(it.s==='m')?('model'+(it.a>1?' · '+it.a+' pokusy':'')):'náhodný doplněk';
+    var rows=[['vznik',fmtTime(it.t)],['původ',orig],['odlišnost',Math.round(it.d/49*100)+' %'],
+      ['příkon',(it.w!=null)?cz(it.w,1)+' W':'—'],['sytost',Math.round((it.v!=null?it.v:0)*100)+' %']];
+    $('pedMeta').innerHTML=rows.map(function(r){return '<div><span class="k">'+r[0]+'</span>'+r[1]+'</div>';}).join('');
+    ped.hidden=false;
+    var w=ped.offsetWidth||232,h=ped.offsetHeight||176,x=cx+16,y=cy+16;
+    if(x+w>innerWidth-8)x=cx-w-16; if(y+h>innerHeight-8)y=cy-h-16;
+    ped.style.left=Math.max(8,x)+'px'; ped.style.top=Math.max(8,y)+'px';
+  }
+  function hitTest(px,py){
+    if(!tilesData||!tilesData.items)return null; var it=tilesData.items,T=tilesData.tile,best=null;
+    for(var i=0;i<it.length;i++){var t=it[i];
+      if(px>=t.x&&px<t.x+T&&py>=t.y&&py<t.y+T&&(!best||t.n>best.n))best=t;}
+    return best;
+  }
+  art.addEventListener('mousemove',function(e){
+    var r=art.getBoundingClientRect(); if(!r.width)return;
+    var it=hitTest((e.clientX-r.left)*(1920/r.width),(e.clientY-r.top)*(1080/r.height));
+    if(it)showPed(it,e.clientX,e.clientY); else ped.hidden=true;
+  });
+  art.addEventListener('mouseleave',function(){ped.hidden=true;});
+
+  refreshImg(); refreshStatus(); refreshGallery(); refreshTiles();
+  setInterval(refreshImg,2000); setInterval(refreshStatus,2000); setInterval(refreshGallery,8000); setInterval(refreshTiles,10000);
+})();
+</script>
+</body>
+</html>
