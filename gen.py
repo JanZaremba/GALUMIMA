@@ -361,6 +361,8 @@ def write_status(extra, simulated=False):
     s={"simulated":simulated,"extra_w":None if extra is None else round(extra,1),"wh":round(st["wh"],3),
        "czk":round(st["wh"]/1000*TARIFF,5),"icons":st["icons"],
        "run_min":int(st.get("runtime",0)//60),"layer":st["layer"],"cpu_c":read_cpu_temp(),"ts":int(time.time())}
+    s["energy_since"]=st.get("energy_since")
+    s["tariff_czk_kwh"]=TARIFF
     if "runtime" in st:
         s["recorded_min"]=int((st["runtime"]+st.get("history_seconds",0))//60)
         s["timed_from"]=st.get("timed_from")

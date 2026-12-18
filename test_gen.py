@@ -9,6 +9,19 @@ from pathlib import Path
 
 
 class GalleryTest(unittest.TestCase):
+    def test_energy_resume(self):
+        import gen as g
+        with tempfile.TemporaryDirectory() as output, patch.object(g,"OUT",output), patch.dict(g.st):
+            g.st.update(last_wh=1000.0, wh=0.0, energy_since="2026-12-16T13:50:02+01:00")
+            for total in (1038.764,None,1363.705,1363.705):
+                g.meter(total)
+            g.write_status(None)
+            status=json.loads((Path(output)/"status.json").read_text())
+            self.assertEqual(status["wh"],363.705)
+            self.assertEqual(status["czk"],2.18223)
+            self.assertEqual(status["energy_since"],g.st["energy_since"])
+            self.assertEqual(status["tariff_czk_kwh"],6)
+
     def test_recorded_time(self):
         import gen as g
         with tempfile.TemporaryDirectory() as output, patch.object(g,"OUT",output), patch.dict(g.st):
@@ -40,6 +53,8 @@ class GalleryTest(unittest.TestCase):
     def test_layers(self):
         with tempfile.TemporaryDirectory() as output, patch.dict(os.environ, GALERIE_OUT=output):
             import gen as g
+            import importlib
+            importlib.reload(g)
             self.assertEqual(g.OUT, output)
             Path(g.GAL).mkdir()
             g.fb[0] = 123

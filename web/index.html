@@ -58,14 +58,6 @@
     padding-top:13px;border-top:1px solid rgba(28,27,24,.1)}
   .label .meta b{color:var(--ink);font-weight:600}
 
-  .duration{max-width:100%;text-align:center}
-  .duration summary{cursor:pointer;list-style:none;padding:4px 0}
-  .duration summary::-webkit-details-marker{display:none}
-  .duration summary::after{content:"＋";margin-left:.4em;color:var(--muted);font-size:.85em}
-  .duration[open] summary::after{content:"−"}
-  .duration summary:hover b,.duration summary:focus-visible b{color:var(--orange)}
-  .duration p{max-width:34ch;margin:.5em auto;font:italic 16px/1.5 var(--serif)}
-
   /* muzejní popisek */
   .about{font-family:var(--serif);font-size:clamp(15px,1.75vw,18px);line-height:1.65;
     color:var(--muted);max-width:760px;text-align:center;margin:0}
@@ -123,12 +115,9 @@
         <span>jádro&nbsp;<b id="cTemp">–</b>&nbsp;°C</span>
         <span><b id="cCount">0</b>&nbsp;dlaždic</span>
         <span>vrstva <b id="layer">–</b></span>
-        <details class="duration">
-          <summary>doložený čas&nbsp;<span id="cApprox" hidden>cca.&nbsp;</span><b id="cRun">–</b></summary>
-          <p id="runNote">Čekáme na údaje o tvorbě.</p>
-        </details>
-        <span><b id="cWh">0,000</b>&nbsp;Wh</span>
-        <span><b id="cCzk">0,00000</b>&nbsp;Kč</span>
+        <span>doložený čas&nbsp;<span id="cApprox" hidden>cca.&nbsp;</span><b id="cRun">–</b></span>
+        <span>spotřeba <b id="cWh">–</b>&nbsp;kWh</span>
+        <span>cena cca. <b id="cCzk">–</b>&nbsp;Kč</span>
       </div>
     </figure>
 
@@ -169,14 +158,13 @@
       var busy=s.extra_w>20;                  // zvýšený odběr (např. při generování)
       $('wExtra').innerHTML=s.simulated?'Simulace':s.extra_w==null?'měření nedostupné':cz(s.extra_w,1)+'&nbsp;W';
       $('wExtra').className='extra'+(busy?' busy':'');
-      $('cWh').textContent=cz(s.wh||0,3); $('cCzk').textContent=cz(s.czk||0,5);
+      $('cWh').textContent=Number.isFinite(s.wh)?cz(s.wh/1000,3):'–';
+      $('cCzk').textContent=Number.isFinite(s.czk)?cz(s.czk,2):'–';
       $('cCount').textContent=(s.icons||0).toLocaleString('cs-CZ'); 
       var measured=Number.isSafeInteger(s.recorded_min) && s.recorded_min>=0;
       var minutes=s.recorded_min;
       $('cApprox').hidden=!measured;
       $('cRun').textContent=measured?runStr(minutes<5?minutes:Math.round(minutes/5)*5):'–';
-      $('runNote').textContent=measured?'Generátor běžel nejméně '+runStr(minutes)+' včetně přestávek mezi dlaždicemi.'+
-        (s.timed_from?' Od dlaždice č. '+s.timed_from+' čas měříme průběžně. Starší záznamy jsou neúplné.':''):'Čas zatím není k dispozici.';
       $('cTemp').textContent=(s.cpu_c!=null)?cz(s.cpu_c,1):'–';
     }catch(e){}
   }
