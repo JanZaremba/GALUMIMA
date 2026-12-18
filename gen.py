@@ -6,6 +6,13 @@ příkon ze Shelly ovlivňuje krytí. Každá dokončená vrstva má vlastní
 snímek a záznamy o dlaždicích. Večer vzniká samostatný denní otisk.
 """
 import os, sys, json, time, math, random, struct, zlib, gzip, urllib.request, argparse, datetime
+# Pantone paleta (barvy laděné k sousedům). Kvůli pythonu -I přidáme cestu ke skriptu ručně.
+try:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import pantone as PT
+except Exception as _e:
+    PT = None
+    print("Pantone nedostupne, padam na stary vyber barev:", _e, file=sys.stderr)
 
 # ---- konfigurace ----
 W, H = 1920, 1080
@@ -195,7 +202,7 @@ def shade(rgb,f):
 
 # ---- model vybírá barvu dlaždice (z kultivované palety, anti-repeat) ----
 _col_hist=[]
-_last_color={"name":None}                     # jméno poslední zvolené barvy (pro rodokmen)
+_last_color={"name":None,"hue":None}          # jméno + odstín poslední barvy (pro rodokmen a sousedy)
 def color_prompt():                        # tohle jde do modelu pro výběr barvy (chat)
     names=list(COLORS)
     av=", ".join(_col_hist[-8:]) if _col_hist else "none"
@@ -224,10 +231,36 @@ def pick_color():
     _last_color["name"]=r
     return COLORS[r]
 
-def generate_tile():                           # DRAHÉ (model): vzor + barva + rodokmen, bez kreslení
-    g=model_grid(); c1=pick_color()
+def _neighbor_hues(col,row):                   # odstíny už hotových sousedů v TÉŽE vrstvě
+    out=[]
+    cell=(row+1)*PCOLS+(col+1)
+    for nc in (cell-1, cell-PCOLS, cell-PCOLS-1, cell-PCOLS+1):   # vlevo, nahoře, dvě horní diagonály
+        rec=tiles.get(str(nc))
+        if rec and rec.get("layer")==st["layer"] and rec.get("hue") is not None:
+            out.append(rec["hue"])
+    return out
+def _cmean(hs):                                # kruhový průměr odstínů
+    x=sum(math.cos(math.radians(h)) for h in hs); y=sum(math.sin(math.radians(h)) for h in hs)
+    return math.degrees(math.atan2(y,x))%360
+def pick_color_neighbors(col,row):             # barva laděná k sousedům (Pantone) + drift + fresh jumpy
+    if PT is None:
+        return pick_color()                    # pojistka: když Pantone chybí, starý výběr
+    hs=_neighbor_hues(col,row)
+    if hs and random.random()>0.05:
+        h0=(_cmean(hs)+random.uniform(-14,14))%360   # navázání na sousedy + malý drift
+    else:
+        h0=random.uniform(0,360)                     # start vrstvy / nová barevná oblast
+    sel,_base=PT.pick(h0,1)
+    name,rgb,hue=sel[0]
+    _last_color["name"]=name; _last_color["hue"]=round(hue,1)
+    _col_hist.append(name)
+    if len(_col_hist)>16: del _col_hist[0]
+    return tuple(int(c) for c in rgb)
+
+def generate_tile(col,row):                    # DRAHÉ (model): vzor + barva (dle sousedů) + rodokmen
+    g=model_grid(); c1=pick_color_neighbors(col,row)
     meta={"g":_bits(g),"s":_tmeta["src"],"a":_tmeta["tries"],"d":_tmeta["dist"],
-          "c":_last_color["name"],"h":"#%02x%02x%02x"%tuple(c1)}
+          "c":_last_color["name"],"h":"#%02x%02x%02x"%tuple(c1),"hue":_last_color.get("hue")}
     return g,c1,meta
 
 def render_tile(col,row,g,c1,v,offx,offy):     # LEVNÉ: jen vykreslení do plátna, žádný model
@@ -343,7 +376,7 @@ def tile_timestamp():
 def record_tile(cell,bx,by,m,p,v):             # ulož rodokmen právě vykreslené dlaždice
     tiles[str(cell)]={"layer":st["layer"],"k":str(cell),"n":st["icons"],"t":tile_timestamp(),
         "x":bx,"y":by,"g":m["g"],"s":m["s"],"a":m["a"],"d":m["d"],
-        "c":m["c"],"h":m["h"],"w":(round(p,1) if p is not None else None),"v":round(v,2)}
+        "c":m["c"],"h":m["h"],"hue":m.get("hue"),"w":(round(p,1) if p is not None else None),"v":round(v,2)}
 def write_tiles():                             # veřejný soubor pro viewer (bez tajností)
     data={"tile":TILE,"w":W,"h":H,"items":list(tiles.values())}
     with open(TILESJSON+".tmp","w") as f: json.dump(data,f,separators=(",",":"))
@@ -410,7 +443,7 @@ def draw_next(simulate):
         bx=col*TILE+st["offx"]; by=row*TILE+st["offy"]
         if bx>=W or bx+TILE<=0 or by>=H or by+TILE<=0:  # úplně mimo plátno -> přeskoč, žádný model
             st["idx"]+=1; continue
-        g,c1,tmeta=generate_tile()                    # vygeneruj JEDNU dlaždici (+ rodokmen) -> hned se zobrazí
+        g,c1,tmeta=generate_tile(col,row)             # vygeneruj JEDNU dlaždici (+ rodokmen) -> hned se zobrazí
         st["idx"]+=1
         p,etot=read_shelly()                          # REÁLNÉ měření: příkon (W) + HW počítadlo (Wh)
         if p is not None:
