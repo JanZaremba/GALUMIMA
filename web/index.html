@@ -73,7 +73,7 @@
   figure{margin:0;flex:none}
 
   /* rodokmen dlaždice (po najetí myší) */
-  .ped{position:fixed;z-index:60;pointer-events:none;max-width:244px;
+  .ped{position:fixed;z-index:60;pointer-events:none;max-width:260px;
     background:rgba(250,248,242,.90);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
     border:1px solid rgba(28,27,24,.14);border-radius:7px;
     box-shadow:0 16px 36px -16px rgba(28,27,24,.5),0 2px 6px rgba(28,27,24,.08);
@@ -83,9 +83,8 @@
   .ped .ped-n{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1}
   .ped .ped-sub{text-transform:uppercase;letter-spacing:.22em;font-size:9.5px;color:var(--faint)}
   .ped .ped-mid{display:flex;align-items:center;gap:13px;margin-bottom:10px}
-  .ped .ped-grid{display:grid;grid-template-columns:repeat(7,4px);grid-auto-rows:4px;gap:1px;flex:none;
-    padding:4px;background:#0c0d12;border-radius:3px}
-  .ped .ped-grid i{display:block;width:4px;height:4px;border-radius:1px}
+  .ped .ped-grid{display:grid;gap:0;flex:none;padding:5px;background:#1c1b18;border-radius:3px}
+  .ped .ped-grid i{display:block}
   .ped .ped-col{display:flex;align-items:center;gap:7px}
   .ped .ped-sw{width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.18);flex:none}
   .ped .ped-meta{display:flex;flex-direction:column;gap:3px;padding-top:9px;
@@ -183,26 +182,48 @@
   // --- rodokmen dlaždic: po najetí myší malá kartička (kdy / jak / proč) ---
   var tilesData=null, ped=$('ped');
   async function refreshTiles(){ try{ tilesData=await (await fetch('out/tiles.json?t='+Date.now())).json(); }catch(e){lastFrame="";} }
-  function hexRgb(h){return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)];}
-  function shc(rgb,f){return 'rgb('+rgb.map(function(c){return Math.max(0,Math.min(255,Math.round(c*f)));}).join(',')+')';}
-  function patGrid(gnum,h){
-    var el=$('pedGrid'); el.innerHTML=''; var rgb=hexRgb(h), fg=shc(rgb,1.14), bg=shc(rgb,0.5), g=BigInt(gnum);
-    for(var i=0;i<49;i++){ var c=document.createElement('i'); c.style.background=(((g>>BigInt(48-i))&1n)===1n)?fg:bg; el.appendChild(c); }
-  }
-  function fmtTime(t){if(!Number.isFinite(t))return "čas neověřen";var d=new Date(t*1000);
-    return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' · '+d.getDate()+'. '+(d.getMonth()+1)+'.';}
-  function showPed(it,cx,cy){
-    $('pedN').textContent='#'+(it.n||0).toLocaleString('cs-CZ');
-    patGrid(it.g,it.h); $('pedSw').style.background=it.h; $('pedC').textContent=it.c||'—';
-    var orig=(it.s==='m')?('model'+(it.a>1?' · '+it.a+' pokusy':'')):'náhodný doplněk';
-    var rows=[['vrstva',Number(it.layer)||'—'],['vznik',fmtTime(it.t)],['původ',orig],['odlišnost',Math.round(it.d/49*100)+' %'],
-      ['příkon',(it.w!=null)?cz(it.w,1)+' W':'—'],['sytost',Math.round((it.v!=null?it.v:0)*100)+' %']];
-    $('pedMeta').innerHTML=rows.map(function(r){return '<div><span class="k">'+r[0]+'</span>'+r[1]+'</div>';}).join('');
-    ped.hidden=false;
-    var w=ped.offsetWidth||232,h=ped.offsetHeight||176,x=cx+16,y=cy+16;
-    if(x+w>innerWidth-8)x=cx-w-16; if(y+h>innerHeight-8)y=cy-h-16;
-    ped.style.left=Math.max(8,x)+'px'; ped.style.top=Math.max(8,y)+'px';
-  }
+  // ===================================================================
+  //  RODOKMEN — JEDINÝ segment kartičky dílku.
+  //  Nesahej do vnitřku; data se jen napojí přes RODOKMEN.show(zaznam).
+  //  Kartička má VŽDY stejné parametry i vzhled, ať jde dílek z JAKÉKOLI
+  //  generace (vzor 12×12 i starý 7×7; chybějící pole = „—").
+  //  Přidat údaj do rodokmenu = jeden řádek v POLE. Nic jiného se nemění.
+  // ===================================================================
+  var RODOKMEN = (function(){
+    var BOX = 72;                                   // cílová velikost náhledu (px) — STEJNÁ pro všechny dílky
+    function dim(g){ return (BigInt(g).toString(2).length > 64) ? 12 : 7; }  // 12×12 nové / 7×7 staré
+    function fmtTime(t){ if(!Number.isFinite(t)) return 'čas neověřen';
+      var d=new Date(t*1000);
+      return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' · '+d.getDate()+'. '+(d.getMonth()+1)+'.'; }
+    // náhled vzoru: vyplněné buňky = barva dílku, prázdné = tmavý podklad; normalizováno na BOX
+    function grid(it){
+      var n=dim(it.g), cell=Math.max(3,Math.floor(BOX/n)), g=BigInt(it.g), el=$('pedGrid'), col=it.h||'#888';
+      el.style.gridTemplateColumns='repeat('+n+','+cell+'px)'; el.style.gridAutoRows=cell+'px'; el.innerHTML='';
+      for(var i=0;i<n*n;i++){ var c=document.createElement('i');
+        c.style.width=cell+'px'; c.style.height=cell+'px';
+        c.style.background=(((g>>BigInt(n*n-1-i))&1n)===1n)?col:'transparent'; el.appendChild(c); }
+    }
+    // PEVNÉ schéma parametrů rodokmenu — stejné pro KAŽDÝ dílek:
+    var POLE=[
+      ['vrstva',    function(it){ return Number(it.layer)||'—'; }],
+      ['vznik',     function(it){ return fmtTime(it.t); }],
+      ['původ',     function(it){ return 'model Gemma 270M'; }],
+      ['odlišnost', function(it){ var n=dim(it.g); return it.d!=null ? Math.round(it.d/(n*n)*100)+' %' : '—'; }],
+      ['odstín',    function(it){ return it.hue!=null ? Math.round(it.hue)+'°' : '—'; }],
+      ['příkon',    function(it){ return it.w!=null ? cz(it.w,1)+' W' : '—'; }]
+    ];
+    function show(it,cx,cy){
+      $('pedN').textContent='#'+(Number(it.n)||0).toLocaleString('cs-CZ');
+      grid(it);
+      $('pedSw').style.background=it.h||'#888'; $('pedC').textContent=it.c||'—';
+      $('pedMeta').innerHTML=POLE.map(function(f){ return '<div><span class="k">'+f[0]+'</span>'+f[1](it)+'</div>'; }).join('');
+      ped.hidden=false;
+      var w=ped.offsetWidth||236,h=ped.offsetHeight||184,x=cx+16,y=cy+16;
+      if(x+w>innerWidth-8)x=cx-w-16; if(y+h>innerHeight-8)y=cy-h-16;
+      ped.style.left=Math.max(8,x)+'px'; ped.style.top=Math.max(8,y)+'px';
+    }
+    return { show:show, hide:function(){ ped.hidden=true; } };
+  })();
   function hitTest(px,py){
     if(!tilesData||!tilesData.items)return null; var it=tilesData.items,T=tilesData.tile,best=null;
     for(var i=0;i<it.length;i++){var t=it[i];
@@ -212,7 +233,7 @@
   function inspectTile(e){
     var r=art.getBoundingClientRect(); if(!r.width)return;
     var it=hitTest((e.clientX-r.left)*(1920/r.width),(e.clientY-r.top)*(1080/r.height));
-    if(it)showPed(it,e.clientX,e.clientY); else ped.hidden=true;
+    if(it)RODOKMEN.show(it,e.clientX,e.clientY); else RODOKMEN.hide();
   }
   art.addEventListener('mousemove',inspectTile);
   art.addEventListener('click',inspectTile);

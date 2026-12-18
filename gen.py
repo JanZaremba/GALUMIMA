@@ -2,19 +2,21 @@
 # -*- coding: utf-8 -*-
 """
 GALUMIMA - čisté generování kostiček ("na dřeň" jen GENEROVÁNÍ).
-Model nakreslí 6x6 kvadrant -> kód vezme celý 6x6 roh a zrcadlí 4x do 11x11 dlaždice.
-Černobíle (vyplněno=černá, prázdno=bílá), plné krytí. Žádné barvy/Shelly/průhlednost.
+Model nakreslí 6x6 kvadrant -> kód vezme celý 6x6 roh a zrcadlí 4x do 12x12 dlaždice.
+Černobíle; krytí (alfa) dlaždice podle okamžité spotřeby ze Shelly (víc wattů = solidnější).
 Když model nedá platný vzor, slot se PŘESKOČÍ (nikdy se nekreslí náhodně).
 Časová/archivní data zůstávají: rodokmen s časem, archiv vrstvy, denní otisk, gallery.json.
 """
 import os, sys, json, time, math, random, struct, zlib, gzip, urllib.request, argparse, datetime
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # kvůli python3 -I
+import pantone                                                   # kuratorovaná Pantone paleta (barvu volí KÓD)
 
 # ---- geometrie (stejná jako dřív) ----
 W, H = 1920, 1080
-TILE = 66
-GRID = 11
-CELL = TILE // GRID                       # 6 px na buňku
-COLS, ROWS = W // TILE, H // TILE          # 29 x 16
+TILE = 84                                 # 2x stara dlaždice (42) -> velke navazuji na mřížku malych
+GRID = 12
+CELL = TILE // GRID                       # 7 px na buňku
+COLS, ROWS = W // TILE, H // TILE          # 22 x 12
 PCOLS, PROWS = COLS + 3, ROWS + 3          # prstenec přes okraj
 PTOTAL = PCOLS * PROWS
 SNAP_HOUR = 22
@@ -37,12 +39,23 @@ CHAT_URL   = "http://%s/v1/chat/completions" % LLAMA_HOST
 
 # ---- framebuffer (bílé plátno) ----
 fb = bytearray(WHITE * (W * H))
-st = {"idx": 0, "layer": 1, "offx": 0, "offy": 0, "icons": 0, "snap_day": "",
+st = {"idx": 0, "px": 0, "py": 0, "ox": 0, "oy": 0, "layer": 1, "offx": 0, "offy": 0, "icons": 0, "snap_day": "",
       "wh": 0.0, "last_wh": None, "runtime": 0.0}
 tiles = {}                                # rodokmeny dlaždic (čas, pozice, vzor)
 _hist = []
+_last_dist = None                         # odlišnost posledního vzoru (Hamming vs historie) -> do karty
 MIN_DIST = 10
 HIST_MAX = 1300
+
+# ---- krytí (alfa) dlaždice podle okamžité spotřeby ze Shelly ----
+P_IDLE = 14.0                 # W: klid (modem+Pi v klidu) -> nejsvětlejší
+P_FULL = 19.0                 # W: plný výpočet (+~4 W) -> plná černá
+A_MIN, A_MAX = 0.85, 1.0      # rozsah krytí barvy nad bílou (0=neviditelné; nízko=pastel). 0.85 = barva vždy sytá, watty modulují jemně
+
+# ---- vrstvy jako koláž: od 3. vrstvy posun mřížky + plnohodnotná ikonka (průhledné Pantone pozadí) ----
+LAYER_FULLICON = 3            # od této vrstvy: barevné (průhledné) pozadí dlaždice + posun vůči spodní vrstvě
+A_BG = 0.22                   # krytí pozadí dlaždice (nízké = průhledné, spodní vrstva prosvítá)
+OFF_MIN, OFF_MAX = TILE // 4, (TILE * 3) // 4   # rozsah posunu mřížky nové vrstvy (px), ať to NENÍ zarovnané
 
 # ---- PNG zapisovač (osvědčený, verbatim) ----
 def write_png(path, w, h, buf):
@@ -68,7 +81,7 @@ def downscale(w, h, buf, tw):
             out[d:d + 3] = buf[s:s + 3]
     return tw, th, out
 
-# ---- model: nakreslí kvadrant, vrátí 11x11 mřížku nebo None ----
+# ---- model: nakreslí kvadrant, vrátí 12x12 mřížku nebo None ----
 def _gen_once():
     prompt = ("You paint one mosaic tile. Fresh area, no neighbors. Choose 2 harmonious Pantone "
               "colors that fit the neighbors, then paint a 6x6 quadrant. Reply: line 'colors: <names>' "
@@ -90,7 +103,7 @@ def _gen_once():
     if len(qrows) < 6:
         return None
     g = [[0] * GRID for _ in range(GRID)]
-    for y in range(6):                     # levý horní 6x6 roh -> zrcadlo do 11x11
+    for y in range(6):                     # levý horní 6x6 roh -> zrcadlo do 12x12
         for x in range(6):
             if qrows[y][x].isdigit() and int(qrows[y][x]) >= 1:
                 for sy in (y, GRID - 1 - y):
@@ -124,17 +137,73 @@ def model_grid():
             break
     if best is None:
         return None
+    globals()["_last_dist"] = min(144, best_d)   # odlišnost zvoleného vzoru -> do karty
     _hist.append(_bits(best))
     if len(_hist) > HIST_MAX:
         del _hist[0]
     return best
 
-# ---- vykreslení dlaždice (černá/bílá, plné krytí) ----
-def render_tile(col, row, g, offx, offy):
-    bx = col * TILE + offx; by = row * TILE + offy
+def power_alpha(p):
+    """Spotřeba (W) -> krytí dlaždice. None = plná černá (bezpečný default)."""
+    if p is None:
+        return A_MAX
+    f = (p - P_IDLE) / (P_FULL - P_IDLE)
+    f = max(0.0, min(1.0, f))
+    return A_MIN + f * (A_MAX - A_MIN)
+
+# ---- výběr barvy dlaždice podle hotových SOUSEDŮ (čistě v kódu; model/prompt beze změny) ----
+NEIGH_DRIFT = 12.0            # ± drift odstínu od sousedů (°)
+FRESH_JUMP  = 0.05            # pravděpodobnost nové barevné oblasti i při sousedech
+def pick_color_neighbors(bx, by):
+    """Vrátí (rgb, hue, name). Odstín laděný ke spotřebovaným sousedům v téže vrstvě."""
+    hs = []
+    for nx, ny in ((bx - TILE, by), (bx, by - TILE), (bx - TILE, by - TILE)):
+        it = tiles.get("%d,%d" % (nx, ny))
+        if it and it.get("layer") == st["layer"] and it.get("hue") is not None:
+            hs.append(it["hue"])
+    if hs and random.random() >= FRESH_JUMP:
+        cx = sum(math.cos(math.radians(h)) for h in hs)
+        cy = sum(math.sin(math.radians(h)) for h in hs)
+        h0 = (math.degrees(math.atan2(cy, cx)) + (random.random() - 0.5) * 2 * NEIGH_DRIFT) % 360
+    else:
+        h0 = random.random() * 360             # začátek vrstvy / fresh skok -> náhodná barva
+    sel, _ = pantone.pick(h0, 1)
+    name, rgb, hue = sel[0]
+    return rgb, hue, name
+
+def pick_bg(hue):
+    """Druhá, harmonická Pantone barva k odstínu vzoru -> průhledné pozadí dlaždice."""
+    sel, _ = pantone.pick(hue, 2)          # [base ~hue, harmonický partner] z kurátorované Pantone palety
+    return sel[-1][1]                      # (jméno, rgb, hue) -> rgb partnera
+
+# ---- vykreslení dlaždice na pixelové pozici (barva s krytím dle spotřeby; prázdné buňky průhledné) ----
+def _blend_rect(bx, by, w, h, rgb, alpha):
+    """Barevný obdélník přes plátno s krytím alpha (spodní vrstva prosvítá); ořez na plátno."""
+    if alpha <= 0:
+        return
+    inv = 1.0 - alpha
+    r, gg, b = rgb
+    for yy in range(h):
+        y = by + yy
+        if y < 0 or y >= H:
+            continue
+        base = y * W * 3
+        for xx in range(w):
+            x = bx + xx
+            if x < 0 or x >= W:
+                continue
+            i = base + x * 3
+            fb[i] = int(fb[i] * inv + r * alpha); fb[i + 1] = int(fb[i + 1] * inv + gg * alpha); fb[i + 2] = int(fb[i + 2] * inv + b * alpha)
+
+def render_tile(bx, by, g, rgb, alpha=1.0, bg=None, bg_alpha=0.0):
+    if bg is not None:                         # plnohodnotná ikonka: průhledné Pantone pozadí přes celou dlaždici
+        _blend_rect(bx, by, TILE, TILE, bg, bg_alpha)
+    inv = 1.0 - alpha
+    r, gg, b = rgb
     for cy in range(GRID):
         for cx in range(GRID):
-            color = BLACK if g[cy][cx] else WHITE
+            if not g[cy][cx]:
+                continue                       # prázdná buňka -> necháme pozadí (průhledné)
             for py in range(cy * CELL, (cy + 1) * CELL):
                 y = by + py
                 if y < 0 or y >= H:
@@ -144,8 +213,8 @@ def render_tile(col, row, g, offx, offy):
                     x = bx + px
                     if x < 0 or x >= W:
                         continue
-                    i = base + x * 3
-                    fb[i] = color[0]; fb[i + 1] = color[1]; fb[i + 2] = color[2]
+                    i = base + x * 3           # barva přes pozadí s krytím alpha => pozadí*(1-alpha)+barva*alpha
+                    fb[i] = int(fb[i] * inv + r * alpha); fb[i + 1] = int(fb[i + 1] * inv + gg * alpha); fb[i + 2] = int(fb[i + 2] * inv + b * alpha)
 
 # ---- čas, rodokmen, stav, archivy ----
 def tile_timestamp():
@@ -153,9 +222,13 @@ def tile_timestamp():
         return None
     return int(time.time())
 
-def record_tile(cell, bx, by, g):
-    tiles[str(cell)] = {"layer": st["layer"], "k": str(cell), "n": st["icons"], "t": tile_timestamp(),
-                        "x": bx, "y": by, "g": _bits(g), "s": "m", "c": "black", "h": "#000000"}
+def record_tile(bx, by, g, p=None, rgb=BLACK, hue=None, name="black", bg=None):
+    k = "%d,%d" % (bx, by)                  # klíč podle pozice -> přepis na stejném místě nahradí záznam
+    tiles[k] = {"layer": st["layer"], "k": k, "n": st["icons"], "t": tile_timestamp(),
+                "x": bx, "y": by, "g": _bits(g), "s": "m", "c": name,
+                "h": "#%02x%02x%02x" % tuple(rgb), "hue": (None if hue is None else round(hue, 1)),
+                "bg": (None if bg is None else "#%02x%02x%02x" % tuple(bg)),
+                "d": _last_dist, "w": (None if p is None else round(p, 1))}
 
 def write_tiles():
     data = {"tile": TILE, "w": W, "h": H, "items": list(tiles.values())}
@@ -253,37 +326,43 @@ def write_status(extra):
         json.dump(s, f)
     os.replace(STATUS + ".tmp", STATUS)
 
-def finish_layer():                        # archiv dokončené vrstvy -> pak posun na další
+def finish_layer():                        # archiv PLNÉ vrstvy -> začátek nové (od 3. posunuté vůči spodní)
     write_png(os.path.join(GAL, "vrstva-%06d.png" % st["layer"]), W, H, fb)
     update_gallery_json()
-    st["idx"] = 0
     st["layer"] += 1
-    st["offx"] = round((random.random() - 0.5) * TILE)
-    st["offy"] = round((random.random() - 0.5) * TILE)
+    if st["layer"] >= LAYER_FULLICON:      # koláž: posun mřížky vůči spodní vrstvě (záporně -> prstenec kryje levý/horní okraj)
+        st["ox"] = -random.randint(OFF_MIN, OFF_MAX)
+        st["oy"] = -random.randint(OFF_MIN, OFF_MAX)
+    else:                                  # 1.-2. vrstva: zarovnáno na levý horní roh (0,0)
+        st["ox"] = 0
+        st["oy"] = 0
+    st["px"] = st["ox"]
+    st["py"] = st["oy"]
 
 def draw_next(fake=False):
-    """Nakreslí jednu VIDITELNOU dlaždici. Vrátí True když se kreslilo, False když model nedostupný."""
-    while True:
-        if st["idx"] >= PTOTAL:
-            finish_layer()
-        cell = st["idx"]
-        col = cell % PCOLS - 1
-        row = cell // PCOLS - 1
-        bx = col * TILE + st["offx"]; by = row * TILE + st["offy"]
-        if bx >= W or bx + TILE <= 0 or by >= H or by + TILE <= 0:
-            st["idx"] += 1
-            continue
-        if fake:
-            g = [[1 if (x + y) % 2 == 0 or x == 0 or y == 0 else 0 for x in range(GRID)] for y in range(GRID)]
-        else:
-            g = model_grid()
+    """Nakreslí jednu dlaždici na pixelovém frontieru (plní vrstvu zleva doprava, shora dolů,
+    včetně dlaždic přes okraj -> celá vrstva je zaplněná). Vrátí (drew, p, etot);
+    drew=False když model nedostupný (frontier se NEposune)."""
+    if st["px"] >= W:                      # za pravým okrajem -> další řádek (počátek = ox, zarovnání na mřížku)
+        st["px"] = st.get("ox", 0); st["py"] += TILE
+    if st["py"] >= H:                      # plátno zaplněné -> vrstva hotová, archivuj a začni novou
+        finish_layer()
+    bx = st["px"]; by = st["py"]
+    if fake:
+        g = [[1 if (x + y) % 2 == 0 or x == 0 or y == 0 else 0 for x in range(GRID)] for y in range(GRID)]
+        p = etot = None
+    else:
+        g = model_grid()
         if g is None:
-            return False                   # model dole -> idx se NEposune, zkusíme příště
-        render_tile(col, row, g, st["offx"], st["offy"])
-        st["idx"] += 1
-        st["icons"] += 1
-        record_tile(cell, bx, by, g)
-        return True
+            return False, None, None       # model dole -> frontier se NEposune, zkusíme příště
+        p, etot = read_shelly()            # spotřeba v okamžiku kreslení -> krytí dlaždice
+    rgb, hue, name = pick_color_neighbors(bx, by)   # barva vzoru laděná k sousedům (Pantone)
+    bg = pick_bg(hue) if st["layer"] >= LAYER_FULLICON else None   # od 3. vrstvy: průhledné Pantone pozadí = plnohodnotná ikonka
+    render_tile(bx, by, g, rgb, power_alpha(p), bg, A_BG)
+    record_tile(bx, by, g, p, rgb, hue, name, bg)
+    st["px"] += TILE
+    st["icons"] += 1
+    return True, p, etot
 
 def main():
     ap = argparse.ArgumentParser()
@@ -301,8 +380,9 @@ def main():
     while True:
         t0 = time.monotonic()
         deadline = t0 + a.interval
-        drew = draw_next()
-        p, etot = read_shelly()                # jen pro report, ne pro vzhled
+        drew, p, etot = draw_next()            # draw_next čte Shelly v okamžiku kreslení (krytí)
+        if not drew:
+            p, etot = read_shelly()            # report se obnovuje i když model stojí
         meter(etot)
         if drew:
             write_png(CURRENT, W, H, fb)
