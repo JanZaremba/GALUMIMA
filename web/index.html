@@ -83,7 +83,7 @@
   .ped .ped-n{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1}
   .ped .ped-sub{text-transform:uppercase;letter-spacing:.22em;font-size:9.5px;color:var(--faint)}
   .ped .ped-mid{display:flex;align-items:center;gap:13px;margin-bottom:10px}
-  .ped .ped-grid{display:grid;gap:0;flex:none;padding:5px;background:#1c1b18;border-radius:3px}
+  .ped .ped-grid{display:grid;gap:0;flex:none;width:82px;height:82px;padding:5px;background:#1c1b18;border-radius:3px}
   .ped .ped-grid i{display:block}
   .ped .ped-col{display:flex;align-items:center;gap:7px}
   .ped .ped-sw{width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.18);flex:none}
@@ -196,18 +196,17 @@
       var d=new Date(t*1000);
       return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' · '+d.getDate()+'. '+(d.getMonth()+1)+'.'; }
     // náhled vzoru: vyplněné buňky = barva dílku, prázdné = tmavý podklad; normalizováno na BOX
-    function grid(it){
-      var n=it.gn||dim(it.g), cell=Math.max(3,Math.floor(BOX/n)), g=BigInt(it.g), el=$('pedGrid'), col=it.h||'#888';
-      el.style.gridTemplateColumns='repeat('+n+','+cell+'px)'; el.style.gridAutoRows=cell+'px'; el.innerHTML='';
+    function grid(it){                                   // VŽDY stejný čtverec; buňky se dopočítají (7×7/11×11/12×12)
+      var n=it.gn||dim(it.g), g=BigInt(it.g), el=$('pedGrid'), col=it.h||'#888';
+      el.style.gridTemplateColumns='repeat('+n+',1fr)'; el.style.gridTemplateRows='repeat('+n+',1fr)'; el.innerHTML='';
       for(var i=0;i<n*n;i++){ var c=document.createElement('i');
-        c.style.width=cell+'px'; c.style.height=cell+'px';
         c.style.background=(((g>>BigInt(n*n-1-i))&1n)===1n)?col:'transparent'; el.appendChild(c); }
     }
     // PEVNÉ schéma parametrů rodokmenu — stejné pro KAŽDÝ dílek:
     var POLE=[
       ['vrstva',    function(it){ return Number(it.layer)||'—'; }],
       ['vznik',     function(it){ return fmtTime(it.t); }],
-      ['původ',     function(it){ return it.ml==='ft' ? 'Gemma 270M · doladěná' : (it.ml==='base' ? 'Gemma 270M · základní' : 'Gemma 270M'); }],
+      ['původ',     function(it){ return 'model Gemma 270M'; }],
       ['odlišnost', function(it){ var n=it.gn||dim(it.g); return it.d!=null ? Math.round(it.d/(n*n)*100)+' %' : '—'; }],
       ['odstín',    function(it){ return it.hue!=null ? Math.round(it.hue)+'°' : '—'; }],
       ['příkon',    function(it){ return it.w!=null ? cz(it.w,1)+' W' : '—'; }]
