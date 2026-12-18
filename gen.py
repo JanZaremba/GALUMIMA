@@ -128,25 +128,32 @@ def build_prompt():                        # tohle doslova jde do modelu (raw /c
     return _HEAD+"".join("Icon:\n"+e+"\n\n" for e in exs)+"Icon:\n"
 
 def _gen_once():
+    # NOVÝ MOTOR: dotrénovaná Gemma nakreslí 6×6 kvadrant; vezmeme levý horní 4×4 roh
+    # a zrcadlíme do 7×7 (4-násobná symetrie). Zbytek (barva, rodokmen, kreslení) beze změny.
+    prompt=("You paint one mosaic tile. Fresh area, no neighbors. Choose 2 harmonious Pantone "
+            "colors that fit the neighbors, then paint a 6x6 quadrant. Reply: line 'colors: <names>' "
+            "then 6 lines of 6 chars ('.'=empty, 1-2=color).")
     try:
-        body=json.dumps({"prompt":build_prompt(),"temperature":1.7,"top_p":0.98,
-            "n_predict":70,"cache_prompt":False,"stop":["\n\n","Icon:","```"]}).encode()
-        req=urllib.request.Request(LLAMA_URL,data=body,headers={"Content-Type":"application/json"})
+        body=json.dumps({"messages":[{"role":"user","content":prompt}],"temperature":0.9,
+            "top_p":0.95,"max_tokens":90,"cache_prompt":False}).encode()
+        req=urllib.request.Request(CHAT_URL,data=body,headers={"Content-Type":"application/json"})
         with urllib.request.urlopen(req,timeout=25) as r:
-            txt=json.loads(r.read().decode()).get("content","")
+            txt=json.loads(r.read().decode())["choices"][0]["message"]["content"]
     except Exception as exc:
-        print("Chyba měření nebo modelu:",exc,file=sys.stderr)
+        print("Chyba modelu:",exc,file=sys.stderr)
         return None
-    rows=[]
+    qrows=[]
     for ln in txt.splitlines():
-        s="".join('#' if c in '#1XxO*@' else '.' for c in ln.strip() if not c.isspace())
-        if len(s)>=3: rows.append(s)
+        s=ln.strip()
+        if len(s)>=3 and all(c in '.0123456789' for c in s):
+            qrows.append((s+'......')[:6])
+    if len(qrows)<4: return None
     g=[[0]*GRID for _ in range(GRID)]
-    for yy,s in enumerate(rows[:GRID]):
-        s=(s+'.'*GRID)[:GRID]
-        for xx,c in enumerate(s):
-            if c=='#': g[yy][xx]=1
-    # (symetrie se už NEVYNUCUJE — vzor může být nesouměrný, jak ho model nakreslil)
+    for y in range(4):                     # levý horní 4×4 roh -> zrcadlo do 7×7
+        for x in range(4):
+            if qrows[y][x].isdigit() and int(qrows[y][x])>=1:
+                for sy in (y,GRID-1-y):
+                    for sx in (x,GRID-1-x): g[sy][sx]=1
     if sum(sum(r) for r in g)<4: return None
     return g
 def _bits(g):                                # vzor -> bitová maska (49 bitů) pro rychlé porovnání
