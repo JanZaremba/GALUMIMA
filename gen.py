@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 GALUMIMA - čisté generování kostiček ("na dřeň" jen GENEROVÁNÍ).
-Model nakreslí 6x6 kvadrant -> kód vezme 4x4 roh a zrcadlí 4x do 7x7 dlaždice.
+Model nakreslí 6x6 kvadrant -> kód vezme celý 6x6 roh a zrcadlí 4x do 11x11 dlaždice.
 Černobíle (vyplněno=černá, prázdno=bílá), plné krytí. Žádné barvy/Shelly/průhlednost.
 Když model nedá platný vzor, slot se PŘESKOČÍ (nikdy se nekreslí náhodně).
 Časová/archivní data zůstávají: rodokmen s časem, archiv vrstvy, denní otisk, gallery.json.
@@ -11,10 +11,10 @@ import os, sys, json, time, math, random, struct, zlib, gzip, urllib.request, ar
 
 # ---- geometrie (stejná jako dřív) ----
 W, H = 1920, 1080
-TILE = 42
-GRID = 7
+TILE = 66
+GRID = 11
 CELL = TILE // GRID                       # 6 px na buňku
-COLS, ROWS = W // TILE, H // TILE          # 45 x 25
+COLS, ROWS = W // TILE, H // TILE          # 29 x 16
 PCOLS, PROWS = COLS + 3, ROWS + 3          # prstenec přes okraj
 PTOTAL = PCOLS * PROWS
 SNAP_HOUR = 22
@@ -41,7 +41,7 @@ st = {"idx": 0, "layer": 1, "offx": 0, "offy": 0, "icons": 0, "snap_day": "",
       "wh": 0.0, "last_wh": None, "runtime": 0.0}
 tiles = {}                                # rodokmeny dlaždic (čas, pozice, vzor)
 _hist = []
-MIN_DIST = 6
+MIN_DIST = 10
 HIST_MAX = 1300
 
 # ---- PNG zapisovač (osvědčený, verbatim) ----
@@ -68,7 +68,7 @@ def downscale(w, h, buf, tw):
             out[d:d + 3] = buf[s:s + 3]
     return tw, th, out
 
-# ---- model: nakreslí kvadrant, vrátí 7x7 mřížku nebo None ----
+# ---- model: nakreslí kvadrant, vrátí 11x11 mřížku nebo None ----
 def _gen_once():
     prompt = ("You paint one mosaic tile. Fresh area, no neighbors. Choose 2 harmonious Pantone "
               "colors that fit the neighbors, then paint a 6x6 quadrant. Reply: line 'colors: <names>' "
@@ -87,11 +87,11 @@ def _gen_once():
         s = ln.strip()
         if len(s) >= 3 and all(c in '.0123456789' for c in s):
             qrows.append((s + '......')[:6])
-    if len(qrows) < 4:
+    if len(qrows) < 6:
         return None
     g = [[0] * GRID for _ in range(GRID)]
-    for y in range(4):                     # levý horní 4x4 roh -> zrcadlo do 7x7
-        for x in range(4):
+    for y in range(6):                     # levý horní 6x6 roh -> zrcadlo do 11x11
+        for x in range(6):
             if qrows[y][x].isdigit() and int(qrows[y][x]) >= 1:
                 for sy in (y, GRID - 1 - y):
                     for sx in (x, GRID - 1 - x):
