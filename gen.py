@@ -327,8 +327,14 @@ def finish_layer():
     st["offy"]=round((random.random()-0.5)*TILE)
     save_state()
 
+def tile_timestamp():
+    # On a machine without an RTC the boot clock can still show yesterday.
+    if os.environ.get("GALERIE_REQUIRE_SYNC") == "1" and not os.path.exists("/run/systemd/timesync/synchronized"):
+        return None
+    return int(time.time())
+
 def record_tile(cell,bx,by,m,p,v):             # ulož rodokmen právě vykreslené dlaždice
-    tiles[str(cell)]={"layer":st["layer"],"k":str(cell),"n":st["icons"],"t":int(time.time()),
+    tiles[str(cell)]={"layer":st["layer"],"k":str(cell),"n":st["icons"],"t":tile_timestamp(),
         "x":bx,"y":by,"g":m["g"],"s":m["s"],"a":m["a"],"d":m["d"],
         "c":m["c"],"h":m["h"],"w":(round(p,1) if p is not None else None),"v":round(v,2)}
 def write_tiles():                             # veřejný soubor pro viewer (bez tajností)
@@ -355,6 +361,9 @@ def write_status(extra, simulated=False):
     s={"simulated":simulated,"extra_w":None if extra is None else round(extra,1),"wh":round(st["wh"],3),
        "czk":round(st["wh"]/1000*TARIFF,5),"icons":st["icons"],
        "run_min":int(st.get("runtime",0)//60),"layer":st["layer"],"cpu_c":read_cpu_temp(),"ts":int(time.time())}
+    if "runtime" in st:
+        s["recorded_min"]=int((st["runtime"]+st.get("history_seconds",0))//60)
+        s["timed_from"]=st.get("timed_from")
     with open(os.path.join(OUT,"status.json")+".tmp","w") as f: json.dump(s,f)
     os.replace(os.path.join(OUT,"status.json")+".tmp",os.path.join(OUT,"status.json"))
 
@@ -436,7 +445,7 @@ def main():
         write_png(os.path.join(OUT,"current.png"),W,H,fb)
         write_tiles(); write_status(p, a.sim)
         today=datetime.date.today().isoformat()
-        if datetime.datetime.now().hour>=SNAP_HOUR and st["snap_day"]!=today:
+        if tile_timestamp() is not None and datetime.datetime.now().hour>=SNAP_HOUR and st["snap_day"]!=today:
             snapshot(); st["snap_day"]=today; save_state()
         time.sleep(max(0,deadline-time.monotonic()))
 

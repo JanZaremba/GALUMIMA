@@ -9,6 +9,19 @@ from pathlib import Path
 
 
 class GalleryTest(unittest.TestCase):
+    def test_recorded_time(self):
+        import gen as g
+        with tempfile.TemporaryDirectory() as output, patch.object(g,"OUT",output), patch.dict(g.st):
+            g.st.update(runtime=12780, history_seconds=52953, timed_from=822)
+            for _ in range(2):
+                g.write_status(None)
+                status=json.loads((Path(output)/"status.json").read_text())
+                self.assertEqual(status["recorded_min"],1095)
+                self.assertEqual(status["timed_from"],822)
+                self.assertEqual(status["run_min"],213)
+        with patch.dict(os.environ, GALERIE_REQUIRE_SYNC="1"), patch("os.path.exists",return_value=False):
+            self.assertIsNone(g.tile_timestamp())
+
     def test_demo_resume(self):
         with tempfile.TemporaryDirectory() as output:
             for count in (1, 2):
