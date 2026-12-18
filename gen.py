@@ -37,6 +37,13 @@ GALJSON   = os.path.join(OUT, "gallery.json")
 LLAMA_HOST = os.environ.get("LLAMA_HOST", "127.0.0.1:8090")
 CHAT_URL   = "http://%s/v1/chat/completions" % LLAMA_HOST
 
+# ---- rodokmen: kterým modelem je dílek kreslen + doplnění historie ----
+MODEL_TAG = "ft"           # aktuálně kreslí doladěná Gemma (gemma3-270m-ikony); "base" = základní gemma-3-270m-it
+# Hranice pro doplnění gn/ml u STARÝCH dílků bez těchto polí (epoch, CET; z historie llama-serveru a velikostí mřížky):
+_GRID_B1 = 1797614849      # 18.12. 18:27:29  mřížka 7×7 -> 11×11
+_GRID_B2 = 1797615852      # 18.12. 18:44:12  mřížka 11×11 -> 12×12
+_MODEL_CUT = 1797592528    # 18.12. 12:15:28  základní -> doladěná Gemma
+
 # ---- framebuffer (bílé plátno) ----
 fb = bytearray(WHITE * (W * H))
 st = {"idx": 0, "px": 0, "py": 0, "ox": 0, "oy": 0, "layer": 1, "offx": 0, "offy": 0, "icons": 0, "snap_day": "",
@@ -225,7 +232,7 @@ def tile_timestamp():
 def record_tile(bx, by, g, p=None, rgb=BLACK, hue=None, name="black", bg=None):
     k = "%d,%d" % (bx, by)                  # klíč podle pozice -> přepis na stejném místě nahradí záznam
     tiles[k] = {"layer": st["layer"], "k": k, "n": st["icons"], "t": tile_timestamp(),
-                "x": bx, "y": by, "g": _bits(g), "s": "m", "c": name,
+                "x": bx, "y": by, "g": _bits(g), "s": "m", "gn": GRID, "ml": MODEL_TAG, "c": name,
                 "h": "#%02x%02x%02x" % tuple(rgb), "hue": (None if hue is None else round(hue, 1)),
                 "bg": (None if bg is None else "#%02x%02x%02x" % tuple(bg)),
                 "d": _last_dist, "w": (None if p is None else round(p, 1))}
@@ -236,11 +243,31 @@ def write_tiles():
         json.dump(data, f, separators=(",", ":"))
     os.replace(TILESJSON + ".tmp", TILESJSON)
 
+def _backfill(it):
+    """Doplní rozměr mřížky (gn) a model (ml) u starých dílků, které je nemají."""
+    if "gn" not in it:
+        b = int(it.get("g", 0)).bit_length()
+        t = it.get("t")
+        if b > 121:
+            it["gn"] = 12                       # jen 12×12 má >121 bitů
+        elif t is None:
+            it["gn"] = 12 if b > 49 else 7      # bez času: nejlepší odhad
+        elif t >= _GRID_B2:
+            it["gn"] = 12
+        elif t >= _GRID_B1:
+            it["gn"] = 11
+        else:
+            it["gn"] = 7
+    if "ml" not in it:
+        t = it.get("t")
+        it["ml"] = "ft" if (t is not None and t >= _MODEL_CUT) else "base"
+
 def load_tiles():
     try:
         with open(TILESJSON) as f:
             for it in json.load(f).get("items", []):
                 if "k" in it:
+                    _backfill(it)
                     tiles[it["k"]] = it
     except Exception:
         pass

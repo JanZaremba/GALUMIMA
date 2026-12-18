@@ -197,7 +197,7 @@
       return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' · '+d.getDate()+'. '+(d.getMonth()+1)+'.'; }
     // náhled vzoru: vyplněné buňky = barva dílku, prázdné = tmavý podklad; normalizováno na BOX
     function grid(it){
-      var n=dim(it.g), cell=Math.max(3,Math.floor(BOX/n)), g=BigInt(it.g), el=$('pedGrid'), col=it.h||'#888';
+      var n=it.gn||dim(it.g), cell=Math.max(3,Math.floor(BOX/n)), g=BigInt(it.g), el=$('pedGrid'), col=it.h||'#888';
       el.style.gridTemplateColumns='repeat('+n+','+cell+'px)'; el.style.gridAutoRows=cell+'px'; el.innerHTML='';
       for(var i=0;i<n*n;i++){ var c=document.createElement('i');
         c.style.width=cell+'px'; c.style.height=cell+'px';
@@ -207,8 +207,8 @@
     var POLE=[
       ['vrstva',    function(it){ return Number(it.layer)||'—'; }],
       ['vznik',     function(it){ return fmtTime(it.t); }],
-      ['původ',     function(it){ return 'model Gemma 270M'; }],
-      ['odlišnost', function(it){ var n=dim(it.g); return it.d!=null ? Math.round(it.d/(n*n)*100)+' %' : '—'; }],
+      ['původ',     function(it){ return it.ml==='ft' ? 'Gemma 270M · doladěná' : (it.ml==='base' ? 'Gemma 270M · základní' : 'Gemma 270M'); }],
+      ['odlišnost', function(it){ var n=it.gn||dim(it.g); return it.d!=null ? Math.round(it.d/(n*n)*100)+' %' : '—'; }],
       ['odstín',    function(it){ return it.hue!=null ? Math.round(it.hue)+'°' : '—'; }],
       ['příkon',    function(it){ return it.w!=null ? cz(it.w,1)+' W' : '—'; }]
     ];
