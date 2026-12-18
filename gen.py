@@ -1,37 +1,43 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-GALUMIMA - minimální generátor ("na dřeň").
+GALUMIMA - čisté generování kostiček ("na dřeň" jen GENEROVÁNÍ).
 Model nakreslí 6x6 kvadrant -> kód vezme 4x4 roh a zrcadlí 4x do 7x7 dlaždice.
 Černobíle (vyplněno=černá, prázdno=bílá), plné krytí. Žádné barvy/Shelly/průhlednost.
 Když model nedá platný vzor, slot se PŘESKOČÍ (nikdy se nekreslí náhodně).
+Časová/archivní data zůstávají: rodokmen s časem, archiv vrstvy, denní otisk, gallery.json.
 """
-import os, sys, json, time, random, struct, zlib, gzip, urllib.request, argparse
+import os, sys, json, time, random, struct, zlib, gzip, urllib.request, argparse, datetime
 
 # ---- geometrie (stejná jako dřív) ----
 W, H = 1920, 1080
 TILE = 42
 GRID = 7
-CELL = TILE // GRID                      # 6 px na buňku
-COLS, ROWS = W // TILE, H // TILE         # 45 x 25
-PCOLS, PROWS = COLS + 3, ROWS + 3         # prstenec přes okraj
+CELL = TILE // GRID                       # 6 px na buňku
+COLS, ROWS = W // TILE, H // TILE          # 45 x 25
+PCOLS, PROWS = COLS + 3, ROWS + 3          # prstenec přes okraj
 PTOTAL = PCOLS * PROWS
+SNAP_HOUR = 22
 BLACK = (0, 0, 0)
 WHITE = (255, 255, 255)
 
 OUT = os.environ.get("GALERIE_OUT") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
+GAL = os.path.join(OUT, "galerie")
 CURRENT = os.path.join(OUT, "current.png")
 STATUS  = os.path.join(OUT, "status.json")
 STATE   = os.path.join(OUT, "state.json")
 FB_RAW  = os.path.join(OUT, "canvas.raw.gz")
+TILESJSON = os.path.join(OUT, "tiles.json")
+GALJSON   = os.path.join(OUT, "gallery.json")
 
 LLAMA_HOST = os.environ.get("LLAMA_HOST", "127.0.0.1:8090")
 CHAT_URL   = "http://%s/v1/chat/completions" % LLAMA_HOST
 
 # ---- framebuffer (bílé plátno) ----
 fb = bytearray(WHITE * (W * H))
-st = {"idx": 0, "layer": 1, "offx": 0, "offy": 0, "icons": 0}
-_hist = []                                # bitové masky posledních vzorů (anti-opakování)
+st = {"idx": 0, "layer": 1, "offx": 0, "offy": 0, "icons": 0, "snap_day": ""}
+tiles = {}                                # rodokmeny dlaždic (čas, pozice, vzor)
+_hist = []
 MIN_DIST = 6
 HIST_MAX = 1300
 
@@ -50,7 +56,16 @@ def write_png(path, w, h, buf):
         f.write(chunk(b"IDAT", comp)); f.write(chunk(b"IEND", b""))
     os.replace(tmp, path)
 
-# ---- model: nakreslí kvadrant, vrátí 7x7 mřížku (vyplněno/prázdno) nebo None ----
+def downscale(w, h, buf, tw):
+    th = round(tw * h / w); out = bytearray(tw * th * 3)
+    for ty in range(th):
+        sy = ty * h // th
+        for tx in range(tw):
+            sx = tx * w // tw; s = (sy * w + sx) * 3; d = (ty * tw + tx) * 3
+            out[d:d + 3] = buf[s:s + 3]
+    return tw, th, out
+
+# ---- model: nakreslí kvadrant, vrátí 7x7 mřížku nebo None ----
 def _gen_once():
     prompt = ("You paint one mosaic tile. Fresh area, no neighbors. Choose 2 harmonious Pantone "
               "colors that fit the neighbors, then paint a 6x6 quadrant. Reply: line 'colors: <names>' "
@@ -129,7 +144,45 @@ def render_tile(col, row, g, offx, offy):
                     i = base + x * 3
                     fb[i] = color[0]; fb[i + 1] = color[1]; fb[i + 2] = color[2]
 
-# ---- stav + výstupy ----
+# ---- čas, rodokmen, stav, archivy ----
+def tile_timestamp():
+    if os.environ.get("GALERIE_REQUIRE_SYNC") == "1" and not os.path.exists("/run/systemd/timesync/synchronized"):
+        return None
+    return int(time.time())
+
+def record_tile(cell, bx, by, g):
+    tiles[str(cell)] = {"layer": st["layer"], "k": str(cell), "n": st["icons"], "t": tile_timestamp(),
+                        "x": bx, "y": by, "g": _bits(g), "s": "m", "c": "black", "h": "#000000"}
+
+def write_tiles():
+    data = {"tile": TILE, "w": W, "h": H, "items": list(tiles.values())}
+    with open(TILESJSON + ".tmp", "w") as f:
+        json.dump(data, f, separators=(",", ":"))
+    os.replace(TILESJSON + ".tmp", TILESJSON)
+
+def load_tiles():
+    try:
+        with open(TILESJSON) as f:
+            for it in json.load(f).get("items", []):
+                if "k" in it:
+                    tiles[it["k"]] = it
+    except Exception:
+        pass
+
+def update_gallery_json():
+    files = sorted([f for f in os.listdir(GAL) if f.endswith(".png")], reverse=True)
+    arr = [{"day": ("Vrstva " + str(int(f[7:-4])) if f.startswith("vrstva-") else f[6:-4]),
+            "file": "galerie/" + f} for f in files]
+    with open(GALJSON + ".tmp", "w") as f:
+        json.dump(arr, f)
+    os.replace(GALJSON + ".tmp", GALJSON)
+
+def snapshot():                            # denní otisk (zmenšený), 1x/den
+    tw, th, buf = downscale(W, H, fb, 640)
+    day = datetime.date.today().isoformat()
+    write_png(os.path.join(GAL, "otisk-%s.png" % day), tw, th, buf)
+    update_gallery_json()
+
 def save_state():
     with open(STATE + ".tmp", "w") as f:
         json.dump(st, f)
@@ -144,7 +197,7 @@ def load_state():
         pass
     try:
         with gzip.open(FB_RAW, "rb") as f:
-            data = f.read(len(fb))            # jen framebuffer (starý formát má za ním ještě pár kB navíc)
+            data = f.read(len(fb))          # jen framebuffer (starý formát má za ním ještě pár kB navíc)
         if len(data) == len(fb):
             fb = bytearray(data)
     except Exception:
@@ -155,13 +208,22 @@ def save_fb():
         f.write(bytes(fb))
     os.replace(FB_RAW + ".tmp", FB_RAW)
 
+def read_cpu_temp():
+    try:
+        with open("/sys/class/thermal/thermal_zone0/temp") as f:
+            return round(int(f.read().strip()) / 1000.0, 1)
+    except Exception:
+        return None
+
 def write_status():
-    s = {"ts": int(time.time()), "icons": st["icons"], "layer": st["layer"]}
+    s = {"ts": int(time.time()), "icons": st["icons"], "layer": st["layer"], "cpu_c": read_cpu_temp()}
     with open(STATUS + ".tmp", "w") as f:
         json.dump(s, f)
     os.replace(STATUS + ".tmp", STATUS)
 
-def finish_layer():
+def finish_layer():                        # archiv dokončené vrstvy -> pak posun na další
+    write_png(os.path.join(GAL, "vrstva-%06d.png" % st["layer"]), W, H, fb)
+    update_gallery_json()
     st["idx"] = 0
     st["layer"] += 1
     st["offx"] = round((random.random() - 0.5) * TILE)
@@ -188,6 +250,7 @@ def draw_next(fake=False):
         render_tile(col, row, g, st["offx"], st["offy"])
         st["idx"] += 1
         st["icons"] += 1
+        record_tile(cell, bx, by, g)
         return True
 
 def main():
@@ -195,20 +258,22 @@ def main():
     ap.add_argument("--interval", type=float, default=60.0)
     ap.add_argument("--selftest", type=int, default=0, help="nakresli N dlaždic z falešného vzoru (bez modelu) a skonči")
     a = ap.parse_args()
-    os.makedirs(OUT, exist_ok=True)
-    load_state()
+    os.makedirs(GAL, exist_ok=True)
+    load_state(); load_tiles()
     if a.selftest:
         for _ in range(a.selftest):
             draw_next(fake=True)
-        write_png(CURRENT, W, H, fb); write_status(); save_state(); save_fb()
-        print("selftest OK: icons=%d layer=%d -> %s" % (st["icons"], st["layer"], CURRENT))
+        write_png(CURRENT, W, H, fb); write_status(); write_tiles(); save_state(); save_fb()
+        print("selftest OK: icons=%d layer=%d items=%d -> %s" % (st["icons"], st["layer"], len(tiles), CURRENT))
         return
     while True:
         deadline = time.monotonic() + a.interval
         drew = draw_next()
         if drew:
             write_png(CURRENT, W, H, fb)
-            write_status(); save_state(); save_fb()
+            write_status(); write_tiles(); save_state(); save_fb()
+            if tile_timestamp() is not None and datetime.datetime.now().hour >= SNAP_HOUR and st["snap_day"] != datetime.date.today().isoformat():
+                snapshot(); st["snap_day"] = datetime.date.today().isoformat(); save_state()
         time.sleep(max(0, deadline - time.monotonic()))
 
 if __name__ == "__main__":
