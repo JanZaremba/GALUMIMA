@@ -142,7 +142,7 @@ def _gen_once():
             "then 6 lines of 6 chars ('.'=empty, 1-2=color).")
     try:
         body=json.dumps({"messages":[{"role":"user","content":prompt}],"temperature":0.9,
-            "top_p":0.95,"max_tokens":90,"cache_prompt":False}).encode()
+            "top_p":0.95,"max_tokens":90,"cache_prompt":True}).encode()
         req=urllib.request.Request(CHAT_URL,data=body,headers={"Content-Type":"application/json"})
         with urllib.request.urlopen(req,timeout=25) as r:
             txt=json.loads(r.read().decode())["choices"][0]["message"]["content"]
@@ -265,7 +265,7 @@ def generate_tile(col,row):                    # DRAHÉ (model): vzor + barva (d
 
 def render_tile(col,row,g,c1,v,offx,offy):     # LEVNÉ: jen vykreslení do plátna, žádný model
     bx=col*TILE+offx; by=row*TILE+offy
-    fg=shade(c1,1.14); bg=shade(c1,0.5); alpha=0.52+v*0.38
+    fg=shade(c1,1.14); bg=shade(c1,0.5); alpha=0.80+v*0.12
     for ty in range(TILE):
         gr=g[ty*GRID//TILE]
         for tx in range(TILE):
