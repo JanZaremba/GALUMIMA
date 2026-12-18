@@ -7,7 +7,7 @@ Model nakreslí 6x6 kvadrant -> kód vezme 4x4 roh a zrcadlí 4x do 7x7 dlaždic
 Když model nedá platný vzor, slot se PŘESKOČÍ (nikdy se nekreslí náhodně).
 Časová/archivní data zůstávají: rodokmen s časem, archiv vrstvy, denní otisk, gallery.json.
 """
-import os, sys, json, time, random, struct, zlib, gzip, urllib.request, argparse, datetime
+import os, sys, json, time, math, random, struct, zlib, gzip, urllib.request, argparse, datetime
 
 # ---- geometrie (stejná jako dřív) ----
 W, H = 1920, 1080
@@ -18,6 +18,8 @@ COLS, ROWS = W // TILE, H // TILE          # 45 x 25
 PCOLS, PROWS = COLS + 3, ROWS + 3          # prstenec přes okraj
 PTOTAL = PCOLS * PROWS
 SNAP_HOUR = 22
+TARIFF = 6.0                               # Kč/kWh (jen pro report)
+SHELLY_URL = os.environ.get("SHELLY_URL")  # měření příkonu pro report (vzhled kostiček neovlivní)
 BLACK = (0, 0, 0)
 WHITE = (255, 255, 255)
 
@@ -35,7 +37,8 @@ CHAT_URL   = "http://%s/v1/chat/completions" % LLAMA_HOST
 
 # ---- framebuffer (bílé plátno) ----
 fb = bytearray(WHITE * (W * H))
-st = {"idx": 0, "layer": 1, "offx": 0, "offy": 0, "icons": 0, "snap_day": ""}
+st = {"idx": 0, "layer": 1, "offx": 0, "offy": 0, "icons": 0, "snap_day": "",
+      "wh": 0.0, "last_wh": None, "runtime": 0.0}
 tiles = {}                                # rodokmeny dlaždic (čas, pozice, vzor)
 _hist = []
 MIN_DIST = 6
@@ -215,8 +218,37 @@ def read_cpu_temp():
     except Exception:
         return None
 
-def write_status():
-    s = {"ts": int(time.time()), "icons": st["icons"], "layer": st["layer"], "cpu_c": read_cpu_temp()}
+def read_shelly():                         # (příkon W, celková energie Wh z HW počítadla) - jen pro report
+    if not SHELLY_URL:
+        return None, None
+    try:
+        with urllib.request.urlopen(SHELLY_URL, timeout=4) as r:
+            d = json.loads(r.read().decode())
+        p = float(d.get("apower"))
+        if not math.isfinite(p):
+            raise ValueError("neplatny prikon")
+        e = d.get("aenergy", {}).get("total")
+        return p, (float(e) if e is not None else None)
+    except Exception as exc:
+        print("Shelly nedostupne:", exc, file=sys.stderr)
+        return None, None
+
+def meter(total):                          # přičti přírůstek energie z HW počítadla
+    if total is None or not math.isfinite(total) or total < 0:
+        return
+    prev = st.get("last_wh")
+    if prev is not None and total >= prev:
+        st["wh"] += total - prev
+    st["last_wh"] = total
+
+def write_status(extra):
+    s = {"ts": int(time.time()), "icons": st["icons"], "layer": st["layer"], "cpu_c": read_cpu_temp(),
+         "simulated": not SHELLY_URL,
+         "extra_w": (None if extra is None else round(extra, 1)),
+         "wh": round(st.get("wh", 0.0), 3),
+         "czk": round(st.get("wh", 0.0) / 1000 * TARIFF, 5),
+         "recorded_min": int(st.get("runtime", 0.0) // 60),
+         "tariff_czk_kwh": TARIFF}
     with open(STATUS + ".tmp", "w") as f:
         json.dump(s, f)
     os.replace(STATUS + ".tmp", STATUS)
@@ -263,18 +295,24 @@ def main():
     if a.selftest:
         for _ in range(a.selftest):
             draw_next(fake=True)
-        write_png(CURRENT, W, H, fb); write_status(); write_tiles(); save_state(); save_fb()
+        write_png(CURRENT, W, H, fb); write_status(None); write_tiles(); save_state(); save_fb()
         print("selftest OK: icons=%d layer=%d items=%d -> %s" % (st["icons"], st["layer"], len(tiles), CURRENT))
         return
     while True:
-        deadline = time.monotonic() + a.interval
+        t0 = time.monotonic()
+        deadline = t0 + a.interval
         drew = draw_next()
+        p, etot = read_shelly()                # jen pro report, ne pro vzhled
+        meter(etot)
         if drew:
             write_png(CURRENT, W, H, fb)
-            write_status(); write_tiles(); save_state(); save_fb()
-            if tile_timestamp() is not None and datetime.datetime.now().hour >= SNAP_HOUR and st["snap_day"] != datetime.date.today().isoformat():
-                snapshot(); st["snap_day"] = datetime.date.today().isoformat(); save_state()
+            write_tiles(); save_fb()
+        write_status(p)                        # report se obnovuje i když model stojí
+        save_state()
+        if drew and tile_timestamp() is not None and datetime.datetime.now().hour >= SNAP_HOUR and st["snap_day"] != datetime.date.today().isoformat():
+            snapshot(); st["snap_day"] = datetime.date.today().isoformat(); save_state()
         time.sleep(max(0, deadline - time.monotonic()))
+        st["runtime"] = st.get("runtime", 0.0) + (time.monotonic() - t0)
 
 if __name__ == "__main__":
     main()
