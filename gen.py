@@ -9,6 +9,7 @@ Když model nedá platný vzor, slot se PŘESKOČÍ (nikdy se nekreslí náhodn�
 """
 import os, sys, json, time, math, random, struct, zlib, gzip, urllib.request, argparse, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # kvůli python3 -I
+from pathlib import Path
 import pantone                                                   # kuratorovaná Pantone paleta (barvu volí KÓD)
 
 # ---- geometrie (stejná jako dřív) ----
@@ -144,7 +145,7 @@ def model_grid():
             break
     if best is None:
         return None
-    globals()["_last_dist"] = min(144, best_d)   # odlišnost zvoleného vzoru -> do karty
+    globals()["_last_dist"] = best_d if _hist else None   # odlišnost zvoleného vzoru -> do karty
     _hist.append(_bits(best))
     if len(_hist) > HIST_MAX:
         del _hist[0]
@@ -229,19 +230,34 @@ def tile_timestamp():
         return None
     return int(time.time())
 
-def record_tile(bx, by, g, p=None, rgb=BLACK, hue=None, name="black", bg=None):
+def record_tile(bx, by, g, p=None, rgb=BLACK, hue=None, name="black", bg=None, fake=False):
     k = "%d,%d" % (bx, by)                  # klíč podle pozice -> přepis na stejném místě nahradí záznam
-    tiles[k] = {"layer": st["layer"], "k": k, "n": st["icons"], "t": tile_timestamp(),
-                "x": bx, "y": by, "g": _bits(g), "s": "m", "gn": GRID, "ml": MODEL_TAG, "c": name,
+    tiles[k] = {"layer": st["layer"], "k": k, "n": st["icons"] + 1, "t": tile_timestamp(),
+                "x": bx, "y": by, "g": str(_bits(g)), "s": "test" if fake else "m", "gn": GRID, "ml": "test" if fake else MODEL_TAG, "c": name,
                 "h": "#%02x%02x%02x" % tuple(rgb), "hue": (None if hue is None else round(hue, 1)),
                 "bg": (None if bg is None else "#%02x%02x%02x" % tuple(bg)),
-                "d": _last_dist, "w": (None if p is None else round(p, 1))}
+                "d": None if fake else _last_dist, "w": (None if p is None else round(p, 1))}
 
-def write_tiles():
-    data = {"tile": TILE, "w": W, "h": H, "items": list(tiles.values())}
-    with open(TILESJSON + ".tmp", "w") as f:
+def write_tiles(path=TILESJSON, layer=None):
+    records = [dict(it, g=str(it["g"])) for it in tiles.values()
+               if layer is None or it.get("layer") == layer]
+    data = {"tile": TILE, "w": W, "h": H, "items": records}
+    target = Path(path)
+    tmp = target.with_suffix(".json.tmp")
+    with tmp.open("w") as f:
         json.dump(data, f, separators=(",", ":"))
-    os.replace(TILESJSON + ".tmp", TILESJSON)
+        f.flush()
+        os.fsync(f.fileno())
+    if layer is None:
+        os.replace(tmp, target)
+    else:
+        try:
+            os.link(tmp, target)
+        except FileExistsError:
+            if target.read_bytes() != tmp.read_bytes():
+                raise ValueError(f"Konflikt archivu {target}")
+        finally:
+            tmp.unlink()
 
 def _backfill(it):
     """Doplní rozměr mřížky (gn) a model (ml) u starých dílků, které je nemají."""
@@ -260,17 +276,28 @@ def _backfill(it):
             it["gn"] = 7
     if "ml" not in it:
         t = it.get("t")
-        it["ml"] = "ft" if (t is not None and t >= _MODEL_CUT) else "base"
+        it["ml"] = ("ft" if t >= _MODEL_CUT else "base") if t is not None else "unknown"
+        it["estimated"] = True
 
 def load_tiles():
     try:
         with open(TILESJSON) as f:
-            for it in json.load(f).get("items", []):
-                if "k" in it:
-                    _backfill(it)
-                    tiles[it["k"]] = it
-    except Exception:
-        pass
+            records = json.load(f)["items"]
+    except FileNotFoundError:
+        if st.get("icons"):
+            raise
+        return
+    loaded = {}
+    for it in records:
+        _backfill(it)
+        value = int(it["g"])
+        if str(value) != str(it["g"]) or not 0 <= value < 1 << (it["gn"] ** 2):
+            raise ValueError("Chybná maska dlaždice")
+        it["g"] = str(value)
+        loaded[it["k"]] = it
+    if len(loaded) != len(records) or (not loaded and st.get("icons")):
+        raise ValueError("Chybějící nebo duplicitní rodokmeny")
+    tiles.update(loaded)
 
 def update_gallery_json():
     files = sorted([f for f in os.listdir(GAL) if f.endswith(".png")], reverse=True)
@@ -354,6 +381,8 @@ def write_status(extra):
     os.replace(STATUS + ".tmp", STATUS)
 
 def finish_layer():                        # archiv PLNÉ vrstvy -> začátek nové (od 3. posunuté vůči spodní)
+    layer = st["layer"]
+    write_tiles(Path(GAL) / f"vrstva-{layer:06d}.json", layer)
     write_png(os.path.join(GAL, "vrstva-%06d.png" % st["layer"]), W, H, fb)
     update_gallery_json()
     st["layer"] += 1
@@ -386,7 +415,7 @@ def draw_next(fake=False):
     rgb, hue, name = pick_color_neighbors(bx, by)   # barva vzoru laděná k sousedům (Pantone)
     bg = pick_bg(hue) if st["layer"] >= LAYER_FULLICON else None   # od 3. vrstvy: průhledné Pantone pozadí = plnohodnotná ikonka
     render_tile(bx, by, g, rgb, power_alpha(p), bg, A_BG)
-    record_tile(bx, by, g, p, rgb, hue, name, bg)
+    record_tile(bx, by, g, p, rgb, hue, name, bg, fake=fake)
     st["px"] += TILE
     st["icons"] += 1
     return True, p, etot

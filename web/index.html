@@ -206,7 +206,12 @@
     var POLE=[
       ['vrstva',    function(it){ return Number(it.layer)||'—'; }],
       ['vznik',     function(it){ return fmtTime(it.t); }],
-      ['původ',     function(it){ return 'model Gemma 270M'; }],
+      ['původ',     function(it){ if(it.s==='image') return 'rekonstrukce z otisku';
+        if(it.s==='history') return 'vzor ze zálohy';
+        if(it.s==='r') return 'náhodný vzor';
+        var label = it.ml==='ft' ? 'Gemma 270M · doladěná' :
+        it.ml==='base' ? 'Gemma 270M · základní' : it.ml==='test' ? 'testovací vzor' : null;
+        return label ? label+(it.estimated?' (odhad)':'') : 'neznámý'; }],
       ['odlišnost', function(it){ var n=it.gn||dim(it.g); return it.d!=null ? Math.round(it.d/(n*n)*100)+' %' : '—'; }],
       ['odstín',    function(it){ return it.hue!=null ? Math.round(it.hue)+'°' : '—'; }],
       ['příkon',    function(it){ return it.w!=null ? cz(it.w,1)+' W' : '—'; }]
