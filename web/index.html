@@ -47,16 +47,14 @@
   img#art{width:100%;height:auto;display:block;background:#0c0d12;image-rendering:pixelated;border-radius:3px}
 
   /* muzejní popisek s živými údaji */
-  .label{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px}
-  .label .live{display:flex;flex-direction:column;align-items:center;gap:3px}
-  .label .extra{font-family:var(--serif);font-size:clamp(28px,4vw,38px);font-weight:600;color:var(--green);
-    line-height:1;font-variant-numeric:tabular-nums}
-  .label .extra.busy{color:var(--orange)}
-  .label .live-lbl{text-transform:uppercase;letter-spacing:.24em;font-size:10.5px;font-weight:600;color:var(--faint)}
-  .label .meta{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:8px 24px;
-    font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums;max-width:660px;
-    padding-top:13px;border-top:1px solid rgba(28,27,24,.1)}
-  .label .meta b{color:var(--ink);font-weight:600}
+  .label{width:100%;max-width:1040px;margin:-8px 0 0;padding:5px 0;
+    display:flex;align-items:baseline;overflow-x:auto;white-space:nowrap;scrollbar-width:thin;
+    font:400 13px/1.6 var(--sans);font-variant-numeric:lining-nums tabular-nums;color:#605e56}
+  .label>div{display:flex;align-items:baseline;gap:6px;flex:none}
+  .label>div:first-child{margin-left:auto}
+  .label>div:last-child{margin-right:auto}
+  .label>div+div::before{content:"·";margin:0 5px 0 11px;color:#948a75}
+  .label dd{margin:0;font-weight:600;color:var(--ink)}
 
   .statement{width:100%;max-width:980px;display:grid;grid-template-columns:1fr 2fr;
     column-gap:clamp(34px,6vw,84px);margin:clamp(14px,3vw,34px) 0;
@@ -65,10 +63,10 @@
     color:#795f24;margin:0 0 16px}
   .statement h2{font:normal clamp(32px,3.2vw,41px)/1.12 var(--serif);
     letter-spacing:-.025em;margin:0;text-wrap:balance}
-  .story{font:clamp(18px,1.8vw,20px)/1.55 var(--serif);text-wrap:pretty}
+  .story{font:clamp(18px,1.8vw,20px)/1.6 var(--serif);text-wrap:pretty}
+  .story strong{font-weight:600}
   .story p{margin:0 0 1em}
-  .story p:first-child{font-size:1.22em;line-height:1.36}
-  .story p:last-child{font-style:italic;margin:0}
+  .story p:last-child{margin:0}
   .technical{width:100%;max-width:680px;border-top:1px solid rgba(28,27,24,.18);
     padding-top:24px;margin-top:clamp(38px,6vw,78px)}
   .about{font:15px/1.65 var(--sans);color:#605e56;text-align:left;margin:0}
@@ -119,33 +117,32 @@
       <div class="canvas"><img id="art" alt="obraz z ikonek" width="1920" height="1080"></div>
     </figure>
 
-    <figure class="label">
-      <div class="live">
-        <span class="extra" id="wExtra">–&nbsp;W</span>
-        <span class="live-lbl" id="powerLabel">okamžitý příkon</span>
-      </div>
-      <div class="meta">
-        <span>jádro&nbsp;<b id="cTemp">–</b>&nbsp;°C</span>
-        <span><b id="cCount">0</b>&nbsp;dlaždic</span>
-        <span>vrstva <b id="layer">–</b></span>
-        <span>doložený čas&nbsp;<span id="cApprox" hidden>cca.&nbsp;</span><b id="cRun">–</b></span>
-        <span>spotřeba <b id="cWh">–</b>&nbsp;kWh</span>
-        <span>cena cca. <b id="cCzk">–</b>&nbsp;Kč</span>
-      </div>
-    </figure>
+    <dl class="label" aria-label="Provozní údaje" tabindex="0">
+      <div><dt id="powerLabel">okamžitý příkon</dt><dd id="wExtra">–&nbsp;W</dd></div>
+      <div><dt>jádro</dt><dd><span id="cTemp">–</span>&nbsp;°C</dd></div>
+      <div><dt>dlaždice</dt><dd id="cCount">0</dd></div>
+      <div><dt>vrstva</dt><dd id="layer">–</dd></div>
+      <div><dt>doložený čas</dt><dd><span id="cApprox" hidden>cca.&nbsp;</span><span id="cRun">–</span></dd></div>
+      <div><dt>spotřeba</dt><dd><span id="cWh">–</span>&nbsp;kWh</dd></div>
+      <div><dt>cena</dt><dd>cca.&nbsp;<span id="cCzk">–</span>&nbsp;Kč</dd></div>
+    </dl>
 
     <article class="statement" aria-labelledby="story-title">
       <header>
         <p class="eyebrow">Slovo autora</p>
-        <h2 id="story-title">Jak jsem si vychoval pejska, který maluje</h2>
+        <h2 id="story-title">Jak jsem si pořídil umělého pejska</h2>
       </header>
       <div class="story">
-        <p>Někdo se snaží naučit umělou inteligenci všechno. Já jsem chtěl zjistit, jak dobře zvládne mrňavý model jednu jedinou věc.</p>
-        <p>Představuju si ho jako pejska. Zná pár povelů, občas něco poplete, ale většinou ví, co po něm chci. Ten můj má malovat.</p>
-        <p>Tohle je můj třetí pokus. Nejdřív jsem vzal hotový model od Googlu a&nbsp;slovy mu popsal, co má nakreslit. Pak jsem mu připravil sadu ikonek a&nbsp;učil ho přímo na nich. Dneska už je tak úzce zaměřený, že kdybych mu řekl „zaštěkej“, nejspíš by mi vyplivl kostičku.</p>
-        <p>Zhruba každou minutu přibude na plátně jedna ikonka. Do malování jsem nechal promluvit i&nbsp;samotný počítač. Čím víc elektřiny při kreslení zrovna odebírá, tím méně skrz novou ikonku prosvítá ta pod ní. Když se plátno zaplní, začíná další vrstva. A&nbsp;tak se v&nbsp;jednom místě obrazu může potkat dnešní kresba s&nbsp;tou ze včerejška.</p>
-        <p>Celý model by se vešel na jedno staré cédéčko. Běží na počítači, jehož výkon bych přirovnal k&nbsp;obyčejnému mobilu starému jedenáct let. Právě to mě na tom baví. Pokaždé, když si myslím, že už z&nbsp;něj víc nedostanu, musím se o&nbsp;něm naučit něco nového.</p>
-        <p>A&nbsp;zatímco se učím, můj pejsek si maluje.</p>
+        <p>Umělá inteligence se dá využít různě. Můžete se hnát za vytvořením obecné umělé inteligence, ale taky to můžete vzít z druhého konce. Pořídit si vlastní mrňavý model a vychovat si takového malého pejska. Bude znát pár povelů, občas něco poplete, ale bude dobře vědět, co po něm chcete.</p>
+        <p>Já se snažím právě takového pejska vychovat. Vejde se na jedno obyčejné staré CD a má jeden zvláštní talent. Umí malovat.</p>
+        <p>Tedy malovat po svém.</p>
+        <p>Tohle je už můj třetí pokus. Začínal jsem s původním modelem od Googlu, kterému jsem pouze vysvětloval, co má kreslit. Později jsem ho začal cíleně dotrénovávat na předem připravených ikonách. Dnes už je natolik specializovaný, že prakticky nic jiného neumí. I kdybyste mu řekli, aby zaštěkal, nejspíš vám vyplivne kostičku.</p>
+        <p>Abych do jeho tvorby vnesl trochu nepředvídatelnosti, zapojil jsem do ní i skutečnou spotřebu elektřiny. Ta kolísá podle toho, jak moc se počítač právě namáhá, a ovlivňuje průhlednost jednotlivých ikonek.</p>
+        <p>Obraz tak vzniká kostičku po kostičce, minutu po minutě. Když se plátno zaplní, začne se přes něj kreslit další vrstva. Minulost postupně prosvítá do přítomnosti a vzniká dílo, jehož výslednou podobu neznám ani já.</p>
+        <p><strong>A proč tak malý model?</strong></p>
+        <p>Protože celý tenhle experiment běží na zařízení, které se svým výkonem dá přirovnat k průměrnému mobilnímu telefonu starému jedenáct let. A jsme prakticky na hranici jeho možností.</p>
+        <p>Mě totiž mnohem víc baví zjišťovat, co všechno se dá vymáčknout ze starého zařízení. Každé omezení člověka nutí přemýšlet, hledat jiné cesty a pochopit, jak věci doopravdy fungují.</p>
+        <p>A zatímco se to všechno učím, můj pejsek si maluje.</p>
       </div>
     </article>
 
@@ -184,9 +181,7 @@
       }
       $('layer').textContent=s.layer;
       $('powerLabel').textContent=s.simulated?'ukázka bez měřiče':'okamžitý příkon';
-      var busy=s.extra_w>20;                  // zvýšený odběr (např. při generování)
       $('wExtra').innerHTML=s.simulated?'Simulace':s.extra_w==null?'měření nedostupné':cz(s.extra_w,1)+'&nbsp;W';
-      $('wExtra').className='extra'+(busy?' busy':'');
       $('cWh').textContent=Number.isFinite(s.wh)?cz(s.wh/1000,3):'–';
       $('cCzk').textContent=Number.isFinite(s.czk)?cz(s.czk,2):'–';
       $('cCount').textContent=(s.icons||0).toLocaleString('cs-CZ'); 
