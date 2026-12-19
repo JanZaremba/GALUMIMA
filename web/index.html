@@ -45,11 +45,12 @@
   img#art{width:100%;height:auto;display:block;background:#0c0d12;image-rendering:pixelated;border-radius:3px}
 
   /* muzejní popisek s živými údaji */
-  .label{width:100%;max-width:1040px;margin:0;padding:3px clamp(12px,1.5vw,20px);
+  .label{opacity:.4;width:100%;max-width:1040px;margin:0;padding:1px clamp(12px,1.5vw,20px);
     display:flex;align-items:baseline;justify-content:space-between;gap:12px;
     background:#e2dfd5;color:#535149;overflow-x:auto;white-space:nowrap;
     scrollbar-width:thin;scrollbar-color:#aaa699 transparent;
     font:400 12.5px/18px var(--sans);font-variant-numeric:lining-nums tabular-nums}
+  .label:hover,.label:focus{opacity:1}
   .label>div{display:flex;align-items:baseline;gap:6px;flex:none}
   .label>div+div::before{content:"";align-self:center;height:12px;width:1px;
     background:rgba(28,27,24,.19);margin-right:clamp(6px,1vw,13px)}
