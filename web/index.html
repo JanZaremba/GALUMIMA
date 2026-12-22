@@ -116,16 +116,58 @@
     width:max-content;max-width:min(222px,60vw);box-sizing:border-box}
   #speech::after{content:"";position:absolute;bottom:0;left:0;height:2px;
     width:var(--progress,0%);background:#f6bf66}
+  body{padding-top:clamp(16px,2.1vw,30px)}
+  .wrap{gap:18px}
+  .frame{margin:0 0 15px}
+  .brand{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#786137}
+  .hero h1{font-size:clamp(23px,3vw,34px);line-height:1.13;color:var(--ink);font-weight:500;letter-spacing:-.03em;margin:8px 0}
+  .lead,.explain{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
+  #studio{display:grid;grid-template-columns:46% 1fr;gap:26px;align-items:center;margin:15px 0 8px;padding:14px 0;border-block:1px solid #25221c25}
+  .process{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center;font-size:clamp(10px,1.3vw,13px)}
+  .zoom{position:relative;margin:0 auto 6px}
+  .zoom canvas{display:block}
+  .point{position:absolute;width:13%;height:13%;border:2px solid white;box-shadow:0 0 0 1px #111,inset 0 0 0 1px #111;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+  .process canvas{display:block;width:100%;aspect-ratio:1;margin:0;background:#e6e2d9;border-radius:3px;image-rendering:pixelated}
+  .notes{font-size:13px;line-height:1.43;color:#514f48;display:grid;gap:4px}
+  #stage{font-size:15px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+  #brush{color:var(--ink);font-weight:500}
+  #brush i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002}
+  .explain{font-size:13px}
+  .explain summary{cursor:pointer;color:#765522}
+  .explain p{max-width:82ch}
+  #focusTile{position:absolute;z-index:1;pointer-events:none;outline:2px solid white;box-shadow:0 0 0 3px #23201cdf}
+  @media(max-width:780px){#studio{grid-template-columns:1fr;gap:12px}.process{max-width:460px;width:100%;margin:auto}.lead{font-size:13px}.notes{font-size:12px}.process{gap:6px}#stage{font-size:14px}body{padding-inline:13px}}
 </style>
 </head>
 <body>
   <div class="wrap">
     <header class="hero">
-      <h1>Galerie umělé imaginace</h1>
+      <div class="brand">Galerie umělé imaginace</div>
+      <h1>Jeden obraz, který se pořád mění</h1>
+      <p class="lead">Umělá inteligence znovu a znovu přemalovává vlastní obraz. Jezevčík sleduje právě malovaný dílek v bílém rámečku. Tady ho vidíte zvětšený.</p>
+      <section id="studio" aria-label="Jak vzniká označený dílek">
+        <div class="process">
+          <div><div class="zoom"><canvas id="before" width="84" height="84"></canvas></div>Před malbou</div>
+          <div><div class="zoom"><canvas id="target" width="84" height="84"></canvas><i hidden class="point"></i></div>Vzor pro malování</div>
+          <div><div class="zoom"><canvas id="paint" width="84" height="84"></canvas><i hidden class="point"></i></div>Nové tahy</div>
+          <div><div class="zoom"><canvas id="result" width="84" height="84"></canvas></div><span id="resultName">Na plátně</span></div>
+        </div>
+        <div class="notes">
+          <strong id="stage">Načítám dílek…</strong>
+          <div id="brush"></div>
+          <div id="why"><b>Co je vzor?</b> Původní dílek zmenšený na 32 × 32 bodů s barvami sladěnými s okolím. Model podle něj maluje a častěji opravuje místa, kde se barvy liší.</div>
+          <div id="mix"></div>
+        </div>
+      </section>
+      <details class="explain"><summary>Jak model vybírá tahy a proč starší vrstvy prosvítají?</summary>
+        <p id="recipe"></p><p>Při každém tahu model zkouší 12 možností. Vybírá tah, který mu pomůže přiblížit malbu předloze. Hledá tvary a barvy, nedostává zadání namalovat konkrétní předmět.</p>
+        <p>O tom, kolik nové malby překryje původní dílek, rozhoduje příkon počítače na začátku malování. Kliknutím na plátno si můžete prohlédnout historii místa.</p>
+      </details>
+
     </header>
 
     <figure class="frame">
-      <div class="canvas"><img id="art" alt="obraz z ikonek" width="1920" height="1080"><div id="companion" hidden><canvas id="guide" width="84" height="84" aria-label="Psí průvodce"></canvas><span id="speech" role="status"></span></div></div>
+      <div class="canvas"><div id="focusTile" hidden></div><img id="art" alt="obraz z ikonek" width="1920" height="1080"><div id="companion" hidden><canvas id="guide" width="84" height="84" aria-label="Psí průvodce"></canvas><span id="speech" role="status"></span></div></div>
     </figure>
 
     <dl class="label" aria-label="Provozní údaje" tabindex="0">
@@ -275,6 +317,102 @@
   function say(line){
     if(speech.textContent!==line){speech.textContent=line;positionLabel();}
   }
+  let studioKey='';
+  function showBlend(){
+    const after=$('result'),base=$('before'),paint=$('paint');
+    if(after.preview||base.ready!==base.preview||!base.ready||base.cycle!==after.cycle)return;
+    const ctx=after.getContext('2d');
+    ctx.drawImage(base,0,0);
+    if(paint.ready&&paint.ready===paint.preview&&paint.cycle===after.cycle){
+      ctx.globalAlpha=after.opacity;
+      ctx.drawImage(paint,0,0);
+      ctx.globalAlpha=1;
+    }
+  }
+  function preview(key,bytes,cycle){
+    const c=$(key),ctx=c.getContext('2d');
+    if(c.preview===bytes&&c.cycle===cycle)return;
+    c.preview=bytes;c.cycle=cycle;
+    if(!bytes){
+      ctx.clearRect(0,0,84,84);
+      ctx.fillStyle='#645e54';ctx.textAlign='center';ctx.font='10px sans-serif';
+      ctx.fillText(key==='result'?'Po dokončení':'Příprava…',42,45);
+      return;
+    }
+    const raw=Uint8Array.from(atob(bytes),v=>v.charCodeAt(0));
+    createImageBitmap(new Blob([raw],{type:'image/png'})).then(img=>{
+      if(c.preview===bytes&&c.cycle===cycle){
+        ctx.imageSmoothingEnabled=key!=='target';
+        ctx.drawImage(img,0,0,84,84);
+        if(key==='target'){
+          const src=document.createElement('canvas');
+          src.width=src.height=32;
+          const cx=src.getContext('2d');
+          cx.drawImage(img,0,0);
+          c.source=cx;
+        }
+        c.ready=bytes;
+        refreshPoint();
+        showBlend();
+      }
+      img.close();
+    }).catch(()=>{c.preview=null;});
+  }
+  let strokePoint=null;
+  function refreshPoint(){
+    const t=$('target'),paint=$('paint');
+    const on=strokePoint&&t.source&&t.ready===t.preview&&paint.ready===paint.preview;
+    for(const marker of document.querySelectorAll('.point')){
+      marker.hidden=!on;
+      if(on){
+        marker.style.left=strokePoint.x*100+'%';
+        marker.style.top=strokePoint.y*100+'%';
+      }
+    }
+    if(!on)return;
+    const {x,y,rgb,place}=strokePoint;
+    const pixel=t.source.getImageData(Math.floor(x*32),Math.floor(y*32),1,1).data;
+    const swatch=values=>{
+      const el=document.createElement('i');
+      const hex='#'+Array.from(values).slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('');
+      el.style.background=hex; el.title=hex; el.setAttribute('aria-label',hex);
+      return el;
+    };
+    $('brush').replaceChildren('V kroužku '+place+' · vzor ',swatch(pixel),' tah ',swatch(rgb));
+  }
+  function updateStudio(s){
+    const d=s.info;
+    if(!d?.before)return;
+    const key=[s.cycle,s.phase,d.count,d.seconds].join('/');
+    if(key===studioKey)return;
+    studioKey=key;
+    $('result').opacity=d.coverage/100;
+    $('resultName').textContent=d.result?'Na plátně':'Odhad výsledku';
+    for(const id of ['before','target','paint','result'])preview(id,d[id],s.cycle);
+    showBlend();
+    const focus=$('focusTile');
+    focus.hidden=false;
+    Object.assign(focus.style,{left:d.x/19.2+'%',top:d.y/10.8+'%',width:d.width/19.2+'%',height:d.height/10.8+'%'});
+    const number=n=>cz(n,Number.isInteger(n)?0:1);
+    const title=d.result?'Hotovo':'Maluju';
+    $('stage').textContent=title+' · dílek #'+number(s.cycle)+' · '+number(d.count)+' z '+number(d.total)+' tahů';
+    const brush=$('brush');
+    brush.replaceChildren();
+    if(d.stroke){
+      const [x,y,u,v,,,r,g,b]=d.stroke;
+      const col=Math.min(2,Math.max(0,Math.floor((x+u)*1.5/128)));
+      const row=Math.min(2,Math.max(0,Math.floor((y+v)*1.5/128)));
+      const place=['vlevo nahoře','nahoře','vpravo nahoře','vlevo','uprostřed','vpravo','vlevo dole','dole','vpravo dole'][row*3+col];
+      strokePoint={x:(x+u)/256,y:(y+v)/256,rgb:[r,g,b].map(n=>Math.max(0,Math.min(255,Math.round(255*n)))),place};
+    }else{
+      strokePoint=null;
+      brush.textContent='Připravuji vzor pro první tah.';
+    }
+    refreshPoint();
+    $('mix').textContent=(d.power==null?'Bez měření':'Příkon '+number(d.power)+' W')+' → '+number(d.coverage)+' % nové malby a '+number(100-d.coverage)+' % původního dílku.';
+    $('recipe').textContent='Kroužky označují stejné místo ve vzoru a v malbě, kde leží střed posledního zobrazeného tahu. '+(d.faith===100?'Vzor vychází celý z upraveného výřezu.':'Podíl upraveného výřezu je '+number(d.faith)+' %, zbytek tvoří vlastní motiv modelu.')+' Každých 100 tahů vidíte rozpracovanou malbu a odhad, jak bude vypadat přes původní dílek. Po dokončení se ukáže skutečný výsledek.';
+  }
+
   function guideStatus(s){
     if(s.ts!==lastStamp){lastStamp=s.ts;lastUpdate=Date.now()}
     target=paintedCenter(s.ahead,s.info);
@@ -321,6 +459,7 @@
       if(!response.ok)throw Error();
       const s=await response.json();
       guideStatus(s);
+      updateStudio(s);
       var frame=String(s.icons);
       if(frame!==lastFrame){
         lastFrame=frame;
