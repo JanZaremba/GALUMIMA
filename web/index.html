@@ -42,13 +42,17 @@
   #live[data-state=off]:before{background:#aaa}
   .canvas{position:relative}
   #art{display:block;width:100%;height:auto;cursor:crosshair}
-  #companion{position:absolute;z-index:2;pointer-events:none;line-height:1;width:4.375%;min-width:28px}
-  #guide{display:block;width:100%;height:auto;filter:drop-shadow(0 1px 2px #0005)}
-  #focusTile{position:absolute;pointer-events:none;z-index:1;filter:drop-shadow(0 1px 1px #000b) drop-shadow(0 0 1px #0009);
-    background:linear-gradient(white 0 0) top left,linear-gradient(white 0 0) top right,linear-gradient(white 0 0) bottom left,linear-gradient(white 0 0) bottom right;
-    background-repeat:no-repeat;background-size:28% 2px}
-  #focusTile:before{content:"";position:absolute;inset:0;background:inherit;background-size:2px 28%}
-  #focusTile.quiet{opacity:.52}
+  #companion{position:absolute;z-index:2;pointer-events:none;line-height:1;width:clamp(25px,3.8%,44px)}
+  #guide{display:block;width:100%;height:auto;filter:drop-shadow(0 1px 1px #21170d80)}
+  #focusTile{position:absolute;pointer-events:none;z-index:1;color:#fffaf0;opacity:.94;filter:drop-shadow(0 0 1px #17130ffa) drop-shadow(0 1px 1px #17130f99);
+    background:linear-gradient(currentColor 0 0) top left,linear-gradient(currentColor 0 0) top right,linear-gradient(currentColor 0 0) bottom left,linear-gradient(currentColor 0 0) bottom right;
+    background-repeat:no-repeat;background-size:26% var(--stroke,2px)}
+  #focusTile:before{content:"";position:absolute;inset:0;background:inherit;background-size:var(--stroke,2px) 26%}
+  #focusTile.quiet{opacity:.58}
+  #companion.quiet{opacity:.8}
+  @media(prefers-reduced-motion:no-preference){#focusTile,#companion{transition:opacity .22s ease}}
+  @media(max-width:800px){#focusTile{--stroke:1.5px}}
+  @media(prefers-contrast:more){#focusTile,#companion{opacity:1!important;--stroke:2px}}
   .caption,.compareLabels,.footer{font-size:13px;color:var(--muted);padding:15px 0;font-variant-numeric:tabular-nums}
   #work{display:grid;grid-template-columns:5fr 6fr;column-gap:8%;align-items:start;margin:clamp(30px,5vw,68px) 0 32px}
   #studio,.notes{display:contents}
@@ -319,17 +323,18 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     if(!faces[name]||name===currentFace)return;
     const ctx=guide.getContext('2d');
     ctx.clearRect(0,0,84,84);
-    ctx.drawImage(faces[name],0,0);
+    // Align the visible nose and vertical centre across the 84px poses.
+    const inset={profil_vlevo:3,profil_vpravo:3,tricvrte_vlevo:9,tricvrte_vpravo:9,vlevo:15,vpravo:15};
+    const shift=inset[name]==null?0:(inset[name]-3)*(name.endsWith('vlevo')?-1:1);
+    ctx.drawImage(faces[name],shift,-4);
     currentFace=name;
     guide.dataset.face=name;
   }
-  for(const [name,data] of Object.entries(portraits)){
+  const facesReady=Promise.all(Object.entries(portraits).map(async ([name,data])=>{
     const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
-    createImageBitmap(new Blob([bytes],{type:'image/png'})).then(img=>{
-      faces[name]=img;
-      if(!companion.hidden)drawDog();
-    });
-  }
+    faces[name]=await createImageBitmap(new Blob([bytes],{type:'image/png'}));
+    if(!companion.hidden)drawDog();
+  }));
   const companion=$('companion');
   let lastPosition, lastUpdate=0, lastStamp;
   function placeGuide(pos){
@@ -342,26 +347,27 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     target=[x+width/2,y+height/2];
     focusTile.hidden=false;
     focusTile.classList.toggle('quiet',resting());
+    companion.classList.toggle('quiet',resting());
     Object.assign(focusTile.style,{left:x/19.2+'%',top:y/10.8+'%',width:width/19.2+'%',height:height/10.8+'%'});
     if(!w||!h)return;
     const old=guide.getBoundingClientRect();
     companion.hidden=false;
     const size=companion.getBoundingClientRect().width;
-    const gap=Math.min(8,Math.max(5,w*.008));
+    const gap=Math.min(6,Math.max(5,w*.0055));
     const left=x*w/1920,right=(x+width)*w/1920;
     const top=Math.max(0,Math.min(h-size,target[1]*h/1080-size/2));
     const east=right+gap+size<=w;
     const dest=east?right+gap:left-size-gap;
     const dx=old.left-frame.left-dest,dy=old.top-frame.top-top;
     Object.assign(companion.style,{left:dest+'px',top:top+'px'});
-    if(move||old.width!==size){
+    if(move||old.width!==size||guide.getAnimations().length&&Math.abs(dy)>1){
       guide.getAnimations().forEach(a=>a.cancel());
       companion.classList.remove('moving');
       if(move&&old.width&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
         const distance=Math.hypot(dx,dy);
         // Keep the entire path on the free side of the new tile.
         const safe=east?dx>=0:dx<=0;
-        const offset=safe?dx:Math.sign(east?1:-1)*Math.min(size*.45,east?w-size-dest:dest);
+        const offset=safe?dx:(east?1:-1)*Math.min(size*.45,east?w-size-dest:dest);
         companion.classList.add('moving');
         const walk=guide.animate([
           {transform:'translate('+offset+'px,'+(safe?dy:0)+'px)',opacity:safe?1:0},
