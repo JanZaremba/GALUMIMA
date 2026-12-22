@@ -136,6 +136,16 @@
   #split:before{position:absolute;content:"‹  ›";white-space:pre;top:50%;left:var(--cut);transform:translate(-50%,-50%);background:#fffdf5;border-radius:50%;font:600 19px/36px var(--sans);width:36px;text-align:center;z-index:2;pointer-events:none;box-shadow:0 2px 8px #0005}
   #slider{cursor:ew-resize;position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;z-index:3;touch-action:pan-y}
   #split:focus-within{outline:3px solid #9a7b33;outline-offset:3px}
+  .versions{margin:0 0 42px;border-bottom:1px solid var(--line);padding-bottom:32px}
+  .versions h3{font:400 25px/1.2 var(--serif);margin:0 0 24px}
+  .versions em,.versions li:last-child b{color:#984017}
+  .versions ol{margin:0;padding:0;list-style:none;counter-reset:version}
+  .versions li{counter-increment:version;position:relative;padding:0 0 20px 52px;font-size:15px;line-height:1.45;color:#505951}
+  .versions li:before{content:counter(version,decimal-leading-zero);position:absolute;left:0;top:0;width:28px;text-align:center;font:400 19px/24px var(--serif)}
+  .versions li:not(:last-child):after{content:"";position:absolute;left:14px;top:29px;bottom:5px;border-left:1px solid var(--line)}
+  .versions li:last-child{padding-bottom:0}
+  .versions li:last-child:before{background:#984017;color:white;border-radius:50%;line-height:28px}
+  .versions b{display:block;color:#222722;font-weight:600;font-size:16px;margin-bottom:3px}
 </style>
 </head>
 <body>
@@ -204,6 +214,16 @@
       <header>
         <h2 id="story-title">Jak jsem si pořídil umělého pejska</h2>
       </header>
+      <section class="versions" aria-label="Pět verzí pejska">
+        <h3>Teď maluje <em>pátá verze</em></h3>
+        <ol>
+          <li><b>První pokyny</b>Gemma od Googlu skládala ikonky ze znaků podle mého zadání.</li>
+          <li><b>První trénink</b>Ukázal jsem jí tisíce hotových ikonek, aby se naučila tvořit vlastní.</li>
+          <li><b>Specialista na ikonky</b>Gemma navrhla jeden roh. Program ho zrcadlil a doplnil barvy.</li>
+          <li><b>První tahy štětcem</b>Gemma už uměla čísly popsat, kam a jak štětcem sáhnout.</li>
+          <li aria-current="step"><b>Vlastní model · GALUMIMA</b>Navrhne dvanáct tahů. Program vybere jeden podle předlohy.</li>
+        </ol>
+      </section>
       <div class="story">
         <p>Umělá inteligence se dá využít různě. Můžete se hnát za&nbsp;vytvořením obecné umělé inteligence, ale taky to můžete vzít z&nbsp;druhého konce. Pořídit si vlastní mrňavý model a&nbsp;vychovat si takového malého pejska. Bude znát pár povelů, občas něco poplete, ale bude dobře vědět, co po&nbsp;něm chcete.</p>
         <p>Já se snažím právě takového pejska vychovat. Vejde se na&nbsp;jedno obyčejné staré CD a&nbsp;má jeden zvláštní talent. Umí malovat.</p>
@@ -213,9 +233,8 @@
         <p>Obraz tak vznikal kostičku po&nbsp;kostičce, minutu po&nbsp;minutě. Když se plátno zaplnilo, začal přes něj pejsek kreslit další vrstvu. Minulost postupně prosvítá do&nbsp;přítomnosti a&nbsp;vzniká dílo, jehož výslednou podobu neznám ani já.</p>
         <p>Jenže jak už to tak bývá, člověk začne mít na&nbsp;svého pejska čím dál větší nároky. A&nbsp;tak šel znovu na&nbsp;cvičák.</p>
         <p>Třetí cvičák se mu sice zrovna moc nepovedl, ale i&nbsp;tak byl důležitý. Ani ty tři hodiny tréninku nakonec nebyly úplně k&nbsp;zahození. Pokud se toho moc nenaučil pejsek, naučil jsem se toho docela dost já.</p>
-        <p>Momentálně vám tu tedy kreslí už čtvrtá verze mého pejska. S&nbsp;tou první už nemá prakticky nic společného. Z&nbsp;pejska, který se naučil skládat kostičky, se pomalu stává malý malíř. Už by měl umět malovat jednotlivými tahy štětce.</p>
-        <p>Jenže na&nbsp;to zase nemá tolik energie, aby to zvládl, aniž by se u&nbsp;toho pořádně zapotil. Teď tedy musím jeho schopnosti a&nbsp;vytrvalost vyladit tak pečlivě, aby to celé dávalo nějaký smysl.</p>
-        <p>Jeho rukopis už bude jiný než u&nbsp;předchozí verze, která vám tu až doposud kreslila. Ale právě tenhle vývoj je důvodem, proč to celé dělám.</p>
+        <p>Ve čtvrté verzi dostal pejsek poprvé štětec. Gemma místo ikonek popisovala jednotlivé tahy čísly. Takhle namalovala 51 dílků.</p>
+        <p>U dílku číslo 4 205 jsem štětec předal vlastnímu modelu. To je pátá verze mého pejska. Podívá se na předlohu a navrhne dvanáct tahů. Program vybere ten, který malbu nejvíc přiblíží předloze. A pak to celé začne znovu.</p>
         <p><strong>A&nbsp;proč tak malý model?</strong></p>
         <p>Protože celý tenhle experiment běží na&nbsp;zařízení, které se svým výkonem dá přirovnat k&nbsp;průměrnému mobilnímu telefonu starému jedenáct let. A&nbsp;jsme prakticky na&nbsp;hranici jeho možností.</p>
         <p>Mě totiž mnohem víc baví zjišťovat, co všechno se dá vymáčknout ze&nbsp;starého zařízení. Každé omezení člověka nutí přemýšlet, hledat jiné cesty a&nbsp;pochopit, jak věci doopravdy fungují.</p>
