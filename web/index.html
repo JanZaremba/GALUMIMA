@@ -108,14 +108,6 @@
   .trail button[aria-pressed=true]{color:white;background:#292722}
   #companion{position:absolute;z-index:2;pointer-events:none;line-height:1;width:4.375%;min-width:30px}
   #guide{display:block;width:100%;height:auto;filter:drop-shadow(0 1px 2px #0007)}
-  #speech{position:absolute;background:rgba(19,22,29,.78);color:#fffdf6;
-    border:1px solid #ffffff44;border-radius:4px;padding:7px 11px 8px;
-    box-shadow:0 2px 6px #10131a38;overflow:hidden;text-align:center;
-    backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
-    font:500 clamp(11px,1.1vw,13px)/1.35 var(--sans);font-variant-numeric:tabular-nums;
-    width:max-content;max-width:min(222px,60vw);box-sizing:border-box}
-  #speech::after{content:"";position:absolute;bottom:0;left:0;height:2px;
-    width:var(--progress,0%);background:#f6bf66}
   body{padding-top:clamp(16px,2.1vw,30px)}
   .wrap{gap:18px}
   .frame{margin:0 0 15px}
@@ -137,42 +129,199 @@
   .explain p{max-width:82ch}
   #focusTile{position:absolute;z-index:1;pointer-events:none;outline:2px solid white;box-shadow:0 0 0 3px #23201cdf}
   @media(max-width:780px){#studio{grid-template-columns:1fr;gap:12px}.process{max-width:460px;width:100%;margin:auto}.lead{font-size:13px}.notes{font-size:12px}.process{gap:6px}#stage{font-size:14px}body{padding-inline:13px}}
+  .frame{margin:0}
+  .canvas{box-shadow:0 6px 21px #2c201518}
+  .brand{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #live{font-size:11px;letter-spacing:.025em;text-transform:none;color:#405438;white-space:nowrap;display:flex;gap:6px;align-items:center}
+  #live:before{content:"";width:7px;height:7px;border-radius:100%;background:#6a8848}
+  #live[data-state="wait"]:before{background:#bd8328}
+  #live[data-state="off"]:before{background:#888}
+  .caption,.sectionTitle,.compareHead,.compareLabels{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .caption{margin-top:11px;font-size:13px;color:#565045}
+  .caption a,.caption a:visited{color:#755020;text-underline-offset:3px}
+  .panel{width:100%;max-width:1040px;min-width:0}
+  .panel h2{margin:0;font:500 clamp(20px,2.1vw,25px)/1.2 var(--sans);letter-spacing:-.025em}
+  #work{margin-top:8px}
+  #studio{margin-top:10px}
+  #stage{font-size:14px}
+  #track{height:3px;background:#dcd8ce;border-radius:2px;overflow:hidden;margin:2px 0 4px}
+  #fill{background:#976a29;width:0;height:100%}
+  #phone{display:none}
+  #history{padding-top:20px;margin-top:3px;border-top:1px solid #25221c25}
+  .compareHead select,.archiveLink{font:500 13px var(--sans);background:#fffdf9;border:1px solid #cbc4b7;padding:8px 11px;border-radius:4px;color:#37342c}
+  .compareLabels{font-size:13px;color:#514a40;margin:13px 0 7px}
+  #split{--cut:50%;aspect-ratio:16/9;position:relative;background:#e6e1d7;border-radius:3px;overflow:hidden;isolation:isolate}
+  #split img,#present{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  #past{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+  #split:after{content:"";position:absolute;top:0;bottom:0;left:var(--cut);width:2px;background:white;box-shadow:0 0 3px #201d16;pointer-events:none}
+  #split:before{position:absolute;content:"‹  ›";white-space:pre;top:50%;left:var(--cut);transform:translate(-50%,-50%);background:#fffdf5;border-radius:50%;font:600 19px/36px var(--sans);width:36px;text-align:center;z-index:2;pointer-events:none;box-shadow:0 2px 8px #0005}
+  #slider{cursor:ew-resize;position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;z-index:3;touch-action:pan-y}
+  #split:focus-within{outline:3px solid #9a7b33;outline-offset:3px}
+  .archiveTools{margin:11px 0 0;color:#575246;font-size:13px;line-height:1.55}
+  details.panel{border-block:1px solid #25221c25;padding:15px 0}
+  summary{cursor:pointer}
+  .gallery{margin-top:12px}
+  .label{opacity:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;background:none;padding:14px 0 0;white-space:normal;overflow:visible}
+  .label>div{display:block;border-left:2px solid #dcd5c7;padding-left:9px}
+  .label>div+div:before{display:none}
+  .label dd{font-size:15px;margin-top:4px}
+  .statement{margin-top:12px}
+  @media(max-width:780px){
+  
+    #phone{display:block;background:#25262b;color:white;padding:8px 11px;border-radius:0 0 4px 4px;text-align:center;font-size:13px;line-height:1.4}
+    .brand{font-size:10px;letter-spacing:.08em}
+    .caption{font-size:12px;gap:6px}
+    #studio{padding-block:10px}
+    .label{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #live{white-space:normal;text-align:right}
+    #live:before{flex:none}
+    .hero h1{font-size:clamp(22px,6.1vw,30px)}
+    .wrap{gap:15px}
+  }
+  :root{--wall:#fafaf9;--ink:#202322;--muted:#585e5c;--faint:#626964;--gold:#55635d}
+  body{padding:0 4vw 40px;image-rendering:auto}
+  .wrap{gap:0;max-width:1120px}
+  .wrap>[hidden],#history[hidden],#work[hidden]{display:none!important}
+  .mast{width:100%;display:flex;align-items:center;justify-content:space-between;padding:30px 0 24px;gap:18px}
+  .mast h1{font-size:clamp(18px,2vw,24px);font-weight:550;letter-spacing:-.045em;line-height:1.2;margin:0;display:flex;align-items:center;gap:12px}
+  .mark{display:grid;grid-template-columns:repeat(2,11px);grid-template-rows:repeat(2,11px);gap:2px;transform:rotate(-8deg)}
+  .mark i{border-radius:2px;background:#325e77}
+  .mark i:nth-child(2){background:#eeb057}.mark i:nth-child(3){background:#cb654c}.mark i:last-child{background:#75a698}
+  nav{display:flex;gap:26px}
+  nav a,.caption a,.source,.topbar .g{font:450 14px/1.5 var(--sans);text-decoration:none;color:#5a605d;padding:8px 0}
+  nav a[aria-current]{color:#1e2421;font-weight:600;box-shadow:inset 0 -2px #202723}
+  nav a:hover,.caption a:hover{color:#161916}
+  .panel,.frame{max-width:none}
+  .intro{display:flex;justify-content:space-between;align-items:center;width:100%;gap:16px;margin:0 0 16px}
+  .intro p{font-size:15px;line-height:1.55;color:#454d49;margin:0;text-wrap:pretty}
+  #live{font-size:12px;color:#4f5954;letter-spacing:0;white-space:nowrap}
+  .canvas{box-shadow:none}
+  #art{cursor:crosshair}
+
+  .caption{margin-top:0;min-height:48px;color:#646965;gap:12px}
+  #phone{display:flex;align-items:center;gap:9px;color:#343935;background:none;font:500 13px/1.45 var(--sans);padding:0;text-align:left}
+  #phone:before{content:"";width:13px;height:2px;background:#b58140;flex:none}
+  .caption a,.caption a:visited{color:#414c47;font-size:13px}
+  #work{display:grid;grid-template-columns:1fr 1.12fr;column-gap:5%;align-items:start;padding:26px 0 22px;margin-top:8px;border-top:1px solid #dedfdb}
+  #studio,.notes{display:contents}
+  #work h2{grid-column:1;grid-row:1;font-size:22px;font-weight:500;line-height:1.25}
+  .process{grid-column:2;grid-row:1/6;gap:14px;color:#505652;width:100%;max-width:500px;justify-self:end;font-size:12px}
+  .process canvas{border-radius:4px}
+  .zoom{margin-bottom:9px}
+  #stage,#track,#brush,.explain{grid-column:1}
+  #stage{font-size:14px;font-weight:450;color:#454c48;margin:9px 0 0}
+  #track{height:2px;margin:12px 0;background:#e6e8e4}
+  #fill{background:#618778}
+  #brush{font-size:13px;color:#515753;font-weight:400}
+  .explain{margin-top:13px;color:#474e4a;font-size:14px}
+  .explain p,#why,#mix{margin:12px 0}
+  .explain summary,.panel>summary,.archiveTools summary{color:#35443e;font-size:14px}
+  summary{list-style:none;padding-block:6px}
+  summary::-webkit-details-marker{display:none}
+  summary:before{content:'+';display:inline-block;width:21px;font-weight:400}
+  details[open]>summary:before{content:'−'}
+  details.panel{padding:11px 0;border-bottom:0;border-color:#dedfdb}
+  #history{padding:16px 0;border:0;margin:0}
+  .compareHead select{background:transparent;border-color:#d5d9d5}
+  .compareLabels{margin:18px 0 8px}
+  .statement{max-width:660px;margin:28px auto 16px}
+  .statement h2{font-size:clamp(26px,4vw,36px);font-weight:500;letter-spacing:-.04em}
+  .story{line-height:1.8;color:#393e3b}
+  .footer{display:flex;width:100%;justify-content:space-between;gap:18px;max-width:660px}
+  .ped{background:#fffffff5;border-color:#1c34291c;box-shadow:0 8px 32px #1c342920;border-radius:10px}
+  @media(max-width:780px){
+    .mast{align-items:flex-start;flex-direction:column;gap:12px;padding:22px 0 14px}
+    .mast h1{font-size:21px}
+    nav{gap:24px}
+    .intro{align-items:start;margin-bottom:12px;gap:8px;flex-direction:column}
+    .intro p{font-size:14px}
+    #live{position:static;font-size:12px}
+    .caption{padding:10px 0;gap:4px 12px;min-height:38px}
+    .caption a,#phone{font-size:12px}
+    #work{display:flex;flex-direction:column;align-items:stretch;padding:20px 0 14px;margin-top:4px}
+    #work h2{font-size:20px}
+    #stage{font-size:13px;margin-top:6px;order:1}
+    #track{order:2;margin:11px 0 14px}
+    .process{order:3;gap:8px;max-width:none;font-size:11px}
+    #brush{order:4;margin-top:12px}
+    .explain{order:5;margin-top:8px}
+    .compareHead h2{font-size:21px}
+    .statement{margin-top:12px}
+    .brand{display:none}
+  }
+
+  #phone{color:#535954;font-size:13px;font-weight:400}
+  #phone:before{display:none}
+  .caption{min-height:0;padding:13px 0}
+
+  #focusTile{outline:1px solid #fff;box-shadow:0 0 0 2px #15181a4d}
+  #brush{margin-top:8px}
+  .topbar .g{font-size:0}.topbar .g:after{content:"Další galerie ↗";font-size:14px}
+  #work{margin-top:12px;padding-top:24px}
+  .intro p{font-size:14px}
+  #hint{font-size:12px;color:#686c69;margin:10px 0 0}
+  @media(max-width:780px){
+    #work{margin-top:6px;padding-top:18px}
+    .process{margin-top:16px}
+    #phone,.caption a{font-size:12px}
+    #hint{order:6}
+  }
 </style>
 </head>
 <body>
   <div class="wrap">
-    <header class="hero">
-      <div class="brand">Galerie umělé imaginace</div>
-      <h1>Jeden obraz, který se pořád mění</h1>
-      <p class="lead">Umělá inteligence znovu a znovu přemalovává vlastní obraz. Jezevčík sleduje právě malovaný dílek v bílém rámečku. Tady ho vidíte zvětšený.</p>
+    <header class="mast">
+      <h1><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Galerie umělé imaginace</h1>
+      <nav aria-label="Galerie"><a href="#platno">Plátno</a><a href="#history">Proměny</a><a href="#pribeh">Příběh</a></nav>
+    </header>
+    <div class="intro"><p>Umělá inteligence přemalovává vlastní obraz po dílcích. <span id="where">Bílý rámeček označuje aktuální dílek.</span></p><span id="live" data-state="off">Připojuji…</span></div>
+    <figure class="frame">
+      <div class="canvas"><div id="focusTile" hidden></div><img id="art" alt="Živá mozaika. Kliknutím na dílek otevřete jeho historii." width="1920" height="1080"><div id="companion" hidden><canvas id="guide" width="84" height="84" aria-label="Psí průvodce"></canvas></div></div>
+      <figcaption class="caption"><div id="phone" role="status"></div><a href="#history" id="jump" hidden>Porovnat s minulostí ↗</a></figcaption>
+    </figure>
+    <section class="panel" id="work">
+      <h2 id="now">Právě vzniká</h2>
       <section id="studio" aria-label="Jak vzniká označený dílek">
         <div class="process">
-          <div><div class="zoom"><canvas id="before" width="84" height="84"></canvas></div>Před malbou</div>
-          <div><div class="zoom"><canvas id="target" width="84" height="84"></canvas><i hidden class="point"></i></div>Vzor pro malování</div>
+          <div><div class="zoom"><canvas id="before" width="84" height="84"></canvas></div>Původní</div>
+          <div><div class="zoom"><canvas id="target" width="84" height="84"></canvas><i hidden class="point"></i></div>Vzor</div>
           <div><div class="zoom"><canvas id="paint" width="84" height="84"></canvas><i hidden class="point"></i></div>Nové tahy</div>
           <div><div class="zoom"><canvas id="result" width="84" height="84"></canvas></div><span id="resultName">Na plátně</span></div>
         </div>
         <div class="notes">
           <strong id="stage">Načítám dílek…</strong>
+
           <div id="brush"></div>
-          <div id="why"><b>Co je vzor?</b> Původní dílek zmenšený na 32 × 32 bodů s barvami sladěnými s okolím. Model podle něj maluje a častěji opravuje místa, kde se barvy liší.</div>
-          <div id="mix"></div>
         </div>
       </section>
-      <details class="explain"><summary>Jak model vybírá tahy a proč starší vrstvy prosvítají?</summary>
+      <p id="hint">Klepnutím na obraz otevřete historii dílku.</p>
+      <details class="explain"><summary>Jak vzniká dílek</summary>
+          <div id="why"><b>Co je vzor?</b> Původní dílek zmenšený na 32 × 32 bodů s barvami sladěnými s okolím. Model podle něj maluje a častěji opravuje místa, kde se barvy liší.</div>
+          <div id="mix"></div>
+
         <p id="recipe"></p><p>Při každém tahu model zkouší 12 možností. Vybírá tah, který mu pomůže přiblížit malbu předloze. Hledá tvary a barvy, nedostává zadání namalovat konkrétní předmět.</p>
         <p>O tom, kolik nové malby překryje původní dílek, rozhoduje příkon počítače na začátku malování. Kliknutím na plátno si můžete prohlédnout historii místa.</p>
       </details>
 
-    </header>
-
-    <figure class="frame">
-      <div class="canvas"><div id="focusTile" hidden></div><img id="art" alt="obraz z ikonek" width="1920" height="1080"><div id="companion" hidden><canvas id="guide" width="84" height="84" aria-label="Psí průvodce"></canvas><span id="speech" role="status"></span></div></div>
-    </figure>
-
+    </section>
+    <section class="panel" id="history" hidden>
+      <div class="compareHead"><h2>Jak se obraz změnil</h2><select id="when" aria-label="Vyberte starší snímek"></select></div>
+      <div class="compareLabels"><span id="pastDate"></span><span>Teď</span></div>
+      <div id="split">
+        <canvas id="present" width="1920" height="1080" aria-label="Současná podoba plátna"></canvas>
+        <img id="past" alt="Vybraný otisk obrazu">
+        <input type="range" min="0" max="100" value="50" id="slider" aria-label="Podíl staršího snímku vlevo">
+      </div>
+      <div class="archiveTools" id="compareHelp">Přetáhněte dělicí čáru a porovnejte stejnou část obrazu v čase.</div>
+      <details class="archiveTools"><summary>Stáhnout starší snímky a vrstvy</summary>
+        <div class="gallery" id="gallery" hidden></div>
+      </details>
+    </section>
+    <details class="panel"><summary>Provoz a spotřeba</summary>
     <dl class="label" aria-label="Provozní údaje" tabindex="0">
-      <div><dt id="powerLabel">okamžitý příkon</dt><dd id="wExtra">–&nbsp;W</dd></div>
-      <div><dt>jádro</dt><dd><span id="cTemp">–</span>&nbsp;°C</dd></div>
+      <div><dt id="powerLabel">aktuální příkon</dt><dd id="wExtra">–&nbsp;W</dd></div>
+      <div><dt>cíl chlazení</dt><dd id="targetTemp">–</dd></div>
+      <div><dt>teplota čipu</dt><dd><span id="cTemp">–</span>&nbsp;°C</dd></div>
       <div><dt>dlaždice</dt><dd id="cCount">0</dd></div>
       <div><dt>vrstva</dt><dd id="layer">–</dd></div>
       <div><dt>doložený čas</dt><dd><span id="cApprox" hidden>cca.&nbsp;</span><span id="cRun">–</span></dd></div>
@@ -180,6 +329,7 @@
       <div><dt>cena</dt><dd>cca.&nbsp;<span id="cCzk">–</span>&nbsp;Kč</dd></div>
     </dl>
 
+    </details>
     <article class="statement" aria-labelledby="story-title">
       <header>
         <h2 id="story-title">Jak jsem si pořídil umělého pejska</h2>
@@ -203,12 +353,12 @@
       </div>
     </article>
 
-    <div class="gallery" id="gallery" hidden></div>
-    <a class="source" href="https://github.com/JanZaremba/GALUMIMA" target="_blank" rel="noopener noreferrer">
+
+    <div class="footer"><a class="source" href="https://github.com/JanZaremba/GALUMIMA" target="_blank" rel="noopener noreferrer">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
       Zdrojový kód na GitHubu
     </a>
-    
+    </div>
   </div>
 
   <div class="ped" id="ped" hidden>
@@ -258,7 +408,7 @@
       if(!companion.hidden)drawDog();
     });
   }
-  const companion=$('companion'),speech=$('speech');
+  const companion=$('companion');
   let lastPosition, lastUpdate=0, lastStamp;
   function placeGuide(pos){
     if(!Array.isArray(pos)||pos.length!==2||!pos.every(Number.isFinite))return;
@@ -274,7 +424,7 @@
 
     companion.style.left=x+'px';
     companion.style.top=y+'px';
-    positionLabel();
+
     if(move&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       for(const animation of guide.getAnimations())animation.cancel();
       const dest=companion.getBoundingClientRect();
@@ -298,24 +448,11 @@
     }
     drawDog();
   }
-  function positionLabel(){
-    if(!lastPosition||companion.hidden)return;
-    const box=companion.getBoundingClientRect(),frame=companion.parentElement.getBoundingClientRect();
-    const x=box.left-frame.left,y=box.top-frame.top;
-    const center=x+box.width/2;
-    const left=Math.max(4,Math.min(frame.width-speech.offsetWidth-4,center-speech.offsetWidth/2));
-    const below=y<frame.height/2;
-    speech.style.left=(left-x)+'px';
-    // Keep the entire row clear, including the shadow.
-    const top=lastPosition[1]*frame.height/1080;
-    const bottom=Math.min(frame.height,(lastPosition[1]+84)*frame.height/1080);
-    speech.style.top=(below?Math.max(box.height,bottom-y)+9:
-      Math.min(0,top-y)-speech.offsetHeight-9)+'px';
-  }
   new ResizeObserver(()=>placeGuide(lastPosition)).observe(art);
-  new ResizeObserver(positionLabel).observe(speech);
+
   function say(line){
-    if(speech.textContent!==line){speech.textContent=line;positionLabel();}
+    if($('phone').textContent!==line)$('phone').textContent=line;
+
   }
   let studioKey='';
   function showBlend(){
@@ -378,7 +515,7 @@
       el.style.background=hex; el.title=hex; el.setAttribute('aria-label',hex);
       return el;
     };
-    $('brush').replaceChildren('V kroužku '+place+' · vzor ',swatch(pixel),' tah ',swatch(rgb));
+    $('brush').replaceChildren('V kroužku · vzor ',swatch(pixel),' tah ',swatch(rgb));
   }
   function updateStudio(s){
     const d=s.info;
@@ -387,15 +524,17 @@
     if(key===studioKey)return;
     studioKey=key;
     $('result').opacity=d.coverage/100;
-    $('resultName').textContent=d.result?'Na plátně':'Odhad výsledku';
+    $('resultName').textContent=d.result?'Na plátně':'Odhad';
     for(const id of ['before','target','paint','result'])preview(id,d[id],s.cycle);
     showBlend();
     const focus=$('focusTile');
     focus.hidden=false;
     Object.assign(focus.style,{left:d.x/19.2+'%',top:d.y/10.8+'%',width:d.width/19.2+'%',height:d.height/10.8+'%'});
     const number=n=>cz(n,Number.isInteger(n)?0:1);
-    const title=d.result?'Hotovo':'Maluju';
-    $('stage').textContent=title+' · dílek #'+number(s.cycle)+' · '+number(d.count)+' z '+number(d.total)+' tahů';
+    $('now').textContent=d.result?'Poslední dílek':'Právě vzniká';
+
+    const title='Vrstva '+d.layer;
+    $('stage').textContent=title+' · '+d.width+' × '+d.height+' bodů · krytí '+number(d.coverage)+' %';
     const brush=$('brush');
     brush.replaceChildren();
     if(d.stroke){
@@ -409,26 +548,27 @@
       brush.textContent='Připravuji vzor pro první tah.';
     }
     refreshPoint();
-    $('mix').textContent=(d.power==null?'Bez měření':'Příkon '+number(d.power)+' W')+' → '+number(d.coverage)+' % nové malby a '+number(100-d.coverage)+' % původního dílku.';
+    $('mix').textContent=(d.power==null?'Bez měření':'Příkon při zahájení '+number(d.power)+' W')+' → '+number(d.coverage)+' % nové malby a '+number(100-d.coverage)+' % původního dílku.';
     $('recipe').textContent='Kroužky označují stejné místo ve vzoru a v malbě, kde leží střed posledního zobrazeného tahu. '+(d.faith===100?'Vzor vychází celý z upraveného výřezu.':'Podíl upraveného výřezu je '+number(d.faith)+' %, zbytek tvoří vlastní motiv modelu.')+' Každých 100 tahů vidíte rozpracovanou malbu a odhad, jak bude vypadat přes původní dílek. Po dokončení se ukáže skutečný výsledek.';
   }
 
   function guideStatus(s){
+    const cooling=s.phase==='cooling';
+    $('targetTemp').textContent=cooling&&Number.isFinite(s.target_c)?cz(s.target_c,1)+' °C':'–';
+
+    $('live').dataset.state=cooling?'wait':'live';
+    $('live').textContent=cooling?'Pauza na ochlazení':s.info?.result?'Příprava dalšího dílku':'Živě · malování';
     if(s.ts!==lastStamp){lastStamp=s.ts;lastUpdate=Date.now()}
     target=paintedCenter(s.ahead,s.info);
     placeGuide(s.ahead);
-    if(Date.now()-lastUpdate>90000)return say('Už 90 s nemám nové údaje.');
+    if(Date.now()-lastUpdate>90000)return offline();
     const d=s.info||{};
     const id='#'+cz(s.cycle||s.icons,0);
     const fmt=n=>Number.isFinite(n)?cz(n,Number.isInteger(n)?0:1):'–';
     action=s.phase;
-    const progress=d.total&&['plan','painting','detail','render','blend','save'].includes(action)
-      ? Math.min(100,100*d.count/d.total) : 0;
-    speech.style.setProperty('--progress',progress+'%');
     drawDog();
     if(action==='cooling'){
-      return say(Number.isFinite(s.cpu_c)?
-        'Chladím se z '+fmt(s.cpu_c)+' na '+fmt(s.target_c)+' °C.':'Čekám na teplotu čipu.');
+      return say(d.seconds!=null?'Dílek '+id+' · '+fmt(d.total)+' tahů za '+fmt(d.seconds)+' s':'Před dalším dílkem se počítač ochlazuje.');
     }
     if(!d.total)return say('Vrstva '+s.layer+' · hotovo '+cz(s.icons,0)+' dílků');
     const count=cz(d.count,0)+' z '+cz(d.total,0);
@@ -448,6 +588,13 @@
     };
     say(label[action]||id+' · vrstva '+d.layer);
   }
+  function offline(){
+    $('live').dataset.state='off';
+    $('live').textContent='Čekám na data';
+    $('now').textContent='Poslední známý stav';
+    studioKey='';
+    say('Čekám na nové údaje z galerie.');
+  }
   let loadingStatus=false;
   async function refreshStatus(){
     if(loadingStatus)return;
@@ -466,7 +613,7 @@
         refreshImg(); refreshTiles();
       }
       $('layer').textContent=s.layer;
-      $('powerLabel').textContent=s.simulated?'ukázka bez měřiče':'okamžitý příkon';
+      $('powerLabel').textContent=s.simulated?'ukázka bez měřiče':'aktuální příkon';
       $('wExtra').innerHTML=s.simulated?'Simulace':s.extra_w==null?'měření nedostupné':cz(s.extra_w,1)+'&nbsp;W';
       $('cWh').textContent=Number.isFinite(s.wh)?cz(s.wh/1000,3):'–';
       $('cCzk').textContent=Number.isFinite(s.czk)?cz(s.czk,2):'–';
@@ -476,17 +623,68 @@
       $('cApprox').hidden=!measured;
       $('cRun').textContent=measured?runStr(minutes<5?minutes:Math.round(minutes/5)*5):'–';
       $('cTemp').textContent=(s.cpu_c!=null)?cz(s.cpu_c,1):'–';
-    }catch(e){if(Date.now()-lastUpdate>10000)say("Přes 10 s bez spojení.")}finally{clearTimeout(timeout);loadingStatus=false}
+    }catch(e){if(Date.now()-lastUpdate>10000)offline()}finally{clearTimeout(timeout);loadingStatus=false}
   }
+  const slider=$('slider'),when=$('when');
+  slider.oninput=()=>{
+    $('split').style.setProperty('--cut',slider.value+'%');
+    slider.setAttribute('aria-valuetext',slider.value+' % staršího snímku');
+  };
+  slider.oninput();
+  art.addEventListener('load',()=>{$('present').getContext('2d').drawImage(art,0,0,1920,1080)});
+  function compare(){
+    if(!when.value)return;
+    $('pastDate').textContent=when.selectedOptions[0].textContent;
+    $('past').src='out/'+when.value;
+  }
+  $('past').onerror=()=>{
+    $('split').hidden=true;
+    $('compareHelp').textContent='Snímek není dostupný. Vyberte jiný.';
+  };
+  $('past').onload=()=>{
+    $('split').hidden=false;
+    $('compareHelp').textContent='Přetáhněte dělicí čáru a porovnejte stejnou část obrazu v čase.';
+  };
+  when.onchange=compare;
+  function choices(g){
+    const previous=when.value;
+    when.replaceChildren();
+    const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Prague'});
+    const yesterday=new Date(Date.parse(today+'T12:00Z')-86400000).toISOString().slice(0,10);
+    const dated=g.filter(it=>it.file.includes('otisk-')).sort((a,b)=>b.day.localeCompare(a.day));
+    const layers=g.filter(it=>it.file.includes('vrstva-'));
+    for(const it of dated.concat(layers)){
+      const date=it.day.split('-');
+      const name=date.length===3?(it.day===yesterday?'Včera · ':'')+Number(date[2])+'. '+Number(date[1])+'. '+date[0]:it.day;
+      when.add(new Option(name,it.file));
+    }
+    $('history').hidden=location.hash!=='#history';
+    const prior=dated.find(it=>it.day===yesterday);
+    $('jump').textContent=prior?'Porovnat se včerejškem ↗':'Porovnat s minulostí ↗';
+    $('jump').onclick=()=>{
+      if(prior)when.value=prior.file;
+      slider.value=50;slider.oninput();compare();
+    };
+    const preferred=g.find(it=>it.file===previous)||dated.find(it=>it.day===yesterday);
+    if(preferred)when.value=preferred.file;
+    compare();
+  }
+
+  $('gallery').parentElement.addEventListener('toggle',function(){
+    if(this.open)this.querySelectorAll('img[data-url]:not([src])').forEach(im=>im.src=im.dataset.url);
+  });
   async function refreshGallery(){
     try{ var g=await (await fetch('out/gallery.json?t='+Date.now())).json(); var el=$('gallery');
       var fingerprint=JSON.stringify(g);
       if(fingerprint===lastGallery)return;
+      choices(g);
+      $('jump').hidden=!when.length;
       lastGallery=fingerprint;
       if(!g.length){el.hidden=true;return;} el.hidden=false; el.innerHTML='';
       g.forEach(function(it){ var f=document.createElement('figure');
         var a=document.createElement('a'); a.href='out/'+it.file; a.download=it.file.split('/').pop(); a.title='uložit otisk';
-        var im=document.createElement('img'); im.alt=it.day; im.loading='lazy'; im.src='out/'+it.file; a.appendChild(im);
+        var im=document.createElement('img'); im.alt=it.day; im.loading='lazy'; im.dataset.url='out/'+it.file;
+        if(el.parentElement.open)im.src=im.dataset.url; a.appendChild(im);
         var c=document.createElement('figcaption'); c.textContent=it.day; f.appendChild(a); f.appendChild(c); el.appendChild(f); });
     }catch(e){}
   }
@@ -568,11 +766,25 @@
     if(!pin&&!ped.hidden&&hits.length===records.length&&hits.every((t,i)=>t===records[i]))return;
     records=hits; pinned=pin; cursor=[e.clientX,e.clientY];showRecord(0);
   }
-  art.addEventListener('mousemove',inspectTile);
+
   art.addEventListener('click',inspectTile);
   art.addEventListener('mouseleave',()=>{if(!pinned)closeCard()});
   document.addEventListener('click',e=>{if(e.target!==art&&!e.composedPath().includes(ped))closeCard()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCard()});
+  function navigate(){
+    const view=['#history','#pribeh'].includes(location.hash)?location.hash:'#platno';
+    for(const a of document.querySelectorAll('nav a')){
+      if(a.hash===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    }
+    for(const n of document.querySelectorAll('.intro,.frame,#work,details.panel'))n.hidden=view!=='#platno';
+    $('history').hidden=view!=='#history';
+    for(const n of document.querySelectorAll('.statement,.footer'))n.hidden=view!=='#pribeh';
+    closeCard();
+    if(view==='#platno')placeGuide(lastPosition);
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',navigate);
+  navigate();
   function update(){ if(!document.hidden){refreshStatus(); refreshGallery();} }
   refreshStatus(); refreshGallery();
   document.addEventListener('visibilitychange',update);
