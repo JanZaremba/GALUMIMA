@@ -14,68 +14,91 @@
     src:url("/typografie/latin-ext.woff2") format("woff2");
     unicode-range:U+0100-024F,U+1E00-1EFF;
   }
-  :root{
-    --wall:#fcfbf7;
-    --ink:#1c1b18; --muted:#6c6a62; --faint:#9b998f;
-    --gold:#9a7b33; --green:#5a7a3a; --orange:#c05a2b; --frame:#26241f;
-    --sans:"Libre Franklin","Noto Sans","Avenir Next","Segoe UI",system-ui,sans-serif;
-  }
+  :root{--ink:#212321;--muted:#525753;--faint:#646863;--gold:#72766e;--line:#dedfda;
+    --sans:"Libre Franklin",system-ui,sans-serif;--serif:Georgia,"Times New Roman",serif}
   *{box-sizing:border-box}
-  html,body{min-height:100%}
-  body{margin:0;color:var(--ink);font-family:var(--sans);
-    background:var(--wall);
-    display:flex;flex-direction:column;align-items:center;
-    padding:clamp(24px,5vw,66px) 20px;gap:clamp(20px,3.2vw,36px);image-rendering:pixelated}
-  .wrap{position:relative;width:100%;max-width:1100px;display:flex;flex-direction:column;align-items:center;gap:clamp(18px,2.8vw,32px)}
-
-  .topbar .g{display:grid;place-items:center;min-width:44px;min-height:44px;
-    font:400 22px/1 var(--sans);color:var(--muted);text-decoration:none}
-  .topbar .g:hover,.topbar .g:focus-visible{color:var(--ink);text-decoration:underline}
-  .source{display:inline-flex;align-items:center;gap:7px;color:var(--muted);
-    padding:10px 8px;font-size:13px;text-decoration:none}
-  .source:hover,.source:focus-visible{color:var(--ink);text-decoration:underline}
-  .hero{text-align:left;width:100%;max-width:1040px}
-  .hero h1{margin:0;font:380 clamp(15px,1.5vw,18px)/1.3 var(--sans);
-    color:rgba(78,75,68,.82);letter-spacing:.018em;text-wrap:balance}
-
-  /* plátno na stěně */
-  .frame{margin:clamp(18px,2.4vw,32px) 0;max-width:1040px;width:100%}
-  .canvas{position:relative;background:#0c0d12;line-height:0;border-radius:3px;
-    box-shadow:0 30px 70px -30px rgba(28,27,24,.45),0 3px 10px rgba(28,27,24,.09)}
-  img#art{width:100%;height:auto;display:block;background:#0c0d12;image-rendering:pixelated;border-radius:3px}
-
-  /* muzejní popisek s živými údaji */
-  .label{opacity:.4;width:100%;max-width:1040px;margin:0;padding:1px clamp(12px,1.5vw,20px);
-    display:flex;align-items:baseline;justify-content:space-between;gap:12px;
-    background:#e2dfd5;color:#535149;overflow-x:auto;white-space:nowrap;
-    scrollbar-width:thin;scrollbar-color:#aaa699 transparent;
-    font:400 12.5px/18px var(--sans);font-variant-numeric:lining-nums tabular-nums}
-  .label:hover,.label:focus{opacity:1}
-  .label>div{display:flex;align-items:baseline;gap:6px;flex:none}
-  .label>div+div::before{content:"";align-self:center;height:12px;width:1px;
-    background:rgba(28,27,24,.19);margin-right:clamp(6px,1vw,13px)}
-  .label dd{margin:0;font-weight:400;color:#37362f}
-
-  .statement{width:100%;max-width:65ch;font-size:clamp(16px,1.45vw,17px);
-    margin:clamp(16px,2.7vw,32px) 0}
-  .statement h2{font:410 clamp(23px,2.6vw,29px)/1.3 var(--sans);
-    letter-spacing:-.018em;text-wrap:balance;margin:0 0 .9em}
-  .story{color:#37352f;line-height:1.68;text-wrap:pretty}
-  .story strong{font-weight:inherit}
-  .story p{margin:0 0 1em}
-  .story p:last-child{margin:0}
-  .story p:has(>strong:only-child){margin:1.6em 0 .4em}
-
-  /* pás otisků */
-  .gallery{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;max-width:100%}
-  .gallery[hidden]{display:none}
-  .gallery a{display:block}
-  .gallery img{height:66px;display:block;image-rendering:pixelated;border:1px solid rgba(0,0,0,.15);background:#0c0d12}
-  .gallery a:hover img{border-color:var(--gold)}
-  .gallery figcaption{font-size:12px;color:var(--muted);text-align:center;margin-top:3px}
-  figure{margin:0;flex:none}
-
-  /* rodokmen dlaždice (po najetí myší) */
+  [hidden]{display:none!important}
+  body{background:#fcfcfa;color:var(--ink);margin:0;font:400 14px/1.55 var(--sans);padding:0 6vw 64px}
+  .wrap{max-width:min(1160px,max(960px,124svh));margin:auto}
+  figure,h1,h2,p{margin:0}
+  h1,h2{font:400 30px/1.15 var(--serif);letter-spacing:-.036em}
+  h1{font-size:clamp(29px,3.15vw,44px)}
+  h1 em{font-weight:400}
+  a{color:inherit;text-decoration:none}
+  a:hover,summary:hover{color:#161815;text-decoration:underline;text-underline-offset:5px}
+  a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid #536957;outline-offset:4px}
+  .mast,.intro,.caption,.compareHead,.compareLabels,.footer{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+  .mast{padding:clamp(30px,5vh,64px) 0 clamp(26px,4vh,48px)}
+  nav{display:flex;gap:clamp(24px,3vw,42px);font-size:14px;color:var(--faint)}
+  nav a{padding:6px 0}
+  nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -1px var(--ink)}
+  nav a:hover{text-decoration:none;color:var(--ink)}
+  .intro{margin-bottom:16px}
+  .intro p{font-size:15px;letter-spacing:-.012em;color:#444944}
+  .liveRow,#live{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
+  #elapsed:before{content:'·';margin-right:8px}
+  #live:before{content:'';background:#548267;border-radius:50%;width:6px;height:6px}
+  #live[data-state=wait]:before{background:#be8b45}
+  #live[data-state=off]:before{background:#aaa}
+  .canvas{position:relative}
+  #art{display:block;width:100%;height:auto;cursor:crosshair}
+  #companion{position:absolute;z-index:2;pointer-events:none;line-height:1;width:4.375%;min-width:28px}
+  #guide{display:block;width:100%;height:auto;filter:drop-shadow(0 1px 2px #0005)}
+  #focusTile{position:absolute;pointer-events:none;outline:1px solid white;box-shadow:0 0 0 2px #15181a50}
+  .caption,.compareLabels,.footer{font-size:13px;color:var(--muted);padding:15px 0;font-variant-numeric:tabular-nums}
+  #work{display:grid;grid-template-columns:5fr 6fr;column-gap:8%;align-items:start;margin:clamp(30px,5vw,68px) 0 32px}
+  #studio,.notes{display:contents}
+  #now,#stage,#brush,#hint{grid-column:1}
+  #now{font-size:clamp(25px,2.6vw,32px)}
+  #stage{font-size:14px;font-weight:400;margin:12px 0 4px}
+  #brush,#hint{font-size:13px;color:var(--muted)}
+  #brush i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin:0 4px;box-shadow:inset 0 0 0 1px #0002}
+  #hint{margin-top:16px}
+  .process{grid-column:2;grid-row:1/5;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1.3vw,18px);font-size:12px;color:var(--muted)}
+  .zoom{position:relative;margin-bottom:8px}
+  .zoom canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#eee}
+  .point{position:absolute;width:12%;aspect-ratio:1;border:1.5px solid white;box-shadow:0 0 0 1px #111,inset 0 0 0 1px #111;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+  details{border-top:1px solid var(--line);color:var(--muted);padding-bottom:0}
+  details[open]{padding-bottom:20px}
+  summary{display:flex;align-items:center;justify-content:space-between;list-style:none;padding:17px 0;color:var(--ink);cursor:pointer}
+  summary::-webkit-details-marker{display:none}
+  summary:after{content:'+';font-size:19px;font-weight:350;line-height:1}
+  details[open]>summary:after{content:'−'}
+  .explain p,#mix,#why{max-width:70ch;line-height:1.7;margin-bottom:10px}
+  .label{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin:8px 0 0;font-size:13px}
+  dd{margin:4px 0 0;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .statement,.footer{max-width:660px;margin:24px auto}
+  .statement h2{font-size:clamp(30px,3.6vw,46px);margin-bottom:30px}
+  .story{font:400 clamp(18px,1.6vw,21px)/1.7 var(--serif)}
+  .story p{margin:0 0 1.15em;text-wrap:pretty}
+  .footer{align-items:center;border-top:1px solid var(--line)}
+  .source{display:inline-flex;align-items:center;gap:8px}
+  .topbar .g{font-size:0}.topbar .g:after{content:"Další galerie ↗";font-size:13px}
+  .compareHead select{border:none;background:none;color:inherit;font:inherit;max-width:100%;padding:8px 0}
+  #history{padding-top:8px}
+  #compareHelp{margin:16px 0 28px}
+  .archiveTools{color:var(--muted);font-size:14px}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:18px}
+  .gallery img{width:100%;aspect-ratio:16/9}
+  .gallery figcaption{font-size:12px}
+  @media(max-width:800px){
+    body{padding:0 5vw 40px}
+    .mast{align-items:flex-start;flex-direction:column;padding:26px 0 22px;gap:12px}
+    nav{gap:26px;font-size:13px}
+    .intro{display:block;margin:0 0 12px}
+    .intro p{font-size:14px;line-height:1.5;text-wrap:pretty;margin-bottom:12px}
+    .liveRow,#live{font-size:12px}
+    .caption{font-size:12px;gap:6px 16px;flex-wrap:wrap;padding:12px 0}
+    #work{display:flex;flex-direction:column;margin:26px 0;align-items:stretch}
+    #stage{order:1;font-size:13px;margin:7px 0 16px}
+    .process{order:2;font-size:11px}
+    #brush{order:3;margin-top:12px}
+    #hint{order:4;margin-top:8px}
+    .label{grid-template-columns:repeat(2,1fr)}
+    .compareHead{flex-wrap:wrap;gap:6px}
+    .statement{margin-top:8px}
+    .compareLabels{padding:10px 0}
+  }
   .ped{position:fixed;z-index:60;pointer-events:none;max-width:260px;
     background:rgba(250,248,242,.90);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
     border:1px solid rgba(28,27,24,.14);border-radius:7px;
@@ -106,50 +129,6 @@
   .ped .trail{display:flex;flex-wrap:wrap;gap:3px}
   .trail button{min-width:24px;border-radius:3px;background:#eeeae1}
   .trail button[aria-pressed=true]{color:white;background:#292722}
-  #companion{position:absolute;z-index:2;pointer-events:none;line-height:1;width:4.375%;min-width:30px}
-  #guide{display:block;width:100%;height:auto;filter:drop-shadow(0 1px 2px #0007)}
-  body{padding-top:clamp(16px,2.1vw,30px)}
-  .wrap{gap:18px}
-  .frame{margin:0 0 15px}
-  .brand{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#786137}
-  .hero h1{font-size:clamp(23px,3vw,34px);line-height:1.13;color:var(--ink);font-weight:500;letter-spacing:-.03em;margin:8px 0}
-  .lead,.explain{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
-  #studio{display:grid;grid-template-columns:46% 1fr;gap:26px;align-items:center;margin:15px 0 8px;padding:14px 0;border-block:1px solid #25221c25}
-  .process{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center;font-size:clamp(10px,1.3vw,13px)}
-  .zoom{position:relative;margin:0 auto 6px}
-  .zoom canvas{display:block}
-  .point{position:absolute;width:13%;height:13%;border:2px solid white;box-shadow:0 0 0 1px #111,inset 0 0 0 1px #111;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
-  .process canvas{display:block;width:100%;aspect-ratio:1;margin:0;background:#e6e2d9;border-radius:3px;image-rendering:pixelated}
-  .notes{font-size:13px;line-height:1.43;color:#514f48;display:grid;gap:4px}
-  #stage{font-size:15px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
-  #brush{color:var(--ink);font-weight:500}
-  #brush i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002}
-  .explain{font-size:13px}
-  .explain summary{cursor:pointer;color:#765522}
-  .explain p{max-width:82ch}
-  #focusTile{position:absolute;z-index:1;pointer-events:none;outline:2px solid white;box-shadow:0 0 0 3px #23201cdf}
-  @media(max-width:780px){#studio{grid-template-columns:1fr;gap:12px}.process{max-width:460px;width:100%;margin:auto}.lead{font-size:13px}.notes{font-size:12px}.process{gap:6px}#stage{font-size:14px}body{padding-inline:13px}}
-  .frame{margin:0}
-  .canvas{box-shadow:0 6px 21px #2c201518}
-  .brand{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  #live{font-size:11px;letter-spacing:.025em;text-transform:none;color:#405438;white-space:nowrap;display:flex;gap:6px;align-items:center}
-  #live:before{content:"";width:7px;height:7px;border-radius:100%;background:#6a8848}
-  #live[data-state="wait"]:before{background:#bd8328}
-  #live[data-state="off"]:before{background:#888}
-  .caption,.sectionTitle,.compareHead,.compareLabels{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-  .caption{margin-top:11px;font-size:13px;color:#565045}
-  .caption a,.caption a:visited{color:#755020;text-underline-offset:3px}
-  .panel{width:100%;max-width:1040px;min-width:0}
-  .panel h2{margin:0;font:500 clamp(20px,2.1vw,25px)/1.2 var(--sans);letter-spacing:-.025em}
-  #work{margin-top:8px}
-  #studio{margin-top:10px}
-  #stage{font-size:14px}
-  #track{height:3px;background:#dcd8ce;border-radius:2px;overflow:hidden;margin:2px 0 4px}
-  #fill{background:#976a29;width:0;height:100%}
-  #phone{display:none}
-  #history{padding-top:20px;margin-top:3px;border-top:1px solid #25221c25}
-  .compareHead select,.archiveLink{font:500 13px var(--sans);background:#fffdf9;border:1px solid #cbc4b7;padding:8px 11px;border-radius:4px;color:#37342c}
-  .compareLabels{font-size:13px;color:#514a40;margin:13px 0 7px}
   #split{--cut:50%;aspect-ratio:16/9;position:relative;background:#e6e1d7;border-radius:3px;overflow:hidden;isolation:isolate}
   #split img,#present{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   #past{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
@@ -157,127 +136,18 @@
   #split:before{position:absolute;content:"‹  ›";white-space:pre;top:50%;left:var(--cut);transform:translate(-50%,-50%);background:#fffdf5;border-radius:50%;font:600 19px/36px var(--sans);width:36px;text-align:center;z-index:2;pointer-events:none;box-shadow:0 2px 8px #0005}
   #slider{cursor:ew-resize;position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;z-index:3;touch-action:pan-y}
   #split:focus-within{outline:3px solid #9a7b33;outline-offset:3px}
-  .archiveTools{margin:11px 0 0;color:#575246;font-size:13px;line-height:1.55}
-  details.panel{border-block:1px solid #25221c25;padding:15px 0}
-  summary{cursor:pointer}
-  .gallery{margin-top:12px}
-  .label{opacity:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;background:none;padding:14px 0 0;white-space:normal;overflow:visible}
-  .label>div{display:block;border-left:2px solid #dcd5c7;padding-left:9px}
-  .label>div+div:before{display:none}
-  .label dd{font-size:15px;margin-top:4px}
-  .statement{margin-top:12px}
-  @media(max-width:780px){
-  
-    #phone{display:block;background:#25262b;color:white;padding:8px 11px;border-radius:0 0 4px 4px;text-align:center;font-size:13px;line-height:1.4}
-    .brand{font-size:10px;letter-spacing:.08em}
-    .caption{font-size:12px;gap:6px}
-    #studio{padding-block:10px}
-    .label{grid-template-columns:repeat(2,minmax(0,1fr))}
-    #live{white-space:normal;text-align:right}
-    #live:before{flex:none}
-    .hero h1{font-size:clamp(22px,6.1vw,30px)}
-    .wrap{gap:15px}
-  }
-  :root{--wall:#fafaf9;--ink:#202322;--muted:#585e5c;--faint:#626964;--gold:#55635d}
-  body{padding:0 4vw 40px;image-rendering:auto}
-  .wrap{gap:0;max-width:1120px}
-  .wrap>[hidden],#history[hidden],#work[hidden]{display:none!important}
-  .mast{width:100%;display:flex;align-items:center;justify-content:space-between;padding:30px 0 24px;gap:18px}
-  .mast h1{font-size:clamp(18px,2vw,24px);font-weight:550;letter-spacing:-.045em;line-height:1.2;margin:0;display:flex;align-items:center;gap:12px}
-  .mark{display:grid;grid-template-columns:repeat(2,11px);grid-template-rows:repeat(2,11px);gap:2px;transform:rotate(-8deg)}
-  .mark i{border-radius:2px;background:#325e77}
-  .mark i:nth-child(2){background:#eeb057}.mark i:nth-child(3){background:#cb654c}.mark i:last-child{background:#75a698}
-  nav{display:flex;gap:26px}
-  nav a,.caption a,.source,.topbar .g{font:450 14px/1.5 var(--sans);text-decoration:none;color:#5a605d;padding:8px 0}
-  nav a[aria-current]{color:#1e2421;font-weight:600;box-shadow:inset 0 -2px #202723}
-  nav a:hover,.caption a:hover{color:#161916}
-  .panel,.frame{max-width:none}
-  .intro{display:flex;justify-content:space-between;align-items:center;width:100%;gap:16px;margin:0 0 16px}
-  .intro p{font-size:15px;line-height:1.55;color:#454d49;margin:0;text-wrap:pretty}
-  #live{font-size:12px;color:#4f5954;letter-spacing:0;white-space:nowrap}
-  .canvas{box-shadow:none}
-  #art{cursor:crosshair}
-
-  .caption{margin-top:0;min-height:48px;color:#646965;gap:12px}
-  #phone{display:flex;align-items:center;gap:9px;color:#343935;background:none;font:500 13px/1.45 var(--sans);padding:0;text-align:left}
-  #phone:before{content:"";width:13px;height:2px;background:#b58140;flex:none}
-  .caption a,.caption a:visited{color:#414c47;font-size:13px}
-  #work{display:grid;grid-template-columns:1fr 1.12fr;column-gap:5%;align-items:start;padding:26px 0 22px;margin-top:8px;border-top:1px solid #dedfdb}
-  #studio,.notes{display:contents}
-  #work h2{grid-column:1;grid-row:1;font-size:22px;font-weight:500;line-height:1.25}
-  .process{grid-column:2;grid-row:1/6;gap:14px;color:#505652;width:100%;max-width:500px;justify-self:end;font-size:12px}
-  .process canvas{border-radius:4px}
-  .zoom{margin-bottom:9px}
-  #stage,#track,#brush,.explain{grid-column:1}
-  #stage{font-size:14px;font-weight:450;color:#454c48;margin:9px 0 0}
-  #track{height:2px;margin:12px 0;background:#e6e8e4}
-  #fill{background:#618778}
-  #brush{font-size:13px;color:#515753;font-weight:400}
-  .explain{margin-top:13px;color:#474e4a;font-size:14px}
-  .explain p,#why,#mix{margin:12px 0}
-  .explain summary,.panel>summary,.archiveTools summary{color:#35443e;font-size:14px}
-  summary{list-style:none;padding-block:6px}
-  summary::-webkit-details-marker{display:none}
-  summary:before{content:'+';display:inline-block;width:21px;font-weight:400}
-  details[open]>summary:before{content:'−'}
-  details.panel{padding:11px 0;border-bottom:0;border-color:#dedfdb}
-  #history{padding:16px 0;border:0;margin:0}
-  .compareHead select{background:transparent;border-color:#d5d9d5}
-  .compareLabels{margin:18px 0 8px}
-  .statement{max-width:660px;margin:28px auto 16px}
-  .statement h2{font-size:clamp(26px,4vw,36px);font-weight:500;letter-spacing:-.04em}
-  .story{line-height:1.8;color:#393e3b}
-  .footer{display:flex;width:100%;justify-content:space-between;gap:18px;max-width:660px}
-  .ped{background:#fffffff5;border-color:#1c34291c;box-shadow:0 8px 32px #1c342920;border-radius:10px}
-  @media(max-width:780px){
-    .mast{align-items:flex-start;flex-direction:column;gap:12px;padding:22px 0 14px}
-    .mast h1{font-size:21px}
-    nav{gap:24px}
-    .intro{align-items:start;margin-bottom:12px;gap:8px;flex-direction:column}
-    .intro p{font-size:14px}
-    #live{position:static;font-size:12px}
-    .caption{padding:10px 0;gap:4px 12px;min-height:38px}
-    .caption a,#phone{font-size:12px}
-    #work{display:flex;flex-direction:column;align-items:stretch;padding:20px 0 14px;margin-top:4px}
-    #work h2{font-size:20px}
-    #stage{font-size:13px;margin-top:6px;order:1}
-    #track{order:2;margin:11px 0 14px}
-    .process{order:3;gap:8px;max-width:none;font-size:11px}
-    #brush{order:4;margin-top:12px}
-    .explain{order:5;margin-top:8px}
-    .compareHead h2{font-size:21px}
-    .statement{margin-top:12px}
-    .brand{display:none}
-  }
-
-  #phone{color:#535954;font-size:13px;font-weight:400}
-  #phone:before{display:none}
-  .caption{min-height:0;padding:13px 0}
-
-  #focusTile{outline:1px solid #fff;box-shadow:0 0 0 2px #15181a4d}
-  #brush{margin-top:8px}
-  .topbar .g{font-size:0}.topbar .g:after{content:"Další galerie ↗";font-size:14px}
-  #work{margin-top:12px;padding-top:24px}
-  .intro p{font-size:14px}
-  #hint{font-size:12px;color:#686c69;margin:10px 0 0}
-  @media(max-width:780px){
-    #work{margin-top:6px;padding-top:18px}
-    .process{margin-top:16px}
-    #phone,.caption a{font-size:12px}
-    #hint{order:6}
-  }
 </style>
 </head>
 <body>
   <div class="wrap">
     <header class="mast">
-      <h1><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Galerie umělé imaginace</h1>
+      <h1>Galerie umělé <em>imaginace</em></h1>
       <nav aria-label="Galerie"><a href="#platno">Plátno</a><a href="#history">Proměny</a><a href="#pribeh">Příběh</a></nav>
     </header>
-    <div class="intro"><p>Umělá inteligence přemalovává vlastní obraz po dílcích. <span id="where">Bílý rámeček označuje aktuální dílek.</span></p><span id="live" data-state="off">Připojuji…</span></div>
+    <div class="intro"><p>Umělá inteligence přemalovává vlastní obraz, dílek po dílku.</p><div class="liveRow"><span id="live" data-state="off">Připojuji…</span><time id="elapsed" hidden title="Zaznamenaný čas malování bez přestávek"></time></div></div>
     <figure class="frame">
       <div class="canvas"><div id="focusTile" hidden></div><img id="art" alt="Živá mozaika. Kliknutím na dílek otevřete jeho historii." width="1920" height="1080"><div id="companion" hidden><canvas id="guide" width="84" height="84" aria-label="Psí průvodce"></canvas></div></div>
-      <figcaption class="caption"><div id="phone" role="status"></div><a href="#history" id="jump" hidden>Porovnat s minulostí ↗</a></figcaption>
+      <figcaption class="caption"><div id="phone" role="status"></div></figcaption>
     </figure>
     <section class="panel" id="work">
       <h2 id="now">Právě vzniká</h2>
@@ -294,8 +164,9 @@
           <div id="brush"></div>
         </div>
       </section>
-      <p id="hint">Klepnutím na obraz otevřete historii dílku.</p>
-      <details class="explain"><summary>Jak vzniká dílek</summary>
+      <p id="hint">Klepnutím na obraz zobrazíte historii vybraného místa.</p>
+    </section>
+    <details class="explain"><summary>Jak vzniká dílek</summary>
           <div id="why"><b>Co je vzor?</b> Původní dílek zmenšený na 32 × 32 bodů s barvami sladěnými s okolím. Model podle něj maluje a častěji opravuje místa, kde se barvy liší.</div>
           <div id="mix"></div>
 
@@ -303,7 +174,6 @@
         <p>O tom, kolik nové malby překryje původní dílek, rozhoduje příkon počítače na začátku malování. Kliknutím na plátno si můžete prohlédnout historii místa.</p>
       </details>
 
-    </section>
     <section class="panel" id="history" hidden>
       <div class="compareHead"><h2>Jak se obraz změnil</h2><select id="when" aria-label="Vyberte starší snímek"></select></div>
       <div class="compareLabels"><span id="pastDate"></span><span>Teď</span></div>
@@ -322,11 +192,11 @@
       <div><dt id="powerLabel">aktuální příkon</dt><dd id="wExtra">–&nbsp;W</dd></div>
       <div><dt>cíl chlazení</dt><dd id="targetTemp">–</dd></div>
       <div><dt>teplota čipu</dt><dd><span id="cTemp">–</span>&nbsp;°C</dd></div>
-      <div><dt>dlaždice</dt><dd id="cCount">0</dd></div>
+      <div><dt>číslo dílku</dt><dd id="cCount">0</dd></div>
       <div><dt>vrstva</dt><dd id="layer">–</dd></div>
-      <div><dt>doložený čas</dt><dd><span id="cApprox" hidden>cca.&nbsp;</span><span id="cRun">–</span></dd></div>
+      <div><dt>čas malování</dt><dd><span id="cRun">–</span></dd></div>
       <div><dt>spotřeba</dt><dd><span id="cWh">–</span>&nbsp;kWh</dd></div>
-      <div><dt>cena</dt><dd>cca.&nbsp;<span id="cCzk">–</span>&nbsp;Kč</dd></div>
+      <div><dt>odhad při 6 Kč/kWh</dt><dd>cca.&nbsp;<span id="cCzk">–</span>&nbsp;Kč</dd></div>
     </dl>
 
     </details>
@@ -367,7 +237,6 @@
 (function(){
   var $=function(i){return document.getElementById(i);};
   function cz(n,d){return n.toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d});}
-  function runStr(m){var d=Math.floor(m/1440),h=Math.floor((m%1440)/60),mm=m%60,o='';if(d)o+=d+' d ';if(d||h)o+=h+' h ';return o+mm+' min';}
   var art=$('art'), lastFrame='', lastGallery='';
   art.onerror=function(){ lastFrame=''; };
   function refreshImg(){ art.src='out/current.png?t='+Date.now(); }
@@ -515,7 +384,7 @@
       el.style.background=hex; el.title=hex; el.setAttribute('aria-label',hex);
       return el;
     };
-    $('brush').replaceChildren('V kroužku · vzor ',swatch(pixel),' tah ',swatch(rgb));
+    $('brush').replaceChildren('Vyznačený bod · vzor ',swatch(pixel),' tah ',swatch(rgb));
   }
   function updateStudio(s){
     const d=s.info;
@@ -534,7 +403,7 @@
     $('now').textContent=d.result?'Poslední dílek':'Právě vzniká';
 
     const title='Vrstva '+d.layer;
-    $('stage').textContent=title+' · '+d.width+' × '+d.height+' bodů · krytí '+number(d.coverage)+' %';
+    $('stage').textContent=title+' · '+d.width+' × '+d.height+' px · '+number(d.coverage)+' % nové malby'+(d.result?' · '+number(d.total)+' tahů':'');
     const brush=$('brush');
     brush.replaceChildren();
     if(d.stroke){
@@ -557,7 +426,7 @@
     $('targetTemp').textContent=cooling&&Number.isFinite(s.target_c)?cz(s.target_c,1)+' °C':'–';
 
     $('live').dataset.state=cooling?'wait':'live';
-    $('live').textContent=cooling?'Pauza na ochlazení':s.info?.result?'Příprava dalšího dílku':'Živě · malování';
+    $('live').textContent='Živá malba';
     if(s.ts!==lastStamp){lastStamp=s.ts;lastUpdate=Date.now()}
     target=paintedCenter(s.ahead,s.info);
     placeGuide(s.ahead);
@@ -568,7 +437,7 @@
     action=s.phase;
     drawDog();
     if(action==='cooling'){
-      return say(d.seconds!=null?'Dílek '+id+' · '+fmt(d.total)+' tahů za '+fmt(d.seconds)+' s':'Před dalším dílkem se počítač ochlazuje.');
+      return say(d.seconds!=null?'Pauza na ochlazení · '+id+' za '+fmt(d.seconds)+' s':'Před dalším dílkem se počítač ochlazuje.');
     }
     if(!d.total)return say('Vrstva '+s.layer+' · hotovo '+cz(s.icons,0)+' dílků');
     const count=cz(d.count,0)+' z '+cz(d.total,0);
@@ -589,11 +458,31 @@
     say(label[action]||id+' · vrstva '+d.layer);
   }
   function offline(){
+    $('elapsed').hidden=true;
     $('live').dataset.state='off';
     $('live').textContent='Čekám na data';
     $('now').textContent='Poslední známý stav';
     studioKey='';
     say('Čekám na nové údaje z galerie.');
+  }
+  function showPaintTime(s){
+    const age=$('elapsed');
+    const seconds=Math.floor(s.paint_seconds??(s.recorded_min*60));
+    if(!Number.isFinite(seconds)||seconds<0){
+      age.hidden=true;
+      $('cRun').textContent='–';
+      return;
+    }
+    const days=Math.floor(seconds/86400),hours=Math.floor(seconds/3600)%24;
+    const minutes=Math.floor(seconds/60)%60,rest=seconds%60;
+    const pad=n=>String(n).padStart(2,'0');
+    const label=(days?days+' d ':'')+pad(hours)+':'+pad(minutes)+':'+pad(rest);
+    age.hidden=false;
+    if(age.textContent===label)return;
+    age.dateTime='PT'+seconds+'S';
+    age.textContent=label;
+    age.setAttribute('aria-label','Čas malování '+label);
+    $('cRun').textContent=label;
   }
   let loadingStatus=false;
   async function refreshStatus(){
@@ -605,6 +494,7 @@
       const response=await fetch('out/status.json',{cache:'no-store',signal:controller.signal});
       if(!response.ok)throw Error();
       const s=await response.json();
+      showPaintTime(s);
       guideStatus(s);
       updateStudio(s);
       var frame=String(s.icons);
@@ -618,10 +508,6 @@
       $('cWh').textContent=Number.isFinite(s.wh)?cz(s.wh/1000,3):'–';
       $('cCzk').textContent=Number.isFinite(s.czk)?cz(s.czk,2):'–';
       $('cCount').textContent=(s.icons||0).toLocaleString('cs-CZ'); 
-      var measured=Number.isSafeInteger(s.recorded_min) && s.recorded_min>=0;
-      var minutes=s.recorded_min;
-      $('cApprox').hidden=!measured;
-      $('cRun').textContent=measured?runStr(minutes<5?minutes:Math.round(minutes/5)*5):'–';
       $('cTemp').textContent=(s.cpu_c!=null)?cz(s.cpu_c,1):'–';
     }catch(e){if(Date.now()-lastUpdate>10000)offline()}finally{clearTimeout(timeout);loadingStatus=false}
   }
@@ -659,12 +545,6 @@
       when.add(new Option(name,it.file));
     }
     $('history').hidden=location.hash!=='#history';
-    const prior=dated.find(it=>it.day===yesterday);
-    $('jump').textContent=prior?'Porovnat se včerejškem ↗':'Porovnat s minulostí ↗';
-    $('jump').onclick=()=>{
-      if(prior)when.value=prior.file;
-      slider.value=50;slider.oninput();compare();
-    };
     const preferred=g.find(it=>it.file===previous)||dated.find(it=>it.day===yesterday);
     if(preferred)when.value=preferred.file;
     compare();
@@ -678,7 +558,6 @@
       var fingerprint=JSON.stringify(g);
       if(fingerprint===lastGallery)return;
       choices(g);
-      $('jump').hidden=!when.length;
       lastGallery=fingerprint;
       if(!g.length){el.hidden=true;return;} el.hidden=false; el.innerHTML='';
       g.forEach(function(it){ var f=document.createElement('figure');
@@ -738,6 +617,7 @@
     if(t.t)field('Vznik',new Date(t.t*1000).toLocaleString('cs-CZ'));
     if(t.palette&&t.c)field('Tón malby',t.c);
     if(t.strokes!=null)field('Malba',t.strokes+' tahů · krytí '+cz(t.coverage*100,1)+' %');
+    if(Number.isFinite(t.paint_s))field('Čas malby',cz(t.paint_s,1)+' s');
     if(t.change!=null)field('Změna RGB',cz(t.change,2)+' %');
     if(t.d!=null&&t.gn)field('Odlišnost',cz(t.d*100/(t.gn*t.gn),1)+' %');
     if(t.w!=null)field('Příkon',cz(t.w,1)+' W');
@@ -776,7 +656,7 @@
     for(const a of document.querySelectorAll('nav a')){
       if(a.hash===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
     }
-    for(const n of document.querySelectorAll('.intro,.frame,#work,details.panel'))n.hidden=view!=='#platno';
+    for(const n of document.querySelectorAll('.intro,.frame,#work,details.panel,.explain'))n.hidden=view!=='#platno';
     $('history').hidden=view!=='#history';
     for(const n of document.querySelectorAll('.statement,.footer'))n.hidden=view!=='#pribeh';
     closeCard();
