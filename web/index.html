@@ -146,6 +146,34 @@
   .versions li:last-child{padding-bottom:0}
   .versions li:last-child:before{background:#984017;color:white;border-radius:50%;line-height:28px}
   .versions b{display:block;color:#222722;font-weight:600;font-size:16px;margin-bottom:3px}
+h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;height:.15em;border-radius:50%;margin-left:.06em}
+.statement h2{margin-bottom:12px;letter-spacing:-.025em;text-wrap:balance}
+.versions{border:0;padding:0;margin-bottom:32px}
+.versions h3{font:400 clamp(18px,1.7vw,21px)/1.4 var(--serif);text-wrap:pretty}
+.versions li{padding:0 0 16px 44px;line-height:21px}
+.versions li:before{font-style:italic;font-variant-numeric:tabular-nums lining-nums;font-size:18px;line-height:21px}
+.versions li:last-child:before{top:-3px;text-indent:-1px}
+.versions b{margin-bottom:1px}
+.story{line-height:1.62}
+@media(max-width:600px){.versions li{padding-left:40px}.mast{padding:22px 0}.statement h2{line-height:34px}}
+
+  .intro{align-items:baseline;margin-bottom:18px}
+  .intro p{font:400 clamp(18px,1.6vw,21px)/1.4 var(--serif);letter-spacing:-.01em;color:var(--ink);text-wrap:pretty}
+  .liveRow,#elapsed{font-variant-numeric:tabular-nums}
+  #elapsed{color:var(--ink)}
+  .caption{padding:14px 0 30px;align-items:baseline}
+  #hint{margin:0;color:var(--faint);font-size:12px}
+  #phone{color:#424a44}
+  #work{margin:12px 0 28px;color:var(--ink)}
+  .explain>summary,details.panel>summary{font:400 18px/1.35 var(--serif);padding:16px 0}
+  .explain>summary:after,details.panel>summary:after{font:300 18px var(--sans);color:var(--muted)}
+  @media(max-width:800px){
+    .intro{margin-bottom:12px}
+    .caption{padding:12px 0 22px;gap:4px;align-items:flex-start;flex-direction:column}
+    #phone{min-height:1.55em}
+    #work{margin:6px 0 22px}
+    .explain>summary,details.panel>summary{font-size:17px}
+  }
 </style>
 </head>
 <body>
@@ -157,8 +185,9 @@
     <div class="intro"><p>Umělá inteligence přemalovává vlastní obraz, dílek po dílku.</p><div class="liveRow"><span id="live" data-state="off">Připojuji…</span><time id="elapsed" hidden title="Zaznamenaný čas malování bez přestávek"></time></div></div>
     <figure class="frame">
       <div class="canvas"><div id="focusTile" hidden></div><img id="art" alt="Živá mozaika. Kliknutím na dílek otevřete jeho historii." width="1920" height="1080"><div id="companion" hidden><canvas id="guide" width="84" height="84" aria-label="Psí průvodce"></canvas></div></div>
-      <figcaption class="caption"><div id="phone" role="status"></div></figcaption>
+      <figcaption class="caption"><div id="phone" role="status"></div><span id="hint">Klepnutím na dílek zobrazíte jeho historii.</span></figcaption>
     </figure>
+    <details class="explain"><summary>Jak vzniká dílek</summary>
     <section class="panel" id="work">
       <h2 id="now">Právě vzniká</h2>
       <section id="studio" aria-label="Jak vzniká označený dílek">
@@ -174,9 +203,9 @@
           <div id="brush"></div>
         </div>
       </section>
-      <p id="hint">Klepnutím na obraz zobrazíte historii vybraného místa.</p>
+      
     </section>
-    <details class="explain"><summary>Jak vzniká dílek</summary>
+    
           <div id="why"><b>Co je vzor?</b> Původní dílek zmenšený na 32 × 32 bodů s barvami sladěnými s okolím. Model podle něj maluje a častěji opravuje místa, kde se barvy liší.</div>
           <div id="mix"></div>
 
@@ -215,13 +244,13 @@
         <h2 id="story-title">Jak jsem si pořídil umělého pejska</h2>
       </header>
       <section class="versions" aria-label="Pět verzí pejska">
-        <h3>Teď maluje <em>pátá verze</em></h3>
+        <h3>Učím svůj model malovat, jako bych cvičil pejska. Dnes už maluje jeho <em>pátá verze</em>.</h3>
         <ol>
-          <li><b>První pokyny</b>Gemma od Googlu skládala ikonky ze znaků podle mého zadání.</li>
-          <li><b>První trénink</b>Ukázal jsem jí tisíce hotových ikonek, aby se naučila tvořit vlastní.</li>
+          <li><b>První pokyny</b>Podle mých pokynů skládala Gemma od Googlu ikonky ze znaků.</li>
+          <li><b>První trénink</b>Na tisících příkladů se Gemma učila tvořit vlastní ikonky.</li>
           <li><b>Specialista na ikonky</b>Gemma navrhla jeden roh. Program ho zrcadlil a doplnil barvy.</li>
-          <li><b>První tahy štětcem</b>Gemma už uměla čísly popsat, kam a jak štětcem sáhnout.</li>
-          <li aria-current="step"><b>Vlastní model · GALUMIMA</b>Navrhne dvanáct tahů. Program vybere jeden podle předlohy.</li>
+          <li><b>První tahy štětcem</b>Gemma popsala každý tah devíti číslicemi. Program ho namaloval.</li>
+          <li aria-current="step"><b>Vlastní model · GALUMIMA</b>Můj model navrhne 12 tahů. Program vybere ten nejbližší předloze.</li>
         </ol>
       </section>
       <div class="story">
