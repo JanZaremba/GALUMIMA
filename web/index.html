@@ -182,6 +182,29 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     #work{margin:6px 0 22px}
     .explain>summary,details.panel>summary{font-size:17px}
   }
+
+  #work{display:grid;grid-template-columns:31fr 69fr;gap:22px 4%;align-items:start}
+  #work header{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  #work #stage,#work figure,#work #mix{margin:0}
+  #work #studio{display:block;min-width:0}
+  #work .process{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  #work .process,#work figcaption,#work #mix,#work #stage,#work #brush{font:400 13px/1.5 var(--sans);color:var(--muted)}
+  #work b{display:block;font:400 19px/1.25 var(--serif);color:var(--ink);margin:12px 0 5px}
+  .whole>div{position:relative;overflow:hidden}
+  .whole img{display:block;width:100%;height:auto}
+  .whole i{position:absolute;box-sizing:border-box;border:1px dashed white;box-shadow:0 0 0 1px #0005}
+  .whole #location{border:2px solid white;box-shadow:0 0 0 1px #222}
+  #work #brush{margin-top:16px}
+  @media(max-width:850px){
+    #work{grid-template-columns:1fr;gap:18px}
+    #work .whole{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}
+    #work figcaption b{margin-top:0}
+  }
+  @media(max-width:560px){
+    #work .process{grid-template-columns:1fr 1fr}
+    #work .whole{display:block}
+    #work figcaption b{margin-top:10px}
+  }
 </style>
 </head>
 <body>
@@ -197,28 +220,21 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     </figure>
     <details class="explain"><summary>Jak vzniká dílek</summary>
     <section class="panel" id="work">
-      <h2 id="now">Právě vzniká</h2>
-      <section id="studio" aria-label="Jak vzniká označený dílek">
+      <header><h2 id="now">Jak vzniká dílek</h2><span id="stage"></span></header>
+      <figure class="whole">
+        <div><img id="underlay" width="480" height="270" alt="Společný obraz dokončených vrstev"><i id="neighborhood"></i><i id="location"></i></div>
+        <figcaption><b>Odkud beru barvy</b><span id="where"></span></figcaption>
+      </figure>
+      <div id="studio">
         <div class="process">
-          <div><div class="zoom"><canvas id="before" width="84" height="84"></canvas></div>Původní</div>
-          <div><div class="zoom"><canvas id="target" width="84" height="84"></canvas><i hidden class="point"></i></div>Vzor</div>
-          <div><div class="zoom"><canvas id="paint" width="84" height="84"></canvas><i hidden class="point"></i></div>Nové tahy</div>
-          <div><div class="zoom"><canvas id="result" width="84" height="84"></canvas></div><span id="resultName">Na plátně</span></div>
+          <div><div class="zoom"><canvas id="before" width="84" height="84"></canvas></div><b>Výřez</b>Takhle místo vypadalo před prvním tahem.</div>
+          <div><div class="zoom"><canvas id="target" width="84" height="84"></canvas><i hidden class="point"></i></div><b>Vzor</b><span id="pattern"></span></div>
+          <div><div class="zoom"><canvas id="paint" width="84" height="84"></canvas><i hidden class="point"></i></div><b>Nové tahy</b>Z dvanácti návrhů vybírám ten, který malbu nejvíc přiblíží vzoru.</div>
+          <div><div class="zoom"><canvas id="result" width="84" height="84"></canvas></div><b id="resultName">Na plátně</b><span id="mix"></span></div>
         </div>
-        <div class="notes">
-          <strong id="stage">Načítám dílek…</strong>
-
-          <div id="brush"></div>
-        </div>
-      </section>
-      
+        <div id="brush"></div>
+      </div>
     </section>
-    
-          <div id="why"><b>Co je vzor?</b> Původní dílek zmenšený na 32 × 32 bodů s barvami sladěnými s okolím. Model podle něj maluje a častěji opravuje místa, kde se barvy liší.</div>
-          <div id="mix"></div>
-
-        <p id="recipe"></p><p>Při každém tahu model zkouší 12 možností. Vybírá tah, který mu pomůže přiblížit malbu předloze. Hledá tvary a barvy, nedostává zadání namalovat konkrétní předmět.</p>
-        <p>O tom, kolik nové malby překryje původní dílek, rozhoduje příkon počítače na začátku malování. Kliknutím na plátno si můžete prohlédnout historii místa.</p>
       </details>
 
     <section class="panel" id="history" hidden>
@@ -272,6 +288,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
         <p>Třetí cvičák se mu sice zrovna moc nepovedl, ale i&nbsp;tak byl důležitý. Ani ty tři hodiny tréninku nakonec nebyly úplně k&nbsp;zahození. Pokud se toho moc nenaučil pejsek, naučil jsem se toho docela dost já.</p>
         <p>Ve čtvrté verzi dostal pejsek poprvé štětec. Gemma místo ikonek popisovala jednotlivé tahy čísly. Takhle namalovala 51 dílků.</p>
         <p>U dílku číslo 4 205 jsem štětec předal vlastnímu modelu. To je pátá verze mého pejska. Podívá se na předlohu a navrhne dvanáct tahů. Program vybere ten, který malbu nejvíc přiblíží předloze. A pak to celé začne znovu.</p>
+        <p>Pejsek si teď pamatuje i starší podoby obrazu. Všechny dokončené vrstvy složí do jednoho podkladu. Při malování se tak do jednoho dílku může vrátit barva, která na tom místě už dávno není vidět.</p>
         <p><strong>A&nbsp;proč tak malý model?</strong></p>
         <p>Protože celý tenhle experiment běží na&nbsp;zařízení, které se svým výkonem dá přirovnat k&nbsp;průměrnému mobilnímu telefonu starému jedenáct let. A&nbsp;jsme prakticky na&nbsp;hranici jeho možností.</p>
         <p>Mě totiž mnohem víc baví zjišťovat, co všechno se dá vymáčknout ze&nbsp;starého zařízení. Každé omezení člověka nutí přemýšlet, hledat jiné cesty a&nbsp;pochopit, jak věci doopravdy fungují.</p>
@@ -390,7 +407,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     if($('phone').textContent!==line)$('phone').textContent=line;
 
   }
-  let studioKey='';
+  let studioKey='',currentStudioNumber=null,currentStudioCoverage=null;
   function showBlend(){
     const after=$('result'),base=$('before'),paint=$('paint');
     if(after.preview||base.ready!==base.preview||!base.ready||base.cycle!==after.cycle)return;
@@ -451,7 +468,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
       el.style.background=hex; el.title=hex; el.setAttribute('aria-label',hex);
       return el;
     };
-    $('brush').replaceChildren('Vyznačený bod · vzor ',swatch(pixel),' tah ',swatch(rgb));
+    $('brush').replaceChildren('Kroužky ukazují poslední tah. Barva ve vzoru ',swatch(pixel),' a na štětci ',swatch(rgb));
   }
   function updateStudio(s){
     const d=s.info;
@@ -459,15 +476,31 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     const key=[s.cycle,s.phase,d.count,d.seconds].join('/');
     if(key===studioKey)return;
     studioKey=key;
+    currentStudioNumber=s.cycle; currentStudioCoverage=d.coverage;
     $('result').opacity=d.coverage/100;
     $('resultName').textContent=d.result?'Na plátně':'Odhad';
     for(const id of ['before','target','paint','result'])preview(id,d[id],s.cycle);
     showBlend();
     const number=n=>cz(n,Number.isInteger(n)?0:1);
-    $('now').textContent=d.result?'Poslední dílek':'Právě vzniká';
-
-    const title='Vrstva '+d.layer;
-    $('stage').textContent=title+' · '+d.width+' × '+d.height+' px · '+number(d.coverage)+' % nové malby'+(d.result?' · '+number(d.total)+' tahů':'');
+    const saved=d.result && s.last_n>=s.cycle;
+    $('now').textContent=(saved?'Poslední dílek':d.result?'Ukládám dílek':'Právě vzniká')+' #'+number(s.cycle);
+    $('stage').textContent='Vrstva '+d.layer+' · '+(d.result?'':number(d.count)+' z ')+number(d.total)+' tahů';
+    const layers=d.history_layers;
+    const map=$('underlay');
+    if(layers!=null && map.dataset.layer!==String(d.layer)){
+      map.dataset.layer=d.layer;
+      map.src='out/context.png?layer='+d.layer;
+    }
+    for(const [id,pad] of [['location',0],['neighborhood',168]]){
+      const box=$(id).style;
+      box.left=100*(d.x-pad)/1920+'%';
+      box.top=100*(d.y-pad)/1080+'%';
+      box.width=100*(pad?420:d.width)/1920+'%';
+      if(!pad){box.left='min('+box.left+', calc(100% - 8px))';box.top='min('+box.top+', calc(100% - 8px))';box.minWidth=box.minHeight='8px';}
+      box.height=100*(pad?420:d.height)/1080+'%';
+    }
+    $('where').textContent=(layers?'Takhle vypadá společný obraz ze všech dokončených vrstev. ':'')+'Bílý rámeček ukazuje, kde maluji. Barvy ladím podle celého obrazu i okolí 5 × 5 v přerušovaném rámečku.';
+    $('pattern').textContent='Upravený výřez tvoří '+number(d.faith)+' % vzoru. Zbylých '+number(100-d.faith)+' % přidávám ze svého motivu.';
     const brush=$('brush');
     brush.replaceChildren();
     if(d.stroke){
@@ -481,8 +514,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
       brush.textContent='Připravuji vzor pro první tah.';
     }
     refreshPoint();
-    $('mix').textContent=(d.power==null?'Bez měření':'Příkon při zahájení '+number(d.power)+' W')+' → '+number(d.coverage)+' % nové malby a '+number(100-d.coverage)+' % původního dílku.';
-    $('recipe').textContent='Kroužky označují stejné místo ve vzoru a v malbě, kde leží střed posledního zobrazeného tahu. '+(d.faith===100?'Vzor vychází celý z upraveného výřezu.':'Podíl upraveného výřezu je '+number(d.faith)+' %, zbytek tvoří vlastní motiv modelu.')+' Každých 100 tahů vidíte rozpracovanou malbu a odhad, jak bude vypadat přes původní dílek. Po dokončení se ukáže skutečný výsledek.';
+    $('mix').textContent='Nová malba má krytí '+number(d.coverage)+' %.'+(d.power==null?'':' Určil ho příkon '+number(d.power)+' W na začátku malby.');
   }
 
   function guideStatus(s){
@@ -567,7 +599,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
       $('wExtra').innerHTML=s.simulated?'Simulace':s.extra_w==null?'měření nedostupné':cz(s.extra_w,1)+'&nbsp;W';
       $('cWh').textContent=Number.isFinite(s.wh)?cz(s.wh/1000,3):'–';
       $('cCzk').textContent=Number.isFinite(s.czk)?cz(s.czk,2):'–';
-      $('cCount').textContent=(s.icons||0).toLocaleString('cs-CZ'); 
+      $('cCount').textContent=(s.info?.before?s.cycle:(s.icons||0)).toLocaleString('cs-CZ'); 
       $('cTemp').textContent=(s.cpu_c!=null)?cz(s.cpu_c,1):'–';
     }catch(e){if(Date.now()-lastUpdate>10000)offline()}finally{clearTimeout(timeout);loadingStatus=false}
   }
@@ -676,7 +708,10 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     field('Původ',({image:'Rekonstrukce z otisku',history:'Vzor ze zálohy',r:'Náhodný vzor'}[t.s]||model[t.ml]||'Nezaznamenán')+(t.estimated?' (odhad)':''));
     if(t.t)field('Vznik',new Date(t.t*1000).toLocaleString('cs-CZ'));
     if(t.palette&&t.c)field('Tón malby',t.c);
-    if(t.strokes!=null)field('Malba',t.strokes+' tahů · krytí '+cz(t.coverage*100,1)+' %');
+    if(Number.isFinite(t.faith))field('Vzor',t.faith+' % předloha · '+(100-t.faith)+' % motiv AI');
+    if(t.history_layers)field('Podklad','Celý obraz · vrstev '+t.history_layers);
+    if(t.context===5)field('Okolí','5 × 5 · využito '+t.fields+' z 25 polí');
+    if(t.strokes!=null)field('Malba',t.strokes+' tahů · krytí '+cz(t.n===currentStudioNumber?currentStudioCoverage:t.coverage*100,1)+' %');
     if(Number.isFinite(t.paint_s))field('Čas malby',cz(t.paint_s,1)+' s');
     if(t.change!=null)field('Změna RGB',cz(t.change,2)+' %');
     if(t.d!=null&&t.gn)field('Odlišnost',cz(t.d*100/(t.gn*t.gn),1)+' %');
