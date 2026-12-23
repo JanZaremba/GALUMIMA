@@ -491,16 +491,18 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
       map.dataset.layer=d.layer;
       map.src='out/context.png?layer='+d.layer;
     }
-    for(const [id,pad] of [['location',0],['neighborhood',168]]){
+    const span=d.context||5;
+    for(const [id,pad] of [['location',0],['neighborhood',42*(span-1)]]){
       const box=$(id).style;
       box.left=100*(d.x-pad)/1920+'%';
       box.top=100*(d.y-pad)/1080+'%';
-      box.width=100*(pad?420:d.width)/1920+'%';
+      box.width=100*(pad?84*span:d.width)/1920+'%';
       if(!pad){box.left='min('+box.left+', calc(100% - 8px))';box.top='min('+box.top+', calc(100% - 8px))';box.minWidth=box.minHeight='8px';}
-      box.height=100*(pad?420:d.height)/1080+'%';
+      box.height=100*(pad?84*span:d.height)/1080+'%';
     }
-    $('where').textContent=(layers?'Takhle vypadá společný obraz ze všech dokončených vrstev. ':'')+'Bílý rámeček ukazuje, kde maluji. Barvy ladím podle celého obrazu i okolí 5 × 5 v přerušovaném rámečku.';
+    $('where').textContent=(layers?'Takhle vypadá společný obraz ze všech dokončených vrstev. ':'')+'Bílý rámeček ukazuje, kde maluji. Barvy ladím podle celého obrazu i okolí '+span+' × '+span+' v přerušovaném rámečku.';
     $('pattern').textContent='Upravený výřez tvoří '+number(d.faith)+' % vzoru. Zbylých '+number(100-d.faith)+' % přidávám ze svého motivu.';
+    if(span===7)$('pattern').textContent=number(d.faith)+' % vzoru tvoří upravený výřez. Zbytek je část většího motivu, který pokračuje do sousedních dílků.';
     const brush=$('brush');
     brush.replaceChildren();
     if(d.stroke){
@@ -514,7 +516,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
       brush.textContent='Připravuji vzor pro první tah.';
     }
     refreshPoint();
-    $('mix').textContent='Nová malba má krytí '+number(d.coverage)+' %.'+(d.power==null?'':' Určil ho příkon '+number(d.power)+' W na začátku malby.');
+    $('mix').textContent=span===7?'Uprostřed má malba krytí '+number(d.coverage)+' %. Na okrajích ji postupně prolínám se sousedy.':'Nová malba má krytí '+number(d.coverage)+' %.'+(d.power==null?'':' Určil ho příkon '+number(d.power)+' W na začátku malby.');
   }
 
   function guideStatus(s){
@@ -710,7 +712,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     if(t.palette&&t.c)field('Tón malby',t.c);
     if(Number.isFinite(t.faith))field('Vzor',t.faith+' % předloha · '+(100-t.faith)+' % motiv AI');
     if(t.history_layers)field('Podklad','Celý obraz · vrstev '+t.history_layers);
-    if(t.context===5)field('Okolí','5 × 5 · využito '+t.fields+' z 25 polí');
+    if(t.context)field('Okolí',t.context+' × '+t.context+' · využito '+t.fields+' z '+t.context**2+' polí');
     if(t.strokes!=null)field('Malba',t.strokes+' tahů · krytí '+cz(t.n===currentStudioNumber?currentStudioCoverage:t.coverage*100,1)+' %');
     if(Number.isFinite(t.paint_s))field('Čas malby',cz(t.paint_s,1)+' s');
     if(t.change!=null)field('Změna RGB',cz(t.change,2)+' %');
@@ -722,6 +724,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
       const b=add('button',trail,r.layer);
       b.style.borderBottom='5px solid '+color(r.h);
       b.title='Vrstva '+r.layer+' · #'+r.n;
+      if(r.context===7)b.textContent=r.layer+' · #'+r.n;
       b.setAttribute('aria-pressed',String(i===index));
       b.onclick=()=>showRecord(i);
     });
@@ -735,7 +738,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
   function inspectTile(e){
     if(!tilesData||!tilesData.items||pinned&&e.type!=='click')return;
     const r=art.getBoundingClientRect(),x=(e.clientX-r.left)*1920/r.width,y=(e.clientY-r.top)*1080/r.height;
-    const hits=tilesData.items.filter(t=>x>=t.x&&y>=t.y&&x<t.x+sizeOf(t)&&y<t.y+sizeOf(t)).sort((a,b)=>b.n-a.n);
+    const hits=tilesData.items.filter(t=>x>=t.x&&y>=t.y&&x<t.x+(t.width||sizeOf(t))&&y<t.y+(t.height||sizeOf(t))).sort((a,b)=>b.n-a.n);
     if(!hits.length)return closeCard();
     const pin=e.type==='click';
     if(!pin&&!ped.hidden&&hits.length===records.length&&hits.every((t,i)=>t===records[i]))return;
