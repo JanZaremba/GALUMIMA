@@ -761,13 +761,42 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     if(view==='#platno')placeGuide(lastPosition);
     window.scrollTo(0,0);
   }
-  window.addEventListener('hashchange',navigate);
+  let stream=null, lastStatusVersion, lastGalleryVersion;
+  const showCanvas=()=>!['#history','#pribeh'].includes(location.hash);
+  function syncView(){
+    if(document.hidden){
+      if(stream)stream.close();
+      stream=null;
+      return;
+    }
+    if(!stream){
+      stream=new EventSource('/live-canvas');
+      stream.onmessage=event=>{
+        let files;
+        try{files=JSON.parse(event.data);}catch(e){return;}
+        if(files['current.png']!==lastStatusVersion&&showCanvas()){
+          lastStatusVersion=files['current.png'];
+          refreshStatus();
+        }
+        if(files['gallery.json']!==lastGalleryVersion){
+          lastGalleryVersion=files['gallery.json'];
+          refreshGallery();
+        }
+      };
+    }
+  }
+  window.addEventListener('hashchange',()=>{
+    navigate();
+    if(!document.hidden&&showCanvas()){
+      lastStatusVersion=undefined;
+      refreshStatus();
+    }
+  });
   navigate();
-  function update(){ if(!document.hidden){refreshStatus(); refreshGallery();} }
-  refreshStatus(); refreshGallery();
-  document.addEventListener('visibilitychange',update);
-  setInterval(function(){if(!document.hidden)refreshStatus();},1000);
-  setInterval(function(){if(!document.hidden)refreshGallery();},30000);
+  if(showCanvas())refreshStatus();
+  refreshGallery();
+  document.addEventListener('visibilitychange',syncView);
+  syncView();
 })();
 </script>
 </body>
