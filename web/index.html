@@ -219,6 +219,18 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
   #strokeMeter progress::-moz-progress-bar{background:#527260}
   #strokeMeter p{margin:12px 0 0;max-width:84ch;font:400 14px/1.6 var(--sans)}
   #stage{font-variant-numeric:tabular-nums}
+  .frame{padding-top:5%;container-type:inline-size}
+  .frame .canvas{isolation:isolate;margin-bottom:10%}
+  .easel{position:absolute;inset:0;pointer-events:none;z-index:-1}
+  #art{position:relative;aspect-ratio:16/9}
+  #art:not([src]){visibility:hidden}
+  .frame .canvas::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:#f3f0e9;box-shadow:0 .45cqw #bdb3a2,0 .7cqw #968671,0 1.4cqw 2cqw #452b1638}
+  .easel i,.easel b{position:absolute;background:repeating-linear-gradient(3deg,#fff1 0 1px,transparent 2px 5px),linear-gradient(#ba8958,#d8ae7a 40%,#ba8855 95%,#855631);box-shadow:0 .45cqw #805535,0 1cqw 1cqw #43241330;border-radius:2px}
+  .easel i{width:4%;height:13cqw;bottom:-10cqw;left:19%;transform:skew(-14deg);background:linear-gradient(#503014 30%,transparent 65%),linear-gradient(90deg,#956638 12%,#d1a26d 13%,#b88450);mask-image:linear-gradient(black 63%,transparent)}
+  .easel i+i{left:77%;transform:scaleX(-1) skew(-14deg)}
+  .easel b{left:-2%;width:104%;height:1.55cqw;top:calc(100% + .6cqw);border-top:.25cqw solid #e6c399}
+  .easel span{position:absolute;left:47%;width:6%;top:-5cqw;height:6cqw;background:linear-gradient(90deg,#976635,#d5ac76 10%,#bd905c);border-radius:3px}
+  .easel span b{width:240%;left:-70%;top:2.5cqw;height:2cqw;text-align:center;line-height:1.7cqw;color:#735431}
 </style>
 </head>
 <body>
@@ -229,7 +241,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     </header>
     <div class="intro"><p>Umělá inteligence přemalovává vlastní obraz, dílek po dílku.</p><div class="liveRow"><span id="live" data-state="off">Připojuji…</span><time id="elapsed" hidden title="Zaznamenaný čas malování bez přestávek"></time></div></div>
     <figure class="frame">
-      <div class="canvas"><canvas hidden id="liveCrop" width="84" height="84" aria-hidden="true"></canvas><div id="focusTile" hidden></div><img id="art" alt="Živá mozaika. Kliknutím na dílek otevřete jeho historii." width="1920" height="1080"><div id="companion" hidden><div id="guide" role="img"><div class="poseFrame"><canvas class="dogPose" width="256" height="256"></canvas></div></div>
+      <div class="canvas"><div class="easel" aria-hidden="true"><span><b>●</b></span><i></i><i></i><b></b></div><canvas hidden id="liveCrop" width="84" height="84" aria-hidden="true"></canvas><div id="focusTile" hidden></div><img id="art" alt="Živá mozaika. Kliknutím na dílek otevřete jeho historii." width="1920" height="1080"><div id="companion" hidden><div id="guide" role="img"><div class="poseFrame"><canvas class="dogPose" width="256" height="256"></canvas></div></div>
 </div></div>
       <figcaption class="caption"><div id="phone" role="status"></div><span id="hint">Klepnutím na dílek zobrazíte jeho historii.</span></figcaption>
     </figure>
