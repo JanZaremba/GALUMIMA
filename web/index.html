@@ -211,8 +211,6 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
 #guide{position:relative}
 .dogPose{display:block;width:100%;height:100%}
 #companion.quiet{opacity:1}
-#companion{transform:translateY(clamp(var(--up),calc(-1 * var(--lift,0) * var(--size)),var(--bottom)))}
-@media(prefers-reduced-motion:no-preference){#companion{transition:transform .32s ease,opacity .22s}}
 </style>
 </head>
 <body>
@@ -261,7 +259,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     </section>
     <details class="panel"><summary>Provoz a spotřeba</summary>
     <dl class="label" aria-label="Provozní údaje" tabindex="0">
-      <div><dt id="powerLabel">aktuální příkon</dt><dd id="wExtra">–&nbsp;W</dd></div>
+      <div><dt id="powerLabel">příkon při zahájení dílku</dt><dd id="wExtra">–&nbsp;W</dd></div>
       <div><dt>cíl chlazení</dt><dd id="targetTemp">–</dd></div>
       <div><dt>teplota čipu</dt><dd><span id="cTemp">–</span>&nbsp;°C</dd></div>
       <div><dt>číslo dílku</dt><dd id="cCount">0</dd></div>
@@ -345,9 +343,11 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     }
     dogCtx.clearRect(0,0,256,256);
     const scale=n>=4&&n<13?1.26:1;
-    dogCtx.drawImage(sheet,x,y,w,h,dx,dy,w*scale,h*scale);
-    const lift=({0:-.12,1:-.09,3:.11,4:-.13,5:-.16,7:-.12,8:-.12,13:-.13,14:.31,15:.27,16:-.12})[n]||0;
-    companion.style.setProperty('--lift',lift);
+    // Align the paws to one baseline across all three sheets.
+    const floor=[227,227,223,220,186,186,185,177,177,168,163,163,148,216,216,193,210][n];
+    const factor=n===1?.96:n===3?.98:scale;
+    const inset=({0:16,1:1,2:14,3:2,7:4,8:7})[n]??dx;
+    dogCtx.drawImage(sheet,x,y,w,h,inset,238-floor*factor,w*factor,h*factor);
     shown=n;
     guide.dataset.face=String(n);
     guide.setAttribute('aria-label','Pejsek '+dogNames[n]);
@@ -365,31 +365,40 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     companion.hidden=focusTile.hidden=true;
   }
 
+
+  // Each tile keeps one posture. Only the gesture changes during work.
+  const routines=[
+    [0,1,1,0],[4,4,3,4],[0,0,2,0],[9,9,15,9],
+    [0,1,1,0],[4,3,14,4],[5,0,1,0],[0,0,1,16],
+    [13,4,3,4],[0,1,2,0],[4,4,3,6],[9,9,9,9]
+  ];
+  let tileNumber=0,eastSide=null;
   function drawDog(){
     if(!dogSheets.length||companion.hidden)return;
     const moving=companion.classList.contains('moving');
-    const key=moving?'walk':action;
-    const pose={walk:10,look:4,colors:5,plan:13,painting:[0,1,0,2][Math.min(3,dogStep)],
-      detail:dogStep>=5?14:3,render:2,blend:15,save:4,done:6,
-      cooling:7,rest:9,snapshot:5,archive:12}[key]??0;
-    const sequence=key+'-'+pose;
+    const routine=routines[tileNumber%routines.length];
+    const stage=['save','done','snapshot'].includes(action)?3:
+      ['detail','render','blend'].includes(action)?2:
+      action==='painting'&&dogStep>=2?1:0;
+    const pose=moving?10:action==='cooling'?7:action==='archive'?12:
+      action==='rest'?9:routine[stage];
+    const sequence=tileNumber+'-'+pose;
+    guide.dataset.phase=moving?'walk':action;
     if(guide.dataset.sequence===sequence)return;
     guide.dataset.sequence=sequence;
-    guide.dataset.phase=key;
     clearTimeout(dogTimer);
     showPose(pose);
     if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    if(key==='cooling'||moving){
+    if(moving||pose===7){
       const alternate=()=>{
         showPose(shown===pose?pose+1:pose);
-        dogTimer=setTimeout(alternate,moving?145:shown===7?1050:480);
+        dogTimer=setTimeout(alternate,moving?155:shown===7?2400:850);
       };
-      dogTimer=setTimeout(alternate,moving?125:900);
-    }else if(key==='save'||key==='rest'){
-      dogTimer=setTimeout(()=>{
-        showPose(key==='save'?16:12);
-        if(key==='save')dogTimer=setTimeout(()=>showPose(0),560);
-      },key==='save'?1300:8000);
+      dogTimer=setTimeout(alternate,moving?155:1850);
+    }else if(pose===16||pose===6){
+      dogTimer=setTimeout(()=>showPose(pose===16?0:4),pose===16?800:1700);
+    }else if(action==='rest'){
+      dogTimer=setTimeout(()=>showPose(12),18000);
     }
   }
   const companion=$('companion');
@@ -412,11 +421,12 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     const size=companion.getBoundingClientRect().width;
     const gap=Math.min(6,Math.max(5,w*.0055));
     const left=x*w/1920,right=(x+width)*w/1920;
-    const top=Math.max(0,Math.min(h-size,target[1]*h/1080-size/2));
-    companion.style.setProperty('--up',-top+'px');
-    companion.style.setProperty('--bottom',Math.min(size,h-top-size)+'px');
-    companion.style.setProperty('--size',size+'px');
-    const east=left<gap+size||w-right>=left;
+    const family=routines[tileNumber%routines.length][0];
+    const line=family===9?.68:family===4||family===13?.41:.34;
+    const top=Math.max(0,Math.min(h-size,target[1]*h/1080-size*line));
+    const east=eastSide===null?w-right>=left:
+      eastSide?w-right>=size+gap:left<size+gap;
+    eastSide=east;
     guide.firstElementChild.style.transform=east?'none':'scaleX(-1)';
     const dest=east?right+gap:left-size-gap;
     const dx=old.left-frame.left-dest,dy=old.top-frame.top-top;
@@ -424,12 +434,12 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     if(move||old.width!==size||guide.getAnimations().length&&Math.abs(dy)>1){
       guide.getAnimations().forEach(a=>a.cancel());
       companion.classList.remove('moving');
-      if(move&&old.width&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      if(move&&old.width&&Math.hypot(dx,dy)>size*.22&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
         const distance=Math.hypot(dx,dy);
         // Keep the entire path on the free side of the new tile.
         const safe=east?dx>=0:dx<=0;
         const offset=safe?dx:(east?1:-1)*Math.min(size*.45,east?w-size-dest:dest);
-        companion.classList.add('moving');
+        if(distance>size*1.25&&safe)companion.classList.add('moving');
         const walk=guide.animate([
           {transform:'translate('+offset+'px,'+(safe?dy:0)+'px)',opacity:safe?1:0},
           {transform:'translate(0,0)',opacity:1}
@@ -522,7 +532,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     studioKey=key;
     currentStudioNumber=s.cycle; currentStudioCoverage=d.coverage;
     $('result').opacity=d.coverage/100;
-    $('resultName').textContent=d.result?'Na plátně':'Odhad';
+    $('resultName').textContent=d.result?(s.last_n>=s.cycle?'Na plátně':'Výsledek'):'Odhad';
     for(const id of ['before','target','paint','result'])preview(id,d[id],s.cycle);
     showBlend();
     const number=n=>cz(n,Number.isInteger(n)?0:1);
@@ -546,7 +556,8 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     }
     $('where').textContent=(layers?'Takhle vypadá společný obraz ze všech dokončených vrstev. ':'')+'Bílý rámeček ukazuje, kde maluji. Barvy ladím podle celého obrazu i okolí '+span+' × '+span+' v přerušovaném rámečku.';
     $('pattern').textContent='Upravený výřez tvoří '+number(d.faith)+' % vzoru. Zbylých '+number(100-d.faith)+' % přidávám ze svého motivu.';
-    if(span===7)$('pattern').textContent=number(d.faith)+' % vzoru tvoří upravený výřez. Zbytek je část většího motivu, který pokračuje do sousedních dílků.';
+    if((d.overlap??(span===7)))$('pattern').textContent=number(d.faith)+' % vzoru tvoří upravený výřez. Zbytek je část většího motivu, který pokračuje do sousedních dílků.';
+    if(Number.isFinite(d.temperature))$('pattern').textContent+=' Teplota modelu '+cz(d.temperature,2)+'.';
     const brush=$('brush');
     brush.replaceChildren();
     if(d.stroke){
@@ -560,7 +571,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
       brush.textContent='Připravuji vzor pro první tah.';
     }
     refreshPoint();
-    $('mix').textContent=span===7?'Uprostřed má malba krytí '+number(d.coverage)+' %. Na okrajích ji postupně prolínám se sousedy.':'Nová malba má krytí '+number(d.coverage)+' %.'+(d.power==null?'':' Určil ho příkon '+number(d.power)+' W na začátku malby.');
+    $('mix').textContent=(d.overlap??(span===7))?'Uprostřed má malba krytí '+number(d.coverage)+' %. Na okrajích ji postupně prolínám se sousedy.':'Nová malba má krytí '+number(d.coverage)+' %.'+(d.power==null?'':' Určil ho příkon '+number(d.power)+' W na začátku malby.');
   }
 
   function guideStatus(s){
@@ -568,11 +579,13 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     $('targetTemp').textContent=cooling&&Number.isFinite(s.target_c)?cz(s.target_c,1)+' °C':'–';
 
     $('live').dataset.state=cooling?'wait':'live';
-    $('live').textContent=cooling?'Pauza':'Živá malba';
+    $('live').textContent=cooling?'Chlazení':s.phase==='save'?'Ukládání':'Živá malba';
     if(s.ts!==lastStamp){lastStamp=s.ts;lastUpdate=Date.now()}
     if(Date.now()-lastUpdate>90000)return offline();
     const d=s.info||{};
     action=s.phase;
+    if(Number.isInteger(s.cycle))tileNumber=s.cycle;
+    else if(Number.isFinite(d.x)&&Number.isFinite(d.y))tileNumber=d.x+3*d.y;
     dogStep=Math.floor(6*(d.count||0)/(d.total||1));
     const pos=[d.x,d.y,d.width,d.height];
     if(pos.every(Number.isFinite)&&d.width>0&&d.height>0&&d.x>=0&&d.y>=0&&d.x+d.width<=1920&&d.y+d.height<=1080)placeGuide(pos);
@@ -623,9 +636,9 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     age.setAttribute('aria-label','Čas malování '+label);
     $('cRun').textContent=label;
   }
-  let loadingStatus=false;
+  let loadingStatus=false, pendingStatus=false;
   async function refreshStatus(){
-    if(loadingStatus)return;
+    if(loadingStatus){pendingStatus=true;return;}
     loadingStatus=true;
     const controller=new AbortController();
     const timeout=setTimeout(()=>controller.abort(),6000);
@@ -641,14 +654,18 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
         lastFrame=frame;
         refreshImg(); refreshTiles();
       }
-      $('layer').textContent=s.layer;
-      $('powerLabel').textContent=s.simulated?'ukázka bez měřiče':'aktuální příkon';
+      $('layer').textContent=s.info?.layer??s.layer;
+      $('powerLabel').textContent=s.simulated?'ukázka bez měřiče':['cooling','rest','snapshot'].includes(s.phase)?'poslední příkon':'příkon při zahájení dílku';
       $('wExtra').innerHTML=s.simulated?'Simulace':s.extra_w==null?'měření nedostupné':cz(s.extra_w,1)+'&nbsp;W';
       $('cWh').textContent=Number.isFinite(s.wh)?cz(s.wh/1000,3):'–';
       $('cCzk').textContent=Number.isFinite(s.czk)?cz(s.czk,2):'–';
       $('cCount').textContent=(s.info?.before?s.cycle:(s.icons||0)).toLocaleString('cs-CZ'); 
       $('cTemp').textContent=(s.cpu_c!=null)?cz(s.cpu_c,1):'–';
-    }catch(e){if(Date.now()-lastUpdate>10000)offline()}finally{clearTimeout(timeout);loadingStatus=false}
+    }catch(e){if(Date.now()-lastUpdate>10000)offline()}finally{
+      clearTimeout(timeout);
+      loadingStatus=false;
+      if(pendingStatus){pendingStatus=false;if(!document.hidden&&showCanvas())refreshStatus();}
+    }
   }
   const slider=$('slider'),when=$('when');
   slider.oninput=()=>{
@@ -756,6 +773,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     if(t.t)field('Vznik',new Date(t.t*1000).toLocaleString('cs-CZ'));
     if(t.palette&&t.c)field('Tón malby',t.c);
     if(Number.isFinite(t.faith))field('Vzor',t.faith+' % předloha · '+(100-t.faith)+' % motiv AI');
+    if(Number.isFinite(t.temperature))field('Teplota modelu',cz(t.temperature,2));
     if(t.history_layers)field('Podklad','Celý obraz · vrstev '+t.history_layers);
     if(t.context)field('Okolí',t.context+' × '+t.context+' · využito '+t.fields+' z '+t.context**2+' polí');
     if(t.strokes!=null)field('Malba',t.strokes+' tahů · krytí '+cz(t.n===currentStudioNumber?currentStudioCoverage:t.coverage*100,1)+' %');
@@ -808,6 +826,11 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
   }
   let stream=null, lastStatusVersion, lastGalleryVersion;
   const showCanvas=()=>!['#history','#pribeh'].includes(location.hash);
+  setInterval(()=>{
+    if(document.hidden||!showCanvas())return;
+    if(lastUpdate&&Date.now()-lastUpdate>90000)offline();
+    if(!lastUpdate||Date.now()-lastUpdate>6500)refreshStatus();
+  },4000);
   function syncView(){
     if(document.hidden){
       if(stream)stream.close();
@@ -823,7 +846,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
           dogStep=files.dogStep;
           drawDog();
         }
-        const version=files['current.png']+'|'+files.phase;
+        const version=[files['current.png'],files.phase,files.stamp].join('|');
         if(version!==lastStatusVersion&&showCanvas()){
           lastStatusVersion=version;
           refreshStatus();
