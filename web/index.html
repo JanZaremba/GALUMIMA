@@ -238,7 +238,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
       <header><h2 id="now">Jak vzniká dílek</h2><span id="stage"></span></header>
       <div id="strokeMeter">
         <progress id="strokeBar" aria-label="Využití limitu tahů" hidden></progress>
-        <p>Na dílek mám 10&nbsp;000 až 40&nbsp;000 tahů. Čím víc se ve vzoru střídají barvy a odstíny, tím vyšší mám limit. Po každé stovce tahů se měří změna malby. Když je třikrát za sebou nepatrná, můžu skončit dřív. Vždy ale udělám alespoň 10&nbsp;000 tahů.</p>
+        <p>Nejdřív vidíte původní dílek. Pak následuje vzor, podle kterého maluji. Po první stovce tahů ukážu rozmalovaný dílek, po druhé je hotovo. Nakonec uvidíte, jak se nová malba spojila s původní.</p>
       </div>
       <figure class="whole">
         <div><img id="underlay" width="480" height="270" alt="Společný obraz dokončených vrstev"><i id="neighborhood"></i><i id="location"></i></div>
@@ -293,7 +293,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
           <li><b>První trénink</b>Na tisících příkladů se Gemma učila tvořit vlastní ikonky.</li>
           <li><b>Specialista na ikonky</b>Gemma navrhla jeden roh. Program ho zrcadlil a doplnil barvy.</li>
           <li><b>První tahy štětcem</b>Gemma popsala každý tah devíti číslicemi. Program ho namaloval.</li>
-          <li aria-current="step"><b>Vlastní model · GALUMIMA</b>Můj model si tvoří vlastní vzor a maluje tah po tahu.</li>
+          <li aria-current="step"><b>Vlastní model · GALUMIMA</b>Můj model propojuje vlastní návrh s barvami předchozí vrstvy.</li>
         </ol>
       </section>
       <div class="story">
@@ -306,9 +306,11 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
         <p>Jenže jak už to tak bývá, člověk začne mít na&nbsp;svého pejska čím dál větší nároky. A&nbsp;tak šel znovu na&nbsp;cvičák.</p>
         <p>Třetí cvičák se mu sice zrovna moc nepovedl, ale i&nbsp;tak byl důležitý. Ani ty tři hodiny tréninku nakonec nebyly úplně k&nbsp;zahození. Pokud se toho moc nenaučil pejsek, naučil jsem se toho docela dost já.</p>
         <p>Ve čtvrté verzi dostal pejsek poprvé štětec. Gemma místo ikonek popisovala jednotlivé tahy čísly. Takhle namalovala 51 dílků.</p>
-        <p>U dílku číslo 4 205 jsem štětec předal vlastnímu modelu. To je pátá verze mého pejska. Zpočátku navrhoval dvanáct tahů a program z nich vybíral. Teď si model sám tvoří vzor i jednotlivé tahy.</p>
-        <p>Dřív dostal na každý dílek přesně tři tisíce tahů. Jenže proč by měl hladké nebe malovat stejně dlouho jako korunu stromu? Teď má na dílek 10&nbsp;000 až 40&nbsp;000 tahů. Když už se malba skoro nemění, odloží štětec dřív.</p>
-        <p>Pejsek si teď pamatuje i starší podoby obrazu. Všechny dokončené vrstvy složí do jednoho podkladu. Při malování se tak do jednoho dílku může vrátit barva, která na tom místě už dávno není vidět.</p>
+        <p>U dílku číslo 4&nbsp;205 jsem štětec předal vlastnímu modelu. To je pátá verze mého pejska. Zpočátku navrhoval dvanáct tahů a&nbsp;program z&nbsp;nich vybíral. Dnes si každý tah vybírá sám.</p>
+        <p>Chvíli jsem mu na jeden dílek dopřával až 40&nbsp;000 tahů. Pak mě začalo zajímat, co z&nbsp;jeho nápadu zůstane, když mu jich dovolím jen <strong>dvě stě</strong>.</p>
+        <p>Než se štětec poprvé dotkne plátna, pejsek se rozhlédne. Ukážu mu okolí dílku na obrázku, který vznikl zprůměrováním všech dostupných dokončených vrstev. I&nbsp;barva, kterou už dávno přemaloval, tak může ovlivnit první tah.</p>
+        <p>Pro samotný vzor je důležité, co leží přímo pod štětcem. Vlastní návrh pejska zjednoduším na šestnáct barevných políček, čtyři na čtyři. Jejich barvy pak propojím s&nbsp;barvami stejného místa v&nbsp;poslední dokončené vrstvě. Podle takového vzoru pejsek maluje.</p>
+        <p>A&nbsp;elektroměr má pořád poslední slovo. Při příkonu do 14&nbsp;W překryje nová malba tu původní z&nbsp;90&nbsp;%. S&nbsp;každým wattem krytí plynule roste, až při 17&nbsp;W dosáhne 100&nbsp;%. I&nbsp;tehdy v&nbsp;novém dílku zůstává stopa starého. Jeho barvy se totiž dostaly už do vzoru.</p>
         <p><strong>A&nbsp;proč tak malý model?</strong></p>
         <p>Protože celý tenhle experiment běží na&nbsp;zařízení, které se svým výkonem dá přirovnat k&nbsp;průměrnému mobilnímu telefonu starému jedenáct let. A&nbsp;jsme prakticky na&nbsp;hranici jeho možností.</p>
         <p>Mě totiž mnohem víc baví zjišťovat, co všechno se dá vymáčknout ze&nbsp;starého zařízení. Každé omezení člověka nutí přemýšlet, hledat jiné cesty a&nbsp;pochopit, jak věci doopravdy fungují.</p>
@@ -593,7 +595,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
       box.height=100*(pad?84*span:d.height)/1080+'%';
     }
     $('where').textContent='Bílý rámeček ukazuje dílek. Před prvním tahem model dostane zmenšený náhled okolí '+span+' × '+span+' polí ze společného obrazu dokončených vrstev. Na kraji plátna vidí jen dostupná pole.';
-    $('pattern').textContent=d.direct?'Vzor si tvořím sám.':Number.isFinite(d.faith)?number(d.faith)+' % vzoru tvoří předloha. ':'';
+    $('pattern').textContent=d.direct?'Vlastní návrh kombinuji s barvami podkladu.':Number.isFinite(d.faith)?number(d.faith)+' % vzoru tvoří předloha. ':'';
     if(Number.isFinite(d.temperature))$('pattern').textContent+=' Teplota modelu '+cz(d.temperature,2)+'.';
     const brush=$('brush');
     brush.replaceChildren();
@@ -609,7 +611,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     }
     refreshPoint();
     const power=d.power==null?'Měřič je nedostupný. Používám náhradní krytí.':'Příkon při prvním tahu byl '+number(d.power)+' W.';
-    $('mix').textContent=(d.power_blend?power+' ':'')+'Nová malba má krytí '+number(d.coverage)+' %. Z původního obrazu zůstává '+number(100-d.coverage)+' %.'+(d.power_blend?' Krytí je nejvýš 85 %.':'');
+    $('mix').textContent=(d.power_blend?power+' ':'')+'Nová malba má krytí '+number(d.coverage)+' %. Z původního obrazu zůstává '+number(100-d.coverage)+' %.';
   }
 
   function strokeText(d){
@@ -651,11 +653,11 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
       cooling:'Počítač se ochlazuje. Za chvíli budu pokračovat.',
       look:'Prohlížím si okolí dílku.',
       colors:Number.isFinite(d.colors)?'V předloze vidím '+cz(d.colors,0)+' odstínů.':'Prohlížím si barvy.',
-      plan:'Pro tento vzor mám až '+cz(d.total,0)+' tahů.',
+      plan:'Na tento dílek mám '+cz(d.total,0)+' tahů.',
       painting:'Maluji podle vlastního vzoru'+count,
       detail:'Dolaďuji detaily'+count,
       render:'Přenáším tahy na dílek.',
-      blend:'Nechávám původní malbu částečně prosvítat.',
+      blend:'Nanáším novou malbu na plátno.',
       save:'Ukládám hotový dílek.',
       done:finished,rest:finished,
       archive:'Ukládám dokončenou vrstvu.',
@@ -835,7 +837,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     field('Původ',({image:'Rekonstrukce z otisku',history:'Vzor ze zálohy',r:'Náhodný vzor'}[t.s]||model[t.ml]||'Nezaznamenán')+(t.estimated?' (odhad)':''));
     if(t.t)field('Vznik',new Date(t.t*1000).toLocaleString('cs-CZ'));
     if(t.palette&&t.c)field('Tón malby',t.c);
-    if(t.direct)field('Vzor','Vlastní motiv modelu · přímé tahy');
+    if(t.direct)field('Vzor','Vlastní návrh modelu · přímé tahy');
     if(Number.isFinite(t.faith))field('Vzor',t.faith+' % předloha · '+(100-t.faith)+' % motiv AI');
     if(Number.isFinite(t.temperature))field('Teplota modelu',cz(t.temperature,2));
     if(t.history_layers)field('Podklad','Celý obraz · vrstev '+t.history_layers);
