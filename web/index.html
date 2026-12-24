@@ -44,6 +44,7 @@
   #art{display:block;width:100%;height:auto;cursor:crosshair}
   #companion{position:absolute;z-index:2;pointer-events:none;line-height:1;width:clamp(44px,6.8%,82px)}
   #guide{display:block;width:100%;height:auto;filter:drop-shadow(0 1px 1px #21170d80)}
+  #liveCrop{position:absolute;pointer-events:none;z-index:1}
   #focusTile{position:absolute;pointer-events:none;z-index:1;color:#fffaf0;opacity:.94;filter:drop-shadow(0 0 1px #17130ffa) drop-shadow(0 1px 1px #17130f99);
     background:linear-gradient(currentColor 0 0) top left,linear-gradient(currentColor 0 0) top right,linear-gradient(currentColor 0 0) bottom left,linear-gradient(currentColor 0 0) bottom right;
     background-repeat:no-repeat;background-size:26% var(--stroke,2px)}
@@ -221,7 +222,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     </header>
     <div class="intro"><p>Umělá inteligence přemalovává vlastní obraz, dílek po dílku.</p><div class="liveRow"><span id="live" data-state="off">Připojuji…</span><time id="elapsed" hidden title="Zaznamenaný čas malování bez přestávek"></time></div></div>
     <figure class="frame">
-      <div class="canvas"><div id="focusTile" hidden></div><img id="art" alt="Živá mozaika. Kliknutím na dílek otevřete jeho historii." width="1920" height="1080"><div id="companion" hidden><div id="guide" role="img"><div class="poseFrame"><canvas class="dogPose" width="256" height="256"></canvas></div></div>
+      <div class="canvas"><canvas hidden id="liveCrop" width="84" height="84" aria-hidden="true"></canvas><div id="focusTile" hidden></div><img id="art" alt="Živá mozaika. Kliknutím na dílek otevřete jeho historii." width="1920" height="1080"><div id="companion" hidden><div id="guide" role="img"><div class="poseFrame"><canvas class="dogPose" width="256" height="256"></canvas></div></div>
 </div></div>
       <figcaption class="caption"><div id="phone" role="status"></div><span id="hint">Klepnutím na dílek zobrazíte jeho historii.</span></figcaption>
     </figure>
@@ -236,7 +237,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
         <div class="process">
           <div><div class="zoom"><canvas id="before" width="84" height="84"></canvas></div><b>Výřez</b>Takhle místo vypadalo před prvním tahem.</div>
           <div><div class="zoom"><canvas id="target" width="84" height="84"></canvas><i hidden class="point"></i></div><b>Vzor</b><span id="pattern"></span></div>
-          <div><div class="zoom"><canvas id="paint" width="84" height="84"></canvas><i hidden class="point"></i></div><b>Nové tahy</b>Z dvanácti návrhů vybírám ten, který malbu nejvíc přiblíží vzoru.</div>
+          <div><div class="zoom"><canvas id="paint" width="84" height="84"></canvas><i hidden class="point"></i></div><b>Nové tahy</b>Model volí místo, barvu a tvar každého tahu.</div>
           <div><div class="zoom"><canvas id="result" width="84" height="84"></canvas></div><b id="resultName">Na plátně</b><span id="mix"></span></div>
         </div>
         <div id="brush"></div>
@@ -281,7 +282,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
           <li><b>První trénink</b>Na tisících příkladů se Gemma učila tvořit vlastní ikonky.</li>
           <li><b>Specialista na ikonky</b>Gemma navrhla jeden roh. Program ho zrcadlil a doplnil barvy.</li>
           <li><b>První tahy štětcem</b>Gemma popsala každý tah devíti číslicemi. Program ho namaloval.</li>
-          <li aria-current="step"><b>Vlastní model · GALUMIMA</b>Můj model navrhne 12 tahů. Program vybere ten nejbližší předloze.</li>
+          <li aria-current="step"><b>Vlastní model · GALUMIMA</b>Můj model si tvoří vlastní vzor a maluje tah po tahu.</li>
         </ol>
       </section>
       <div class="story">
@@ -294,7 +295,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
         <p>Jenže jak už to tak bývá, člověk začne mít na&nbsp;svého pejska čím dál větší nároky. A&nbsp;tak šel znovu na&nbsp;cvičák.</p>
         <p>Třetí cvičák se mu sice zrovna moc nepovedl, ale i&nbsp;tak byl důležitý. Ani ty tři hodiny tréninku nakonec nebyly úplně k&nbsp;zahození. Pokud se toho moc nenaučil pejsek, naučil jsem se toho docela dost já.</p>
         <p>Ve čtvrté verzi dostal pejsek poprvé štětec. Gemma místo ikonek popisovala jednotlivé tahy čísly. Takhle namalovala 51 dílků.</p>
-        <p>U dílku číslo 4 205 jsem štětec předal vlastnímu modelu. To je pátá verze mého pejska. Podívá se na předlohu a navrhne dvanáct tahů. Program vybere ten, který malbu nejvíc přiblíží předloze. A pak to celé začne znovu.</p>
+        <p>U dílku číslo 4 205 jsem štětec předal vlastnímu modelu. To je pátá verze mého pejska. Zpočátku navrhoval dvanáct tahů a program z nich vybíral. Teď si model sám tvoří vzor i jednotlivé tahy.</p>
         <p>Pejsek si teď pamatuje i starší podoby obrazu. Všechny dokončené vrstvy složí do jednoho podkladu. Při malování se tak do jednoho dílku může vrátit barva, která na tom místě už dávno není vidět.</p>
         <p><strong>A&nbsp;proč tak malý model?</strong></p>
         <p>Protože celý tenhle experiment běží na&nbsp;zařízení, které se svým výkonem dá přirovnat k&nbsp;průměrnému mobilnímu telefonu starému jedenáct let. A&nbsp;jsme prakticky na&nbsp;hranici jeho možností.</p>
@@ -356,13 +357,30 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     Uint8Array.from(atob(data),c=>c.charCodeAt(0))],{type:'image/webp'}))))
     .then(images=>{dogSheets.push(...images);drawDog()});
   let action='rest',target=null;
-  const focusTile=$('focusTile');
+  const focusTile=$('focusTile'),liveCrop=$('liveCrop');
+  let activeRecord=null;
+  function paintLiveCrop(){
+    if(!activeRecord||focusTile.hidden)return;
+    const result=$('result'),base=$('before'),paint=$('paint');
+    if(result.cycle!==activeRecord.n)return;
+    if(result.preview ? result.ready!==result.preview :
+      !base.ready||base.ready!==base.preview||paint.preview&&paint.ready!==paint.preview)return;
+    liveCrop.getContext('2d').drawImage(result,0,0);
+    liveCrop.hidden=false;
+    const strip=$('activeStrip');
+    if(strip&&records[selected]===activeRecord){
+      const ctx=strip.getContext('2d');
+      [base,paint,result].forEach((img,i)=>ctx.drawImage(img,i*84,0));
+    }
+  }
   const resting=()=>['cooling','rest','done','archive','snapshot'].includes(action);
   function clearGuide(){
     clearTimeout(dogTimer);guide.dataset.sequence="";lastPosition=target=null;
     guide.getAnimations().forEach(a=>a.cancel());
     companion.classList.remove('moving');
-    companion.hidden=focusTile.hidden=true;
+    companion.hidden=focusTile.hidden=liveCrop.hidden=true;
+    activeRecord=null;
+    if(records[0]?.active)closeCard();
   }
 
 
@@ -415,6 +433,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     focusTile.classList.toggle('quiet',resting());
     companion.classList.toggle('quiet',resting());
     Object.assign(focusTile.style,{left:x/19.2+'%',top:y/10.8+'%',width:width/19.2+'%',height:height/10.8+'%'});
+    liveCrop.style.cssText=focusTile.style.cssText;
     if(!w||!h)return;
     const old=guide.getBoundingClientRect();
     companion.hidden=false;
@@ -478,6 +497,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     if(c.preview===bytes&&c.cycle===cycle)return;
     c.preview=bytes;c.cycle=cycle;
     if(!bytes){
+      c.ready=null;
       ctx.clearRect(0,0,84,84);
       ctx.fillStyle='#645e54';ctx.textAlign='center';ctx.font='10px sans-serif';
       ctx.fillText(key==='result'?'Po dokončení':'Příprava…',42,45);
@@ -498,6 +518,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
         c.ready=bytes;
         refreshPoint();
         showBlend();
+        paintLiveCrop();
       }
       img.close();
     }).catch(()=>{c.preview=null;});
@@ -535,6 +556,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     $('resultName').textContent=d.result?(s.last_n>=s.cycle?'Na plátně':'Výsledek'):'Odhad';
     for(const id of ['before','target','paint','result'])preview(id,d[id],s.cycle);
     showBlend();
+    paintLiveCrop();
     const number=n=>cz(n,Number.isInteger(n)?0:1);
     const saved=d.result && s.last_n>=s.cycle;
     $('now').textContent=(saved?'Poslední dílek':d.result?'Ukládám dílek':'Právě vzniká')+' #'+number(s.cycle);
@@ -551,12 +573,11 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
       box.left=100*(d.x-pad)/1920+'%';
       box.top=100*(d.y-pad)/1080+'%';
       box.width=100*(pad?84*span:d.width)/1920+'%';
-      if(!pad){box.left='min('+box.left+', calc(100% - 8px))';box.top='min('+box.top+', calc(100% - 8px))';box.minWidth=box.minHeight='8px';}
+
       box.height=100*(pad?84*span:d.height)/1080+'%';
     }
-    $('where').textContent=(layers?'Takhle vypadá společný obraz ze všech dokončených vrstev. ':'')+'Bílý rámeček ukazuje, kde maluji. Barvy ladím podle celého obrazu i okolí '+span+' × '+span+' v přerušovaném rámečku.';
-    $('pattern').textContent='Upravený výřez tvoří '+number(d.faith)+' % vzoru. Zbylých '+number(100-d.faith)+' % přidávám ze svého motivu.';
-    if((d.overlap??(span===7)))$('pattern').textContent=number(d.faith)+' % vzoru tvoří upravený výřez. Zbytek je část většího motivu, který pokračuje do sousedních dílků.';
+    $('where').textContent='Bílý rámeček ukazuje dílek. Před prvním tahem model dostane zmenšený náhled okolí '+span+' × '+span+' polí ze společného obrazu dokončených vrstev. Na kraji plátna vidí jen dostupná pole.';
+    $('pattern').textContent=d.direct?'Vzor vytváří model. ':Number.isFinite(d.faith)?number(d.faith)+' % vzoru tvoří předloha. ':'';
     if(Number.isFinite(d.temperature))$('pattern').textContent+=' Teplota modelu '+cz(d.temperature,2)+'.';
     const brush=$('brush');
     brush.replaceChildren();
@@ -571,7 +592,8 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
       brush.textContent='Připravuji vzor pro první tah.';
     }
     refreshPoint();
-    $('mix').textContent=(d.overlap??(span===7))?'Uprostřed má malba krytí '+number(d.coverage)+' %. Na okrajích ji postupně prolínám se sousedy.':'Nová malba má krytí '+number(d.coverage)+' %.'+(d.power==null?'':' Určil ho příkon '+number(d.power)+' W na začátku malby.');
+    const power=d.power==null?'Měřič je nedostupný. Používám náhradní krytí.':'Příkon při prvním tahu byl '+number(d.power)+' W.';
+    $('mix').textContent=(d.power_blend?power+' ':'')+'Nová malba má krytí '+number(d.coverage)+' %. Z původního obrazu zůstává '+number(100-d.coverage)+' %.'+(d.power_blend?' Krytí je nejvýš 95 %.':'');
   }
 
   function guideStatus(s){
@@ -590,14 +612,25 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     const pos=[d.x,d.y,d.width,d.height];
     if(pos.every(Number.isFinite)&&d.width>0&&d.height>0&&d.x>=0&&d.y>=0&&d.x+d.width<=1920&&d.y+d.height<=1080)placeGuide(pos);
     else clearGuide();
+    if(!focusTile.hidden){
+      if(activeRecord?.n!==s.cycle){
+        liveCrop.hidden=true;
+        if(records[0]?.active)closeCard();
+        activeRecord={active:true,n:s.cycle,layer:d.layer};
+      }
+      activeRecord.saved=s.last_n>=s.cycle;
+      activeRecord.label=(s.last_n>=s.cycle?'Dokončeno':d.result?'Ukládám':'Maluji')+
+        ' · '+cz(d.count||0,0)+' z '+cz(d.total,0)+' tahů';
+      if($('activeLabel'))$('activeLabel').textContent=activeRecord.label;
+    }
     const count=Number.isFinite(d.count)&&d.total?' · '+cz(d.count,0)+' z '+cz(d.total,0)+' tahů':'';
     const finished=Number.isFinite(d.seconds)?'Dílek jsem dokončil za '+cz(d.seconds,1)+' s.':'Dílek je hotový.';
     const label={
       cooling:'Počítač se ochlazuje. Za chvíli budu pokračovat.',
-      look:'Prohlížím si původní dílek.',
+      look:'Prohlížím si okolí dílku.',
       colors:Number.isFinite(d.colors)?'V předloze vidím '+cz(d.colors,0)+' odstínů.':'Prohlížím si barvy.',
       plan:'Plánuji první tahy štětcem.',
-      painting:'Maluji podle předlohy'+count,
+      painting:'Maluji podle vlastního vzoru'+count,
       detail:'Dolaďuji detaily'+count,
       render:'Přenáším tahy na dílek.',
       blend:'Nechávám původní malbu částečně prosvítat.',
@@ -741,6 +774,14 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     add('span',head,'#'+t.n,'ped-n');
     add('span',head,'Vrstva '+t.layer,'ped-sub');
     if(pinned)add('button',head,'Zavřít').onclick=closeCard;
+    if(t.active){
+      const strip=add('canvas',ped,'','triptych');
+      strip.width=252;strip.height=84;strip.id='activeStrip';
+      const labels=add('div',ped,'','labels');
+      for(const name of ['Podklad','Malba','Na plátně'])add('span',labels,name);
+      add('div',ped,t.label,'ped-col').id='activeLabel';
+      paintLiveCrop();
+    }else{
     if(t.strip){
       const img=add('canvas',ped,'','triptych');
       img.width=96; img.height=32;
@@ -772,6 +813,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     field('Původ',({image:'Rekonstrukce z otisku',history:'Vzor ze zálohy',r:'Náhodný vzor'}[t.s]||model[t.ml]||'Nezaznamenán')+(t.estimated?' (odhad)':''));
     if(t.t)field('Vznik',new Date(t.t*1000).toLocaleString('cs-CZ'));
     if(t.palette&&t.c)field('Tón malby',t.c);
+    if(t.direct)field('Vzor','Vlastní motiv modelu · přímé tahy');
     if(Number.isFinite(t.faith))field('Vzor',t.faith+' % předloha · '+(100-t.faith)+' % motiv AI');
     if(Number.isFinite(t.temperature))field('Teplota modelu',cz(t.temperature,2));
     if(t.history_layers)field('Podklad','Celý obraz · vrstev '+t.history_layers);
@@ -781,13 +823,14 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     if(t.change!=null)field('Změna RGB',cz(t.change,2)+' %');
     if(t.d!=null&&t.gn)field('Odlišnost',cz(t.d*100/(t.gn*t.gn),1)+' %');
     if(t.w!=null)field('Příkon',cz(t.w,1)+' W');
+    }
     add('div',ped,pinned?'Historie místa · od nejnovější':'Kliknutím otevřete historii místa','hint');
     const trail=add('div',ped,'','trail');
     records.forEach((r,i)=>{
       const b=add('button',trail,r.layer);
       b.style.borderBottom='5px solid '+color(r.h);
       b.title='Vrstva '+r.layer+' · #'+r.n;
-      if(r.context===7)b.textContent=r.layer+' · #'+r.n;
+      if(r.active||r.context===7)b.textContent=r.layer+' · #'+r.n;
       b.setAttribute('aria-pressed',String(i===index));
       b.onclick=()=>showRecord(i);
     });
@@ -799,9 +842,15 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
   }
   function closeCard(){pinned=false;ped.hidden=true;records=[]}
   function inspectTile(e){
-    if(!tilesData||!tilesData.items||pinned&&e.type!=='click')return;
+    if(pinned&&e.type!=='click')return;
     const r=art.getBoundingClientRect(),x=(e.clientX-r.left)*1920/r.width,y=(e.clientY-r.top)*1080/r.height;
-    const hits=tilesData.items.filter(t=>x>=t.x&&y>=t.y&&x<t.x+(t.width||sizeOf(t))&&y<t.y+(t.height||sizeOf(t))).sort((a,b)=>b.n-a.n);
+    const hits=(tilesData?.items||[]).filter(t=>x>=t.x&&y>=t.y&&x<t.x+(t.width||sizeOf(t))&&y<t.y+(t.height||sizeOf(t))).sort((a,b)=>b.n-a.n);
+    const box=focusTile.getBoundingClientRect();
+    if(activeRecord&&!focusTile.hidden&&e.clientX>=box.left&&e.clientX<box.right&&e.clientY>=box.top&&e.clientY<box.bottom){
+      const saved=hits.findIndex(t=>t.n===activeRecord.n);
+      if(saved>=0&&!activeRecord.saved)hits.splice(saved,1);
+      if(saved<0||!activeRecord.saved)hits.unshift(activeRecord);
+    }
     if(!hits.length)return closeCard();
     const pin=e.type==='click';
     if(!pin&&!ped.hidden&&hits.length===records.length&&hits.every((t,i)=>t===records[i]))return;
