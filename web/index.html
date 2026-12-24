@@ -191,7 +191,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
   #work .process{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
   #work .process,#work figcaption,#work #mix,#work #stage,#work #brush{font:400 13px/1.5 var(--sans);color:var(--muted)}
   #work b{display:block;font:400 19px/1.25 var(--serif);color:var(--ink);margin:12px 0 5px}
-  .whole>div{position:relative;overflow:hidden}
+  .whole>div{position:relative;overflow:hidden;aspect-ratio:16/9;width:100%}
   .whole img{display:block;width:100%;height:auto}
   .whole i{position:absolute;box-sizing:border-box;border:1px dashed white;box-shadow:0 0 0 1px #0005}
   .whole #location{border:2px solid white;box-shadow:0 0 0 1px #222}
@@ -212,6 +212,13 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
 #guide{position:relative}
 .dogPose{display:block;width:100%;height:100%}
 #companion.quiet{opacity:1}
+  #strokeMeter{grid-column:1/-1;margin:-10px 0 0}
+  #strokeMeter progress{display:block;width:100%;height:4px;appearance:none;border:0;border-radius:4px;overflow:hidden;background:var(--line);color:#527260}
+  #strokeMeter progress::-webkit-progress-bar{background:var(--line)}
+  #strokeMeter progress::-webkit-progress-value{background:#527260}
+  #strokeMeter progress::-moz-progress-bar{background:#527260}
+  #strokeMeter p{margin:12px 0 0;max-width:84ch;font:400 14px/1.6 var(--sans)}
+  #stage{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -229,15 +236,19 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     <details class="explain"><summary>Jak vzniká dílek</summary>
     <section class="panel" id="work">
       <header><h2 id="now">Jak vzniká dílek</h2><span id="stage"></span></header>
+      <div id="strokeMeter">
+        <progress id="strokeBar" aria-label="Využití limitu tahů" hidden></progress>
+        <p>Na dílek mám 100 až 40&#8239;000 tahů. Čím víc se ve vzoru střídají barvy a odstíny, tím vyšší mám limit. Po každé stovce tahů se měří změna malby. Když je třikrát za sebou nepatrná, skončím dřív.</p>
+      </div>
       <figure class="whole">
         <div><img id="underlay" width="480" height="270" alt="Společný obraz dokončených vrstev"><i id="neighborhood"></i><i id="location"></i></div>
-        <figcaption><b>Odkud beru barvy</b><span id="where"></span></figcaption>
+        <figcaption><b>Co vidím kolem sebe</b><span id="where"></span></figcaption>
       </figure>
       <div id="studio">
         <div class="process">
           <div><div class="zoom"><canvas id="before" width="84" height="84"></canvas></div><b>Výřez</b>Takhle místo vypadalo před prvním tahem.</div>
           <div><div class="zoom"><canvas id="target" width="84" height="84"></canvas><i hidden class="point"></i></div><b>Vzor</b><span id="pattern"></span></div>
-          <div><div class="zoom"><canvas id="paint" width="84" height="84"></canvas><i hidden class="point"></i></div><b>Nové tahy</b>Model volí místo, barvu a tvar každého tahu.</div>
+          <div><div class="zoom"><canvas id="paint" width="84" height="84"></canvas><i hidden class="point"></i></div><b>Nové tahy</b>Volím místo, barvu a tvar každého tahu. Kroužek ukazuje poslední zaznamenaný tah.</div>
           <div><div class="zoom"><canvas id="result" width="84" height="84"></canvas></div><b id="resultName">Na plátně</b><span id="mix"></span></div>
         </div>
         <div id="brush"></div>
@@ -296,6 +307,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
         <p>Třetí cvičák se mu sice zrovna moc nepovedl, ale i&nbsp;tak byl důležitý. Ani ty tři hodiny tréninku nakonec nebyly úplně k&nbsp;zahození. Pokud se toho moc nenaučil pejsek, naučil jsem se toho docela dost já.</p>
         <p>Ve čtvrté verzi dostal pejsek poprvé štětec. Gemma místo ikonek popisovala jednotlivé tahy čísly. Takhle namalovala 51 dílků.</p>
         <p>U dílku číslo 4 205 jsem štětec předal vlastnímu modelu. To je pátá verze mého pejska. Zpočátku navrhoval dvanáct tahů a program z nich vybíral. Teď si model sám tvoří vzor i jednotlivé tahy.</p>
+        <p>Dřív dostal na každý dílek přesně tři tisíce tahů. Jenže proč by měl hladké nebe malovat stejně dlouho jako korunu stromu? Teď se počet tahů mění podle vzoru a podle toho, jestli štětec ještě něco mění.</p>
         <p>Pejsek si teď pamatuje i starší podoby obrazu. Všechny dokončené vrstvy složí do jednoho podkladu. Při malování se tak do jednoho dílku může vrátit barva, která na tom místě už dávno není vidět.</p>
         <p><strong>A&nbsp;proč tak malý model?</strong></p>
         <p>Protože celý tenhle experiment běží na&nbsp;zařízení, které se svým výkonem dá přirovnat k&nbsp;průměrnému mobilnímu telefonu starému jedenáct let. A&nbsp;jsme prakticky na&nbsp;hranici jeho možností.</p>
@@ -560,7 +572,11 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     const number=n=>cz(n,Number.isInteger(n)?0:1);
     const saved=d.result && s.last_n>=s.cycle;
     $('now').textContent=(saved?'Poslední dílek':d.result?'Ukládám dílek':'Právě vzniká')+' #'+number(s.cycle);
-    $('stage').textContent='Vrstva '+d.layer+' · '+(d.result?'':number(d.count)+' z ')+number(d.total)+' tahů';
+    const bar=$('strokeBar');
+    const limit=d.stroke_limit||d.total;
+    bar.hidden=!limit;
+    if(limit){bar.max=limit;bar.value=d.count||0;}
+    $('stage').textContent='Vrstva '+d.layer+' · '+strokeText(d);
     const layers=d.history_layers;
     const map=$('underlay');
     if(layers!=null && map.dataset.layer!==String(d.layer)){
@@ -577,7 +593,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
       box.height=100*(pad?84*span:d.height)/1080+'%';
     }
     $('where').textContent='Bílý rámeček ukazuje dílek. Před prvním tahem model dostane zmenšený náhled okolí '+span+' × '+span+' polí ze společného obrazu dokončených vrstev. Na kraji plátna vidí jen dostupná pole.';
-    $('pattern').textContent=d.direct?'Vzor vytváří model. ':Number.isFinite(d.faith)?number(d.faith)+' % vzoru tvoří předloha. ':'';
+    $('pattern').textContent=d.direct?'Vzor si tvořím sám.':Number.isFinite(d.faith)?number(d.faith)+' % vzoru tvoří předloha. ':'';
     if(Number.isFinite(d.temperature))$('pattern').textContent+=' Teplota modelu '+cz(d.temperature,2)+'.';
     const brush=$('brush');
     brush.replaceChildren();
@@ -596,6 +612,12 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     $('mix').textContent=(d.power_blend?power+' ':'')+'Nová malba má krytí '+number(d.coverage)+' %. Z původního obrazu zůstává '+number(100-d.coverage)+' %.'+(d.power_blend?' Krytí je nejvýš 95 %.':'');
   }
 
+  function strokeText(d){
+    if(!d.total)return 'Připravuji vzor';
+    if(d.stop_reason==='stable')return cz(d.count,0)+' z '+cz(d.stroke_limit,0)+' tahů · malba se ustálila';
+    if(d.result||d.stop_reason)return cz(d.count,0)+' tahů · limit využit';
+    return cz(d.count,0)+' tahů · limit '+cz(d.total,0);
+  }
   function guideStatus(s){
     const cooling=s.phase==='cooling';
     $('targetTemp').textContent=cooling&&Number.isFinite(s.target_c)?cz(s.target_c,1)+' °C':'–';
@@ -619,17 +641,17 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
         activeRecord={active:true,n:s.cycle,layer:d.layer};
       }
       activeRecord.saved=s.last_n>=s.cycle;
-      activeRecord.label=(s.last_n>=s.cycle?'Dokončeno':d.result?'Ukládám':'Maluji')+
-        ' · '+cz(d.count||0,0)+' z '+cz(d.total,0)+' tahů';
+      activeRecord.label=(s.last_n>=s.cycle?'Dokončeno':d.result?'Ukládám':cooling?'Chlazení':'Maluji')+
+        ' · '+strokeText(d);
       if($('activeLabel'))$('activeLabel').textContent=activeRecord.label;
     }
-    const count=Number.isFinite(d.count)&&d.total?' · '+cz(d.count,0)+' z '+cz(d.total,0)+' tahů':'';
+    const count=Number.isFinite(d.count)&&d.total?' · '+strokeText(d):'';
     const finished=Number.isFinite(d.seconds)?'Dílek jsem dokončil za '+cz(d.seconds,1)+' s.':'Dílek je hotový.';
     const label={
       cooling:'Počítač se ochlazuje. Za chvíli budu pokračovat.',
       look:'Prohlížím si okolí dílku.',
       colors:Number.isFinite(d.colors)?'V předloze vidím '+cz(d.colors,0)+' odstínů.':'Prohlížím si barvy.',
-      plan:'Plánuji první tahy štětcem.',
+      plan:'Pro tento vzor mám až '+cz(d.total,0)+' tahů.',
       painting:'Maluji podle vlastního vzoru'+count,
       detail:'Dolaďuji detaily'+count,
       render:'Přenáším tahy na dílek.',
@@ -818,6 +840,7 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
     if(Number.isFinite(t.temperature))field('Teplota modelu',cz(t.temperature,2));
     if(t.history_layers)field('Podklad','Celý obraz · vrstev '+t.history_layers);
     if(t.context)field('Okolí',t.context+' × '+t.context+' · využito '+t.fields+' z '+t.context**2+' polí');
+    if(t.stroke_limit)field('Limit',cz(t.stroke_limit,0)+' tahů'+(t.stop_reason==='stable'?' · malba se ustálila':''));
     if(t.strokes!=null)field('Malba',t.strokes+' tahů · krytí '+cz(t.n===currentStudioNumber?currentStudioCoverage:t.coverage*100,1)+' %');
     if(Number.isFinite(t.paint_s))field('Čas malby',cz(t.paint_s,1)+' s');
     if(t.change!=null)field('Změna RGB',cz(t.change,2)+' %');
