@@ -339,11 +339,11 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       <h1>Galerie umělé <em>imaginace</em></h1>
       <nav aria-label="Galerie"><a href="#platno">Plátno</a><a href="#history">Proměny</a><a href="#pribeh">Příběh</a></nav>
     </header>
-    <div class="intro"><p>Vytvořil jsem vlastní malou umělou inteligenci a naučil ji malovat. Žije na počítači z roku 2016, má vlastní štětce a její malování ovlivňuje i to, kolik elektřiny právě spotřebovává.<small style="display:block;margin-top:.5em;font-size:.76em">Jan Zaremba · autor projektu GALUMIMA</small></p><div class="liveRow"><span id="live" data-state="off">Připojuji…</span><time id="elapsed" hidden title="Zaznamenaný čas malování bez přestávek"></time></div></div>
+    <div class="intro"><p>GALUMIMA <span>·</span> Jan Zaremba</p><div class="liveRow"><span id="live" data-state="off">Připojuji…</span><time id="elapsed" hidden title="Zaznamenaný čas malování bez přestávek"></time></div></div>
     <figure class="frame">
       <div class="canvas"><div class="easel" aria-hidden="true"><span><b>●</b></span><i></i><i></i><b></b></div><canvas hidden id="liveCrop" width="84" height="84" aria-hidden="true"></canvas><div id="focusTile" hidden></div><img id="art" alt="Živá mozaika. Kliknutím na dílek otevřete jeho historii." width="1920" height="1080"><div id="companion" hidden><div id="guide" role="img"><div class="poseFrame"><canvas class="dogPose" width="256" height="256"></canvas></div></div>
 </div></div>
-      <figcaption class="caption"><div id="phone" role="status"></div><span id="hint">Klepnutím na dílek zobrazíte jeho historii.</span></figcaption>
+      <figcaption class="caption"><span id="hint">Klepnutím na dílek zobrazíte jeho historii.</span></figcaption>
     </figure>
     <section id="participate" aria-label="Společné malování">
       <style>
@@ -384,15 +384,49 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
         #elapsed:before{display:none}
         #participate .brushFacts{grid-template-columns:1fr 1fr}
       }
+      .intro:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;margin-bottom:20px}
+      .intro p{font:400 14px/1.5 var(--sans);margin:0;color:#57534d}
+      .intro p span{color:#883e22;margin:0 4px}
+      .caption{justify-content:center;text-align:center;padding:10px 0 18px}
+      #phone{display:block;color:#605c54;min-height:3em}
+      #participate{border-bottom:0;margin:0;padding:0}
+      #participate .brushRow{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:18px 0}
+      #participate .brushCopy{flex:1}
+      #participate .invitation{display:block;font:400 13px/1.45 var(--sans);color:#68645f;margin-top:3px}
+      #participate #takeBrush{color:#793819;background:transparent;border:1px solid #ae846d;border-radius:4px;width:auto;min-width:145px;font:400 18px/1.2 var(--serif);padding:11px 16px}
+      #participate #takeBrush:hover{background:#f5ebe1}
+      #participate details{border-top:1px solid var(--line)}
+      #participate summary,.explain>summary,details.panel>summary{width:100%;margin:0;padding:15px 0;font:400 19px/1.35 var(--serif);color:var(--ink)}
+      #participate summary:after,.explain>summary:after,details.panel>summary:after{font:300 17px var(--sans);color:#785136}
+      #participate #brushStatus{font-size:14px;font-variant-numeric:tabular-nums}
+      #participate #sketchBox{margin:0 0 12px!important}
+      #participate #sketchBox:not([hidden]){display:flex;align-items:center;gap:18px;max-width:60ch}
+      #participate #wholeSketch{max-width:42%!important;margin:0!important}
+      @media(max-width:700px){
+       .mast{padding-block:20px 16px}
+       .intro:not([hidden]){flex-wrap:wrap;margin-bottom:16px;padding-top:12px;gap:6px}
+       .intro p{font-size:12px}
+       .liveRow{gap:4px}
+       #elapsed{display:none}
+       .caption{align-items:center;padding:8px 0 14px}
+       #brushTitle{font-size:19px}
+       #brushTitle:before{width:6px;height:6px;margin-right:6px}
+       #participate .brushRow{position:relative;padding:14px 0 40px}
+       #participate .invitation{position:absolute;bottom:13px;left:0;font-size:12px}
+       #participate #takeBrush{min-width:112px;font-size:16px;padding:8px 10px;min-height:44px}
+       #participate summary,.explain>summary,details.panel>summary{font-size:18px;padding:14px 0}
+      }
+      @media(max-width:400px){#brushTitle{font-size:17px}}
       </style>
       <div class="brushRow">
         <div class="brushCopy">
           <h2 id="brushTitle" role="status">Malujte s galerií</h2>
+          <span class="invitation">Malování poběží ve vašem prohlížeči.</span>
         </div>
-        <button id="takeBrush" type="button" aria-description="Zapojíte procesor zařízení do konce plátna. Kdykoli můžete přestat.">Převzít malování</button>
+        <button id="takeBrush" type="button" aria-description="Zapojíte procesor zařízení do konce plátna. Kdykoli můžete přestat.">Vzít si štětec</button>
       </div>
       <details>
-        <summary>Skica a podrobnosti</summary>
+        <summary>Skica a předání štětce</summary>
         <div id="brushStatus"></div>
         <div id="sketchBox" hidden style="margin-top:14px">
           <canvas width="32" height="18" id="wholeSketch" style="width:192px;max-width:100%;height:auto;display:block;margin-bottom:6px" aria-label="Barevná skica plátna"></canvas>
@@ -434,7 +468,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
   }
   if(worker||ended||Date.now()<notice)return;
   if(!['save','done','rest','archive','snapshot'].includes(s.phase)||!d.engine)return;
-  title.textContent=d.engine==='c-wasm'?'Maluje návštěvník':'Maluje galerie';
+  title.textContent=d.engine==='c-wasm'?'Maluje návštěvník':'Maluje pejsek';
   status.textContent='';
 
  }
@@ -444,9 +478,10 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
   clearInterval(pulse);clearTimeout(timer);
   if(key)api('stop').catch(()=>{});
   key='';worker?.terminate();worker=null;ended=done;
-  btn.textContent=done?'Obnovit stránku':'Převzít malování';
+  btn.textContent=done?'Obnovit stránku':'Vzít si štětec';
   notice=Date.now()+9000;
   panel.removeAttribute('data-active');
+  el('participate').querySelector('.invitation').textContent=done?'Další plátno čeká po obnovení stránky.':'Malování poběží ve vašem prohlížeči.';
   title.textContent=done?'Plátno je hotové':msg.includes('jiný')?'Štětec je obsazený':msg.includes('nepodporuje')?'Nelze spustit':msg.includes('nepodařilo')?'Model se nenačetl':msg.includes('Spojení')?'Spojení přerušeno':'Malování předáno';
   status.textContent=msg
  }
@@ -477,9 +512,10 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
   if(!window.Worker||!window.WebAssembly||!AbortSignal.timeout)return stop('Tento prohlížeč výpočet nepodporuje.');
   const w=worker=new Worker('/maluji/motor40.js');
   panel.setAttribute('data-active','');
+  panel.querySelector('.invitation').textContent='Štětec můžete kdykoli vrátit.';
   title.textContent='Připravuji štětec';
   el('brushPerf').hidden=true;
-  total=strokes=0;btn.textContent='Přestat malovat';status.textContent='Načítám model…';
+  total=strokes=0;btn.textContent='Vrátit štětec';status.textContent='Načítám model…';
   w.onerror=()=>{if(w===worker)lost()};
   w.onmessage=async({data})=>{
    if(w!==worker)return;
@@ -506,7 +542,8 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
      el('brushPerf').hidden=false;
      el('brushRate').textContent=number(data.rate)+' tahů/s';
      total++;
-     title.textContent='Malujete vy · '+number(total)+' '+(total===1?'dílek':total<=4?'dílky':'dílků');
+     title.textContent='Malujete vy';
+     panel.querySelector('.invitation').textContent='Plátno '+layer+' · '+number(total)+' '+(total===1?'dílek':total<=4?'dílky':'dílků')+' · '+number(strokes)+' tahů';
      const unit=total===1?'dílek':total<=4?'dílky':'dílků';
      status.textContent='Plátno '+layer+' · '+number(total)+' '+unit+' · '+number(strokes)+' tahů'
     }
@@ -520,8 +557,9 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
 </script>
 
     <details class="explain"><summary>Jak vzniká dílek</summary>
+    <p class="authorNote">Vytvořil jsem vlastní malou umělou inteligenci a naučil ji malovat. Žije na počítači z roku 2016, má vlastní štětce a její malování ovlivňuje i to, kolik elektřiny právě spotřebovává. <em>Jan Zaremba</em></p>
     <p id="meterNote" style="font:italic 1.05rem/1.5 var(--serif);margin:1em 0">Čím víc elektřiny můj pejsek spotřebuje, tím méně nechá prosvítat minulost. <span id="paintMeter"></span></p>
-    <section class="panel" id="work">
+    <section class="panel" id="work"><div id="phone"></div>
       <header><h2 id="now">Jak vzniká dílek</h2><span id="stage"></span></header>
       <div id="strokeMeter">
         <progress id="strokeBar" aria-label="Využití limitu tahů" hidden></progress>
@@ -556,7 +594,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
         <div class="gallery" id="gallery" hidden></div>
       </details>
     </section>
-    <details class="panel"><summary>Provoz a spotřeba</summary>
+    <details class="panel"><summary>Čas, teplota a spotřeba</summary>
     <dl class="label" aria-label="Provozní údaje" tabindex="0">
       <div><dt id="powerLabel">příkon při zahájení dílku</dt><dd id="wExtra">–&nbsp;W</dd></div>
       <div><dt>cíl chlazení</dt><dd id="targetTemp">–</dd></div>
@@ -636,7 +674,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
         <p>A&nbsp;zatímco se to všechno učím, můj pejsek si maluje.</p>
       </div>
     </article>
-    <details id="tech" class="panel"><summary>Pro zvědavé a technicky založené</summary>
+    <details id="tech" class="panel"><summary>Model a jeho výbava</summary>
     <dl class="label" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));white-space:normal"><div><dt>Model</dt><dd>GALUMIMA v9</dd></div><div><dt>Neuronová síť</dt><dd>Rekurentní síť GRU</dd></div><div><dt>Paměť</dt><dd>256 hodnot</dd></div><div><dt>Velikost vah</dt><dd>Přibližně 2,2 MB</dd></div><div><dt>Trénovací obrázky</dt><dd>1 083</dd></div><div><dt>Trénovací tahy</dt><dd>2 166 000</dd></div><div><dt>Počítač</dt><dd>Raspberry Pi 3 B</dd></div><div><dt>Plátno</dt><dd>1 920 × 1 080 px</dd></div><div><dt>Tahů na dílek</dt><dd>100 až 4 000 v galerii · 200 až 40 000 v prohlížeči</dd></div><div><dt>Technologie</dt><dd>Python, NumPy, Pillow, C a WebAssembly</dd></div><div><dt>Měření příkonu</dt><dd>Shelly</dd></div><div><dt>Malování</dt><dd>Raspberry Pi nebo prohlížeč návštěvníka</dd></div></dl></details>
 
 
