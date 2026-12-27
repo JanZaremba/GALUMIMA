@@ -345,20 +345,77 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
 </div></div>
       <figcaption class="caption"><div id="phone" role="status"></div><span id="hint">Klepnutím na dílek zobrazíte jeho historii.</span></figcaption>
     </figure>
-    <div style="display:flex;align-items:center;gap:.8em;flex-wrap:wrap;margin:1.2em 0;line-height:1.4">
-      <button id="takeBrush" type="button" style="border:1px solid currentColor;background:transparent;color:inherit;padding:.45em .85em;border-radius:2em;font:inherit;cursor:pointer">Převzít malování</button>
-      <span id="brushStatus" role="status">Zapojíte procesor svého zařízení do konce tohoto plátna. Kdykoliv můžete přestat.</span>
-    </div>
+    <section id="participate" aria-label="Společné malování">
+      <style>
+      #participate{border-block:1px solid var(--line);padding:19px 0 12px;margin:0 0 22px}
+      #participate .brushRow{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+      #participate .brushCopy{flex:1 1 320px}
+      #brushTitle{font:400 24px/1.22 var(--serif);color:var(--ink);margin:0 0 5px}
+      #brushTitle:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#a34d2c;margin:0 10px 4px 0}
+      #participate[data-active] #brushTitle:before{background:#44754f}
+      #brushStatus,#participate details{color:#5c5b56;font:400 14px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+      #takeBrush{border:1px solid #883e22;color:white;background:#883e22;padding:11px 21px;border-radius:28px;font:500 15px/1.35 var(--sans);cursor:pointer}
+      #takeBrush:hover{background:#6b311d}
+      #participate[data-active] #takeBrush{background:transparent;color:#783518}
+      #participate details{border:0;padding:0}
+      #participate summary{width:fit-content;gap:9px;color:#793819;font-size:13px;padding:9px 0 0}
+      #participate summary:after{font-size:16px}
+      #participate .brushFacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:16px;padding:16px 0;border-top:1px solid var(--line);margin:15px 0 0}
+      #participate dt{font-size:12px;color:#66625c}
+      #participate dd{margin:2px 0;font:400 19px/1.3 var(--serif);font-variant-numeric:tabular-nums}
+      #participate details p{max-width:76ch;margin:0 0 12px}
+      @media(max-width:580px){#takeBrush{width:100%}#brushTitle{font-size:22px}#participate .brushFacts{grid-template-columns:1fr 1fr}}
+      </style>
+      <div class="brushRow">
+        <div class="brushCopy">
+          <h2 id="brushTitle">Malujte s galerií</h2>
+          <div id="brushStatus" role="status">Váš prohlížeč může malovat do konce tohoto plátna. Kdykoli můžete přestat.</div>
+        </div>
+        <button id="takeBrush" type="button" aria-describedby="brushStatus">Převzít malování</button>
+      </div>
+      <details>
+        <summary>Jak předávání funguje</summary>
+        <dl class="brushFacts">
+          <div><dt>Plátno</dt><dd id="brushLayer">–</dd></div>
+          <div><dt>Pořadí dílku</dt><dd id="brushPosition">–</dd></div>
+          <div><dt>Teplota modelu</dt><dd id="brushTemp">–</dd></div>
+          <div><dt>Výpočet v prohlížeči</dt><dd>C · WebAssembly</dd></div>
+          <div id="brushPerf" hidden><dt>Poslední dílek</dt><dd id="brushRate"></dd></div>
+        </dl>
+        <p>Malovat může vždy jeden návštěvník. Po kliknutí se stáhne asi 1,5 MB dat. Model GALUMIMA v9 poběží na procesoru vašeho zařízení, takže může vzrůst spotřeba baterie. Galerii pošle jen pokyny pro jednotlivé tahy.</p>
+        <p>Teplota modelu určuje, jak odvážně maluje. V galerii je nastavená na 0,85. V prohlížeči stoupne na 1,2 a model častěji zvolí méně obvyklou barvu, štětec nebo místo pro tah.</p>
+        <p>Když přestanete, zavřete stránku nebo ztratíte spojení, galerie naváže sama. Po dokončení plátna váš prohlížeč přestane malovat. Pro další plátno stránku obnovte a znovu převezměte malování.</p>
+      </details>
+    </section>
 <script>
 (()=>{
  const btn=document.getElementById('takeBrush'),status=document.getElementById('brushStatus');
  let worker,key='',job='',timer,layer,total=0,ended=false;
- const api=(path,body)=>fetch('/maluji/'+path,{method:'POST',headers:{'X-Gallery':'v1','X-Lease':key,'X-Job':job,'X-Canvas':layer||''},body,keepalive:path==='stop',signal:AbortSignal.timeout(10000)});
+ const el=id=>document.getElementById(id);
+ const title=el('brushTitle'),panel=el('participate');
+ const number=n=>n.toLocaleString('cs-CZ');
+ let strokes=0,notice=0;
+ function showFrame({detail:s}){
+  const d=s.info||{};
+  el('brushLayer').textContent=d.layer??s.layer??'–';
+  el('brushPosition').textContent=d.layer_position&&s.cells_total?d.layer_position+' z '+s.cells_total:'–';
+  el('brushTemp').textContent=key?'1,2':Number.isFinite(d.temperature)?number(d.temperature):'–';
+  if(worker||ended||Date.now()<notice)return;
+  const other=['blood','c-wasm'].includes(d.engine);
+  if(!d.engine)return;
+  title.textContent=other?'Poslední tahy patří návštěvníkovi':'Maluje galerie';
+  status.textContent=other?'Štětec si návštěvníci předávají po jednom. Zkuste, zda už je volný.':'Zapojte procesor svého zařízení do konce tohoto plátna. Kdykoli můžete přestat.';
+ }
+ document.addEventListener('gallery-frame',showFrame);
+ const api=(path,body)=>fetch('/maluji/'+path,{method:'POST',headers:{'X-Gallery':'v1','X-Motor':'c1','X-Lease':key,'X-Job':job,'X-Canvas':layer||''},body,keepalive:path==='stop',signal:AbortSignal.timeout(10000)});
  function stop(msg,done=false){
   clearTimeout(timer);
   if(key)api('stop').catch(()=>{});
   key='';worker?.terminate();worker=null;ended=done;
   btn.textContent=done?'Obnovit stránku':'Převzít malování';
+  notice=Date.now()+9000;
+  panel.removeAttribute('data-active');
+  title.textContent=done?'Plátno je hotové':'Malujte s galerií';
   status.textContent=msg
  }
  const lost=()=>stop('Spojení skončilo. Malování převezme galerie.');
@@ -367,7 +424,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
   try{
    const r=await api('poll');
    if(w!==worker)return;
-   if(r.status===410)return stop('Plátno je hotové. Pro nové malování obnovte stránku.',true);
+   if(r.status===410)return stop('Děkujeme za pomoc. Pro další plátno obnovte stránku.',true);
    if(r.status===204){timer=setTimeout(()=>poll(w),550);return}
    if(!r.ok)return lost();
    const b=await r.arrayBuffer();
@@ -380,8 +437,11 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
   if(ended)return location.reload();
   if(worker)return stop('Malování jste předali zpět galerii.');
   if(!window.Worker||!window.WebAssembly||!AbortSignal.timeout)return stop('Tento prohlížeč výpočet nepodporuje.');
-  const w=worker=new Worker('/maluji/motor.js');
-  total=0;btn.textContent='Přestat malovat';status.textContent='Načítám model…';
+  const w=worker=new Worker('/maluji/motor-c.js');
+  panel.setAttribute('data-active','');
+  title.textContent='Připravuji štětec';
+  el('brushPerf').hidden=true;
+  total=strokes=0;btn.textContent='Přestat malovat';status.textContent='Načítám model…';
   w.onerror=()=>{if(w===worker)lost()};
   w.onmessage=async({data})=>{
    if(w!==worker)return;
@@ -390,18 +450,26 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     if(data==='ready'){
      const r=await api('start');
      if(w!==worker)return;
-     if(r.status===410)return stop('Plátno je hotové. Pro nové malování obnovte stránku.',true);
+     if(r.status===410)return stop('Děkujeme za pomoc. Pro další plátno obnovte stránku.',true);
      if(r.status===409)return stop('Právě maluje jiný návštěvník nebo probíhá předání. Zkuste to za chvíli.');
      if(!r.ok)return lost();
      const text=await r.text();
      if(w!==worker)return;
      [key,layer]=text.split(' ');
+     title.textContent='Maluje váš prohlížeč';
+     el('brushLayer').textContent=layer;
+     el('brushTemp').textContent='1,2';
      status.textContent='Plátno '+layer+' · čekám na další dílek…'
     }else{
      const r=await api('submit',data.result);
      if(w!==worker)return;
      if(!r.ok)return lost();
-     status.textContent='Plátno '+layer+' · odesláno dílků '+(++total)+' · '+data.rate.toLocaleString('cs-CZ')+' tahů/s · Blood CPU'
+     strokes+=data.result.length/4;
+     el('brushPerf').hidden=false;
+     el('brushRate').textContent=number(data.rate)+' tahů/s';
+     total++;
+     const unit=total===1?'dílek':total<=4?'dílky':'dílků';
+     status.textContent='Plátno '+layer+' · '+number(total)+' '+unit+' · '+number(strokes)+' tahů'
     }
     poll(w)
    }catch{if(w===worker)lost()}
@@ -529,7 +597,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       </div>
     </article>
     <details id="tech" class="panel"><summary>Pro zvědavé a technicky založené</summary>
-    <dl class="label" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));white-space:normal"><div><dt>Model</dt><dd>GALUMIMA v9</dd></div><div><dt>Neuronová síť</dt><dd>Rekurentní síť GRU</dd></div><div><dt>Paměť</dt><dd>256 hodnot</dd></div><div><dt>Velikost vah</dt><dd>Přibližně 2,2 MB</dd></div><div><dt>Trénovací obrázky</dt><dd>1 083</dd></div><div><dt>Trénovací tahy</dt><dd>2 166 000</dd></div><div><dt>Počítač</dt><dd>Raspberry Pi 3 B</dd></div><div><dt>Plátno</dt><dd>1 920 × 1 080 px</dd></div><div><dt>Tahů na dílek</dt><dd>100 až 4 000</dd></div><div><dt>Technologie</dt><dd>Python, NumPy, Pillow, Blood a WebAssembly</dd></div><div><dt>Měření příkonu</dt><dd>Shelly</dd></div><div><dt>Malování</dt><dd>Raspberry Pi nebo prohlížeč návštěvníka</dd></div></dl></details>
+    <dl class="label" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));white-space:normal"><div><dt>Model</dt><dd>GALUMIMA v9</dd></div><div><dt>Neuronová síť</dt><dd>Rekurentní síť GRU</dd></div><div><dt>Paměť</dt><dd>256 hodnot</dd></div><div><dt>Velikost vah</dt><dd>Přibližně 2,2 MB</dd></div><div><dt>Trénovací obrázky</dt><dd>1 083</dd></div><div><dt>Trénovací tahy</dt><dd>2 166 000</dd></div><div><dt>Počítač</dt><dd>Raspberry Pi 3 B</dd></div><div><dt>Plátno</dt><dd>1 920 × 1 080 px</dd></div><div><dt>Tahů na dílek</dt><dd>100 až 4 000</dd></div><div><dt>Technologie</dt><dd>Python, NumPy, Pillow, C a WebAssembly</dd></div><div><dt>Měření příkonu</dt><dd>Shelly</dd></div><div><dt>Malování</dt><dd>Raspberry Pi nebo prohlížeč návštěvníka</dd></div></dl></details>
 
 
     <div class="footer"><a class="source" href="https://github.com/JanZaremba/GALUMIMA" target="_blank" rel="noopener noreferrer">
@@ -930,6 +998,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       const s=await response.json();
       showPaintTime(s);
       guideStatus(s);
+      document.dispatchEvent(new CustomEvent('gallery-frame',{detail:s}));
       updateStudio(s);
       var frame=String(s.icons);
       if(frame!==lastFrame){
@@ -1064,6 +1133,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     if(t.palette&&t.c)field('Tón malby',t.c);
     if(t.direct)field('Vzor','Vlastní návrh modelu · přímé tahy');
     if(Number.isFinite(t.faith))field('Vzor',t.faith+' % předloha · '+(100-t.faith)+' % motiv AI');
+    if(t.engine)field('Maloval',t.engine==='c-native'?'Počítač galerie · C':t.engine==='pi'?'Počítač galerie':t.engine==='blood'?'Prohlížeč · Blood':'Prohlížeč · C');
     if(Number.isFinite(t.temperature))field('Teplota modelu',cz(t.temperature,2));
     if(t.history_layers)field('Podklad','Celý obraz · vrstev '+t.history_layers);
     if(t.layer_position)field('Pořadí ve vrstvě',t.layer_position);
@@ -1119,7 +1189,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     for(const a of document.querySelectorAll('nav a')){
       if(a.hash===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
     }
-    for(const n of document.querySelectorAll('.intro,.frame,#work,details.panel:not(#tech),#meterNote,.explain'))n.hidden=view!=='#platno';
+    for(const n of document.querySelectorAll('.intro,.frame,#participate,#work,details.panel:not(#tech),#meterNote,.explain'))n.hidden=view!=='#platno';
     $('history').hidden=view!=='#history';
     for(const n of document.querySelectorAll('.statement,.footer,#tech'))n.hidden=view!=='#pribeh';
     closeCard();
