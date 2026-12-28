@@ -440,7 +440,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
           <div id="brushPerf" hidden><dt>Poslední dílek</dt><dd id="brushRate"></dd></div>
         </dl>
         <p>Malovat může vždy jeden návštěvník. Po kliknutí začne váš procesor vybírat tahy štětce. Může tak vzrůst spotřeba baterie. Do galerie se vracejí jen pokyny pro tahy.</p>
-        <p>Váš prohlížeč i Raspberry Pi používají stejný model GALUMIMA v14. V každém kroku vybírá z 32 návrhů. Raspberry Pi pak třikrát doladí barvy tahů.</p>
+        <p>Váš prohlížeč i Raspberry Pi používají stejný model GALUMIMA v14. V každém kroku zkouší 32 tahů. Při teplotě 45 % dává přednost tahům s větším přínosem, ale může vybrat i jiný tah, který malbu přiblíží skice. Raspberry Pi pak třikrát doladí barvy tahů.</p>
         <p>Skica celého plátna zůstává při předání stejná. V prohlížeči připadá na dílek nejčastěji 250 tahů, výjimečně až 40&nbsp;000.</p>
         <p>Když přestanete, zavřete stránku nebo ztratíte spojení, galerie naváže sama. Po dokončení plátna váš prohlížeč přestane malovat. Pro další plátno stránku obnovte a znovu převezměte malování.</p>
       </details>
@@ -473,7 +473,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
 
  }
  document.addEventListener('gallery-frame',showFrame);
- const api=(path,body)=>fetch('/maluji/'+path,{method:'POST',headers:{'X-Gallery':'v1','X-Motor':'v14','X-Lease':key,'X-Job':job,'X-Canvas':layer||''},body,keepalive:path==='stop',signal:AbortSignal.timeout(10000)});
+ const api=(path,body)=>fetch('/maluji/'+path,{method:'POST',headers:{'X-Gallery':'v1','X-Motor':'v14t45','X-Lease':key,'X-Job':job,'X-Canvas':layer||''},body,keepalive:path==='stop',signal:AbortSignal.timeout(10000)});
  function stop(msg,done=false){
   clearInterval(pulse);clearTimeout(timer);
   if(key)api('stop').catch(()=>{});
@@ -510,7 +510,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
   if(ended)return location.reload();
   if(worker)return stop('Malování jste předali zpět galerii.');
   if(!window.Worker||!window.WebAssembly||!AbortSignal.timeout)return stop('Tento prohlížeč výpočet nepodporuje.');
-  const w=worker=new Worker('/maluji/brush14.js');
+  const w=worker=new Worker('/maluji/brush14.js?t=45');
   panel.setAttribute('data-active','');
   panel.querySelector('.invitation').textContent='Štětec můžete kdykoli vrátit.';
   title.textContent='Připravuji štětec';
@@ -1033,7 +1033,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       $('where').textContent='Bílý rámeček ukazuje místo na plátně, ze kterého vycházím.'+(prev?' Přerušovaný označuje předchozí dílek.':'');
       $('pattern').textContent='Společná skica má ve vzoru váhu '+d.guide_percent+' %. Zůstává stejná až do posledního dílku.';
     }
-    if(Number.isFinite(d.temperature))$('pattern').textContent+=' Teplota modelu '+cz(d.temperature,2)+'.';
+    if(Number.isFinite(d.temperature))$('pattern').textContent+=' Teplota modelu '+(d.model==='galumima-v14'?Math.round(d.temperature*100)+' %':cz(d.temperature,2))+'.';
     const brush=$('brush');
     brush.replaceChildren();
     if(d.stroke){
@@ -1297,7 +1297,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     if(t.direct)field('Vzor','Vlastní návrh modelu · přímé tahy');
     if(Number.isFinite(t.faith))field('Vzor',t.faith+' % předloha · '+(100-t.faith)+' % motiv AI');
     if(t.engine)field('Maloval',t.engine==='c-native'?'Počítač galerie · C':t.engine==='pi'?'Počítač galerie':t.engine==='blood'?'Prohlížeč · Blood':'Prohlížeč · C');
-    if(Number.isFinite(t.temperature))field('Teplota modelu',cz(t.temperature,2));
+    if(Number.isFinite(t.temperature))field('Teplota modelu',t.ml==='galumima-v14'?Math.round(t.temperature*100)+' %':cz(t.temperature,2));
     if(t.history_layers)field('Podklad','Celý obraz · vrstev '+t.history_layers);
     if(t.layer_position)field('Pořadí ve vrstvě',t.layer_position);
     if(t.guide_percent)field('Společná skica','Váha '+t.guide_percent+' % · skica č. '+t.guide_seed);
