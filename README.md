@@ -1,10 +1,16 @@
 # GALUMIMA · Galerie umělé imaginace
 
-**Jeden obraz, mnoho vrstev.** Přibližně každou minutu přibude na plátně o rozměrech 1920 × 1080 pixelů jedna dlaždice. Malý jazykový model Gemma 270M navrhne vzor 7 × 7 a barvu. Čím větší příkon naměří zásuvka Shelly, tím méně prosvítá předchozí kresba. Když se návrhy příliš podobají, generátor zkusí i náhodný vzor.
+[Živá galerie](https://www.50kwp.cz/) · [Zdroj stránky](web/index.html)
 
-Po dokončení vrstvy se mřížka mírně posune a kreslení pokračuje na stejném plátně. Vzniká tak obraz, ve kterém jsou pořád vidět stopy minulých vrstev. Každá dokončená vrstva má vlastní snímek v plném rozlišení a záznamy o dlaždicích. Kolem 22. hodiny místního času se ukládá i menší denní otisk.
+Před prvním dílkem si malíř prohlédne celé plátno. Plánovač v17 vybere návrh kompozice. Malíř v14 pak skládá jednotlivé dílky z tahů štětce. S jejich výpočtem může pomoci i prohlížeč návštěvníka.
 
-[Generátor](gen.py) · [Web galerie](web/index.html) · [Test obnovy a vrstev](test_gen.py)
+Na začátku každého dílku určí naměřený příkon, kolik předchozí malby bude prosvítat. Vyšší příkon znamená větší krytí.
+
+Po každé vrstvě program porovná rozložení tvarů s předchozí vrstvou. Když se struktura dvakrát za sebou změní o méně než 15 %, uloží hotový obraz. Další motiv vzniká na stejném plátně.
+
+## Co je v tomto repozitáři
+
+Stránka galerie se aktualizuje z živé instalace. [Generátor](gen.py) a [test](test_gen.py) patří ke staršímu demu s Gemmou. Současný malíř, jeho váhy a obrazové předlohy jsou spravovány samostatně. Místní ukázka nemá všechny služby živé galerie.
 
 ## Vyzkoušení bez modelu a měřiče
 
@@ -24,18 +30,16 @@ GALERIE_OUT=web/out python3 gen.py --sim --no-model --interval 5
 
 ## English · A painting in layers
 
-Roughly once a minute, Gemma 270M proposes a 7 × 7 pattern and a colour. A Shelly power meter controls opacity. Higher power readings let less of the previous drawing show through. If the model repeats itself, the generator also tries random patterns.
+Before the first tile, the v17 planner considers the existing canvas and selects a composition. The v14 painter builds each tile from brushstrokes. A visitor’s browser can help compute them. Higher power readings increase opacity.
 
-Each completed layer is saved at full resolution with its available tile records. The grid then shifts slightly and the next layer is painted over the same canvas. A separate daily thumbnail is saved around 10 pm local time.
+After each layer the program measures structural change. Two consecutive changes below 15% finish the painting. The gallery saves it and starts another motif on the same canvas.
 
-Run the commands above from the project directory with Python 3.10+ on Linux or macOS. The first block runs the test, draws a static preview and serves it at [localhost](http://127.0.0.1:8000). Run the second block in another terminal for a continuous simulation. No model or meter is needed for either example.
+This repository contains the live page and an older Gemma demo. The demo commands above run locally without a model or meter. The production painter and its supporting services are maintained separately.
 
-### Živý provoz · Live installation
+### Nastavení staršího dema · Legacy demo settings
 
 | Variable | Účel / Purpose |
 | --- | --- |
 | `GALERIE_OUT` | Adresář obrazu a stavu / Canvas and checkpoint directory |
 | `LLAMA_HOST` | Adresa llama-server / Host and port for llama-server, default `127.0.0.1:8090` |
 | `SHELLY_URL` | Adresa měření / Shelly Switch.GetStatus endpoint returning `apower` and `aenergy.total` |
-
-For live use, omit the simulation flags and configure the model and meter separately. If a reading is missing, the painting uses the last known power level or 20 W at startup. The displayed cost uses an estimated tariff of 6 CZK/kWh. Keep local configuration and checkpoints private. The preview server above is for local use only.
