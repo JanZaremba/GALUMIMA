@@ -435,12 +435,12 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
         <dl class="brushFacts">
           <div><dt>Plátno</dt><dd id="brushLayer">–</dd></div>
           <div><dt>Pořadí dílku</dt><dd id="brushPosition">–</dd></div>
-          <div><dt>Teplota modelu</dt><dd id="brushTemp">–</dd></div>
+          <div><dt>Model malby</dt><dd id="brushTemp">–</dd></div>
           <div><dt>Výpočet v prohlížeči</dt><dd>C · WebAssembly</dd></div>
           <div id="brushPerf" hidden><dt>Poslední dílek</dt><dd id="brushRate"></dd></div>
         </dl>
-        <p>Malovat může vždy jeden návštěvník. Po kliknutí se stáhne asi 1,5 MB dat. Model GALUMIMA v9 poběží na procesoru vašeho zařízení, takže může vzrůst spotřeba baterie. Galerii pošle jen pokyny pro jednotlivé tahy.</p>
-        <p>Teplota modelu určuje, jak odvážně maluje. V galerii je nastavená na 0,85. V prohlížeči stoupne na 1,2 a model častěji zvolí méně obvyklou barvu, štětec nebo místo pro tah.</p>
+        <p>Malovat může vždy jeden návštěvník. Po kliknutí začne váš procesor vybírat tahy štětce. Může tak vzrůst spotřeba baterie. Do galerie se vracejí jen pokyny pro tahy.</p>
+        <p>Váš prohlížeč i Raspberry Pi používají stejný model GALUMIMA v14. V každém kroku vybírá z 32 návrhů. Raspberry Pi pak třikrát doladí barvy tahů.</p>
         <p>Skica celého plátna zůstává při předání stejná. V prohlížeči připadá na dílek nejčastěji 250 tahů, výjimečně až 40&nbsp;000.</p>
         <p>Když přestanete, zavřete stránku nebo ztratíte spojení, galerie naváže sama. Po dokončení plátna váš prohlížeč přestane malovat. Pro další plátno stránku obnovte a znovu převezměte malování.</p>
       </details>
@@ -457,7 +457,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
   const d=s.info||{};
   el('brushLayer').textContent=d.layer??s.layer??'–';
   el('brushPosition').textContent=d.layer_position&&s.cells_total?d.layer_position+' z '+s.cells_total:'–';
-  el('brushTemp').textContent=key?'1,2':Number.isFinite(d.temperature)?number(d.temperature):'–';
+  el('brushTemp').textContent=key||d.model==='galumima-v14'?'v14':'v9';
   el('sketchBox').hidden=!d.sketch;
   if(d.sketch && el('wholeSketch').dataset.id!==String(d.guide_seed)){
    const raw=atob(d.sketch),ctx=el('wholeSketch').getContext('2d'),img=ctx.createImageData(32,18);
@@ -473,7 +473,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
 
  }
  document.addEventListener('gallery-frame',showFrame);
- const api=(path,body)=>fetch('/maluji/'+path,{method:'POST',headers:{'X-Gallery':'v1','X-Motor':'c2','X-Lease':key,'X-Job':job,'X-Canvas':layer||''},body,keepalive:path==='stop',signal:AbortSignal.timeout(10000)});
+ const api=(path,body)=>fetch('/maluji/'+path,{method:'POST',headers:{'X-Gallery':'v1','X-Motor':'v14','X-Lease':key,'X-Job':job,'X-Canvas':layer||''},body,keepalive:path==='stop',signal:AbortSignal.timeout(10000)});
  function stop(msg,done=false){
   clearInterval(pulse);clearTimeout(timer);
   if(key)api('stop').catch(()=>{});
@@ -501,8 +501,8 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
    const count=new DataView(task).getUint32(0,true);
    if(count>4000){
     status.textContent='Plátno '+layer+' · maluji dlouhý dílek · '+number(count)+' tahů';
-    pulse=setInterval(()=>api('pulse').catch(()=>{}),2000)
    }
+   pulse=setInterval(()=>api('pulse').catch(()=>{}),2000)
    w.postMessage(task,[task])
   }catch{if(w===worker)lost()}
  }
@@ -510,7 +510,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
   if(ended)return location.reload();
   if(worker)return stop('Malování jste předali zpět galerii.');
   if(!window.Worker||!window.WebAssembly||!AbortSignal.timeout)return stop('Tento prohlížeč výpočet nepodporuje.');
-  const w=worker=new Worker('/maluji/motor40.js');
+  const w=worker=new Worker('/maluji/brush14.js');
   panel.setAttribute('data-active','');
   panel.querySelector('.invitation').textContent='Štětec můžete kdykoli vrátit.';
   title.textContent='Připravuji štětec';
@@ -532,7 +532,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
      [key,layer]=text.split(' ');
      title.textContent='Malujete vy';
      el('brushLayer').textContent=layer;
-     el('brushTemp').textContent='1,2';
+     el('brushTemp').textContent='v14';
      status.textContent='Plátno '+layer+' · čekám na další dílek…'
     }else{
      const r=await api('submit',data.result);clearInterval(pulse);
@@ -563,7 +563,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       <header><h2 id="now">Jak vzniká dílek</h2><span id="stage"></span></header>
       <div id="strokeMeter">
         <progress id="strokeBar" aria-label="Využití limitu tahů" hidden></progress>
-        <p>Nejdřív vidíte původní dílek. Pak následuje vzor, podle kterého maluji. Po padesáti tazích ukážu rozmalovaný dílek. Celkový počet tahů vylosuji pro každý dílek zvlášť. Nakonec uvidíte, jak se nová malba spojila s původní.</p>
+        <p>Nejdřív vidíte původní dílek. Pak následuje vzor, podle kterého maluji. Po dokončení tahů ukážu nový dílek. Celkový počet tahů vylosuji pro každý dílek zvlášť. Nakonec uvidíte, jak se nová malba spojila s původní.</p>
       </div>
       <figure class="whole">
         <div><canvas role="img" id="underlay" width="480" height="270" aria-label="Aktuální plátno"></canvas><i id="neighborhood"></i><i id="location"></i></div>
@@ -675,7 +675,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       </div>
     </article>
     <details id="tech" class="panel"><summary>Model a jeho výbava</summary>
-    <dl class="label" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));white-space:normal"><div><dt>Model</dt><dd>GALUMIMA v9</dd></div><div><dt>Neuronová síť</dt><dd>Rekurentní síť GRU</dd></div><div><dt>Paměť</dt><dd>256 hodnot</dd></div><div><dt>Velikost vah</dt><dd>Přibližně 2,2 MB</dd></div><div><dt>Trénovací obrázky</dt><dd>1 083</dd></div><div><dt>Trénovací tahy</dt><dd>2 166 000</dd></div><div><dt>Počítač</dt><dd>Raspberry Pi 3 B</dd></div><div><dt>Plátno</dt><dd>1 920 × 1 080 px</dd></div><div><dt>Tahů na dílek</dt><dd>100 až 4 000 v galerii · 200 až 40 000 v prohlížeči</dd></div><div><dt>Technologie</dt><dd>Python, NumPy, Pillow, C a WebAssembly</dd></div><div><dt>Měření příkonu</dt><dd>Shelly</dd></div><div><dt>Malování</dt><dd>Raspberry Pi nebo prohlížeč návštěvníka</dd></div></dl></details>
+    <dl class="label" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));white-space:normal"><div><dt>Model</dt><dd>GALUMIMA v14</dd></div><div><dt>Skica</dt><dd>Dekodér v9</dd></div><div><dt>Malba</dt><dd>8 druhů štětců · 5 úrovní detailu</dd></div><div><dt>Počítač</dt><dd>Raspberry Pi 3 B</dd></div><div><dt>Plátno</dt><dd>1 920 × 1 080 px</dd></div><div><dt>Tahů na dílek</dt><dd>100 až 4 000 v galerii · 200 až 40 000 v prohlížeči</dd></div><div><dt>Technologie</dt><dd>Python, NumPy, Pillow, C a WebAssembly</dd></div><div><dt>Měření příkonu</dt><dd>Shelly</dd></div><div><dt>Malování</dt><dd>Raspberry Pi nebo prohlížeč návštěvníka</dd></div></dl></details>
 
 
     <div class="footer"><a class="source" href="https://github.com/JanZaremba/GALUMIMA" target="_blank" rel="noopener noreferrer">
@@ -1290,7 +1290,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     function field(k,v){
       const line=add('div',meta,''); add('span',line,k,'k'); line.append(String(v));
     }
-    const model={'galumima-v9':'GALUMIMA v9 · VAE',painter:'Gemma 270M · malíř',ft:'Gemma 270M · doladěná',base:'Gemma 270M',test:'Testovací vzor'};
+    const model={'galumima-v14':'GALUMIMA v14','galumima-v9':'GALUMIMA v9 · VAE',painter:'Gemma 270M · malíř',ft:'Gemma 270M · doladěná',base:'Gemma 270M',test:'Testovací vzor'};
     field('Původ',({image:'Rekonstrukce z otisku',history:'Vzor ze zálohy',r:'Náhodný vzor'}[t.s]||model[t.ml]||'Nezaznamenán')+(t.estimated?' (odhad)':''));
     if(t.t)field('Vznik',new Date(t.t*1000).toLocaleString('cs-CZ'));
     if(t.palette&&t.c)field('Tón malby',t.c);
