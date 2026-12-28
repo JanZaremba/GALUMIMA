@@ -332,6 +332,39 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
 #paintMeter{font-style:normal}
 .story .initial{font-size:4.25em}
 @media(max-width:600px){.mast h1{font-size:clamp(26px,7.9vw,32px)}.intro p{font-size:19px}}
+
+#work{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,48px) 4%;margin-block:32px 48px}
+#work #phone,#work #studio{grid-column:1/-1}
+#work .whole{display:block}
+#work .whole[hidden],#work[hidden]{display:none}
+#work .whole figcaption{line-height:1.65;max-width:57ch}
+#work #strokeMeter p,.explain .authorNote,#participate details p{max-width:68ch;font:400 clamp(18px,1.52vw,20px)/1.62 var(--serif);margin:1em 0;color:var(--ink)}
+#work .process{gap:clamp(16px,2.4vw,32px);line-height:1.65}
+#work .process>div{min-width:0}
+#work .process b,#work figcaption b{font-size:21px;margin:16px 0 6px}
+#work #brush{margin-top:24px}
+#work .zoom{max-width:100%}
+.story{line-height:1.67}
+.story a{color:#893e22;text-decoration-thickness:1px;text-underline-offset:4px}
+.statement,.footer,#tech{max-width:670px}
+.statement{margin-block:clamp(30px,5vw,64px) 54px}
+.statement h2{margin-bottom:26px}
+.versions li{padding-bottom:24px}
+#tech .label div{padding-block:16px}
+#history{border-top:1px solid var(--line);padding-block:clamp(24px,4vw,44px) 60px}
+#history .compareHead{margin-bottom:18px}
+#history .compareHead h2{font-weight:400;line-height:1.2}
+#compareHelp{line-height:1.65;margin-block:18px 34px}
+#participate #sketchBox{gap:24px}
+#participate #wholeSketch{width:min(256px,100%)!important;flex-shrink:1;min-width:0}
+#participate #sketchLabel{line-height:1.6}
+@media(max-width:700px){
+ #work{grid-template-columns:minmax(0,1fr)}
+ #work .process{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:30px}
+ #participate #sketchBox:not([hidden]){flex-direction:column;align-items:flex-start;gap:12px}
+ #tech .label div{gap:14px}
+ .statement{margin-top:20px}
+}
 </style></head>
 <body>
   <div class="wrap">
@@ -339,7 +372,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       <h1>Galerie umělé <em>imaginace</em></h1>
       <nav aria-label="Galerie"><a href="#platno">Plátno</a><a href="#history">Proměny</a><a href="#pribeh">Příběh</a></nav>
     </header>
-    <div class="intro"><p>GALUMIMA <span>·</span> Jan Zaremba</p><div class="liveRow"><span id="live" data-state="off">Připojuji…</span><time id="elapsed" hidden title="Zaznamenaný čas malování bez přestávek"></time></div></div>
+    <div class="intro"><p>GALUMIMA <span>·</span> Jan Zaremba</p><div class="liveRow"><span id="live" data-state="off">Připojuji…</span><time id="elapsed" hidden title="Doba provozu galerie včetně přestávek a chlazení"></time></div></div>
     <figure class="frame">
       <div class="canvas"><div class="easel" aria-hidden="true"><span><b>●</b></span><i></i><i></i><b></b></div><canvas hidden id="liveCrop" width="84" height="84" aria-hidden="true"></canvas><div id="focusTile" hidden></div><canvas role="img" id="art" aria-label="Živá mozaika. Kliknutím na dílek otevřete jeho historii." width="1920" height="1080"></canvas><div id="companion" hidden><div id="guide" role="img"><div class="poseFrame"><canvas class="dogPose" width="256" height="256"></canvas></div></div>
 </div></div>
@@ -421,9 +454,9 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       <div class="brushRow">
         <div class="brushCopy">
           <h2 id="brushTitle" role="status">Malujte s galerií</h2>
-          <span class="invitation">Malování poběží ve vašem prohlížeči.</span>
+          <span class="invitation">Váš prohlížeč pomůže spočítat tahy štětcem.</span>
         </div>
-        <button id="takeBrush" type="button" aria-description="Zapojíte procesor zařízení do konce plátna. Kdykoli můžete přestat.">Vzít si štětec</button>
+        <button id="takeBrush" type="button" aria-description="Zapojíte procesor zařízení do konce vrstvy. Kdykoli můžete přestat.">Vzít si štětec</button>
       </div>
       <details>
         <summary>Skica a předání štětce</summary>
@@ -433,16 +466,16 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
           <span id="sketchLabel"></span>
         </div>
         <dl class="brushFacts">
-          <div><dt>Plátno</dt><dd id="brushLayer">–</dd></div>
+          <div><dt>Vrstva</dt><dd id="brushLayer">–</dd></div>
           <div><dt>Pořadí dílku</dt><dd id="brushPosition">–</dd></div>
-          <div><dt>Model malby</dt><dd id="brushTemp">–</dd></div>
-          <div><dt>Výpočet v prohlížeči</dt><dd>C · WebAssembly</dd></div>
-          <div id="brushPerf" hidden><dt>Poslední dílek</dt><dd id="brushRate"></dd></div>
+          <div><dt>Štětec</dt><dd id="brushTemp">–</dd></div>
+          <div><dt>Skica</dt><dd id="plannerName">–</dd></div>
+          <div id="brushPerf" hidden><dt>Rychlost výpočtu</dt><dd id="brushRate"></dd></div>
         </dl>
-        <p>Malovat může vždy jeden návštěvník. Po kliknutí začne váš procesor vybírat tahy štětce. Může tak vzrůst spotřeba baterie. Do galerie se vracejí jen pokyny pro tahy.</p>
-        <p>Váš prohlížeč i Raspberry Pi používají stejný model GALUMIMA v14. V každém kroku zkouší 32 tahů. Při teplotě 45 % dává přednost tahům s větším přínosem, ale může vybrat i jiný tah, který malbu přiblíží skice. Raspberry Pi pak třikrát doladí barvy tahů.</p>
-        <p>Skica celého plátna zůstává při předání stejná. V prohlížeči připadá na dílek nejčastěji 250 tahů, výjimečně až 40&nbsp;000.</p>
-        <p>Když přestanete, zavřete stránku nebo ztratíte spojení, galerie naváže sama. Po dokončení plátna váš prohlížeč přestane malovat. Pro další plátno stránku obnovte a znovu převezměte malování.</p>
+        <p>Štětec si může vzít vždy jeden člověk. Váš prohlížeč dostane výřez skici, spočítá tahy a pošle zpátky pokyny, jak je namalovat. Na telefonu to může rychleji vybíjet baterii.</p>
+        <p>Na Raspberry Pi i ve vašem prohlížeči maluje stejný program, GALUMIMA v14. Na každý tah zkusí 32 možností. Přednost mají ty, které dílek víc přiblíží vzoru. Při teplotě 45 % má šanci každý tah, který dílek přiblíží vzoru.</p>
+        <p>Skica zůstává stejná. V prohlížeči na jeden dílek obvykle stačí pár set tahů, výjimečně jich může být až 40&nbsp;000. Raspberry Pi pak třikrát doladí barvy a přenese dílek na plátno.</p>
+        <p>Když přestanete, zavřete stránku nebo ztratíte spojení, galerie naváže sama. Po dokončení vrstvy váš prohlížeč přestane malovat. Pro další vrstvu stránku obnovte a znovu převezměte malování.</p>
       </details>
     </section>
 <script>
@@ -457,18 +490,35 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
   const d=s.info||{};
   el('brushLayer').textContent=d.layer??s.layer??'–';
   el('brushPosition').textContent=d.layer_position&&s.cells_total?d.layer_position+' z '+s.cells_total:'–';
-  el('brushTemp').textContent=key||d.model==='galumima-v14'?'v14':'v9';
+  el('brushTemp').textContent=d.model?.replace('galumima-','')||d.settings?.brush||'–';
+  el('plannerName').textContent=d.planner||'–';
   el('sketchBox').hidden=!d.sketch;
   if(d.sketch && el('wholeSketch').dataset.id!==String(d.guide_seed)){
-   const raw=atob(d.sketch),ctx=el('wholeSketch').getContext('2d'),img=ctx.createImageData(32,18);
+   el('wholeSketch').width=32;el('wholeSketch').height=18;const raw=atob(d.sketch),ctx=el('wholeSketch').getContext('2d'),img=ctx.createImageData(32,18);
    for(let i=0;i<576;i++)img.data.set([raw.charCodeAt(3*i),raw.charCodeAt(3*i+1),raw.charCodeAt(3*i+2),255],4*i);
    ctx.putImageData(img,0,0);
    el('wholeSketch').dataset.id=String(d.guide_seed);
-   el('sketchLabel').textContent='Skica pro plátno '+d.layer+' · vzniká před prvním dílkem a vede malbu až do posledního.';
+   el('sketchLabel').textContent='Vrstva '+d.layer+' · tahle skica platí od prvního do posledního dílku.';
+   const preview=el('wholeSketch'), large=el('layerSketch');
+   large.width=256;large.height=144;
+   large.getContext('2d').drawImage(preview,0,0,256,144);
+   el('sketchSize').textContent='Zmenšený náhled skici';
+   if(d.planner==='v17' && Number.isInteger(d.layer)){
+     const image=new Image(),id=String(d.guide_seed);
+     image.onload=()=>{
+       if(preview.dataset.id!==id || image.naturalWidth!==256 || image.naturalHeight!==144)return;
+       for(const c of [preview,large]){
+         c.width=256;c.height=144;
+         c.getContext('2d').drawImage(image,0,0);
+       }
+       el('sketchSize').textContent='Skica před prvním dílkem · vrstva '+d.layer;
+     };
+     image.src='/out/.plan17-'+String(d.layer).padStart(6,'0')+'.png';
+   }
   }
   if(worker||ended||Date.now()<notice)return;
   if(!['save','done','rest','archive','snapshot'].includes(s.phase)||!d.engine)return;
-  title.textContent=d.engine==='c-wasm'?'Maluje návštěvník':'Maluje pejsek';
+  title.textContent=d.engine==='c-wasm'?'Tahy spočítal návštěvník':'Maluje pejsek';
   status.textContent='';
 
  }
@@ -482,7 +532,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
   notice=Date.now()+9000;
   panel.removeAttribute('data-active');
   el('participate').querySelector('.invitation').textContent=done?'Další plátno čeká po obnovení stránky.':'Malování poběží ve vašem prohlížeči.';
-  title.textContent=done?'Plátno je hotové':msg.includes('jiný')?'Štětec je obsazený':msg.includes('nepodporuje')?'Nelze spustit':msg.includes('nepodařilo')?'Model se nenačetl':msg.includes('Spojení')?'Spojení přerušeno':'Malování předáno';
+  title.textContent=done?'Vrstva je hotová':msg.includes('jiný')?'Štětec je obsazený':msg.includes('nepodporuje')?'Nelze spustit':msg.includes('nepodařilo')?'Model se nenačetl':msg.includes('Spojení')?'Spojení přerušeno':'Malování předáno';
   status.textContent=msg
  }
  const lost=()=>stop('Spojení skončilo. Malování převezme galerie.');
@@ -492,7 +542,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
    const r=await api('poll');
    if(w!==worker)return;
    if(r.status===410)return stop('Děkujeme za pomoc. Pro další plátno obnovte stránku.',true);
-   if(r.status===204){timer=setTimeout(()=>poll(w),550);return}
+   if(r.status===204){timer=setTimeout(()=>poll(w),60);return}
    if(!r.ok)return lost();
    const b=await r.arrayBuffer();
    if(w!==worker)return;
@@ -500,7 +550,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
    const task=b.slice(24);
    const count=new DataView(task).getUint32(0,true);
    if(count>4000){
-    status.textContent='Plátno '+layer+' · maluji dlouhý dílek · '+number(count)+' tahů';
+    status.textContent='Vrstva '+layer+' · maluji dlouhý dílek · '+number(count)+' tahů';
    }
    pulse=setInterval(()=>api('pulse').catch(()=>{}),2000)
    w.postMessage(task,[task])
@@ -510,7 +560,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
   if(ended)return location.reload();
   if(worker)return stop('Malování jste předali zpět galerii.');
   if(!window.Worker||!window.WebAssembly||!AbortSignal.timeout)return stop('Tento prohlížeč výpočet nepodporuje.');
-  const w=worker=new Worker('/maluji/brush14.js?t=45');
+  const w=worker=new Worker('/maluji/brush14.js?t=45b');
   panel.setAttribute('data-active','');
   panel.querySelector('.invitation').textContent='Štětec můžete kdykoli vrátit.';
   title.textContent='Připravuji štětec';
@@ -533,7 +583,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
      title.textContent='Malujete vy';
      el('brushLayer').textContent=layer;
      el('brushTemp').textContent='v14';
-     status.textContent='Plátno '+layer+' · čekám na další dílek…'
+     status.textContent='Vrstva '+layer+' · čekám na další dílek…'
     }else{
      const r=await api('submit',data.result);clearInterval(pulse);
      if(w!==worker)return;
@@ -543,9 +593,9 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
      el('brushRate').textContent=number(data.rate)+' tahů/s';
      total++;
      title.textContent='Malujete vy';
-     panel.querySelector('.invitation').textContent='Plátno '+layer+' · '+number(total)+' '+(total===1?'dílek':total<=4?'dílky':'dílků')+' · '+number(strokes)+' tahů';
+     panel.querySelector('.invitation').textContent='Vrstva '+layer+' · '+number(total)+' '+(total===1?'dílek':total<=4?'dílky':'dílků')+' · '+number(strokes)+' tahů';
      const unit=total===1?'dílek':total<=4?'dílky':'dílků';
-     status.textContent='Plátno '+layer+' · '+number(total)+' '+unit+' · '+number(strokes)+' tahů'
+     status.textContent='Vrstva '+layer+' · '+number(total)+' '+unit+' · '+number(strokes)+' tahů'
     }
     poll(w)
    }catch{if(w===worker)lost()}
@@ -557,23 +607,29 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
 </script>
 
     <details class="explain"><summary>Jak vzniká dílek</summary>
-    <p class="authorNote">Vytvořil jsem vlastní malou umělou inteligenci a naučil ji malovat. Žije na počítači z roku 2016, má vlastní štětce a její malování ovlivňuje i to, kolik elektřiny právě spotřebovává. <em>Jan Zaremba</em></p>
-    <p id="meterNote" style="font:italic 1.05rem/1.5 var(--serif);margin:1em 0">Čím víc elektřiny můj pejsek spotřebuje, tím méně nechá prosvítat minulost. <span id="paintMeter"></span></p>
+    <p class="authorNote">Když můj pejsek domaluje poslední dílek, plátno nesmaže. Prohlédne si, co namaloval, a začne malovat rovnou přes to. <em>Jan Zaremba</em></p>
+    <p id="meterNote" style="font:italic 1.05rem/1.5 var(--serif);margin:1em 0">Čím větší příkon naměřím na začátku dílku, tím méně nechám prosvítat minulost. <span id="paintMeter"></span></p>
     <section class="panel" id="work"><div id="phone"></div>
       <header><h2 id="now">Jak vzniká dílek</h2><span id="stage"></span></header>
       <div id="strokeMeter">
         <progress id="strokeBar" aria-label="Využití limitu tahů" hidden></progress>
-        <p>Nejdřív vidíte původní dílek. Pak následuje vzor, podle kterého maluji. Po dokončení tahů ukážu nový dílek. Celkový počet tahů vylosuji pro každý dílek zvlášť. Nakonec uvidíte, jak se nová malba spojila s původní.</p>
+        <p>Před dílkem číslo jedna zmenším celou poslední vrstvu na 256 × 144 bodů. Program k ní z 917 obrázků vybere 18, které mají podobně rozložené světlo a barvy. Z každého si zkusí vypůjčit trochu kresby a barev. Udělá dvě verze, jednu s větším kontrastem.</p>
+        <p>Další dva návrhy vzniknou jen úpravou původního obrazu. Celkem jich tedy může být 38. Neuronová síť jim dá známky podle barev, kontrastu a hran. Program přitom strhne body za příliš velkou změnu. Čím líp návrh vyjde, tím větší má šanci. Když žádný nepřekoná původní obraz, poslouží jako skica jeho zmenšenina.</p>
+        <p>Skica se pak až do konce vrstvy nemění. Z ní dostane pejsek vždycky jen kousek. Namaluje ho zvlášť a hotový dílek program přimíchá k tomu, co už na plátně je.</p>
       </div>
+      <figure class="whole" id="planFigure" hidden>
+        <div><canvas id="layerSketch" width="256" height="144" style="display:block;width:100%;height:auto" role="img" aria-label="Skica celé vrstvy"></canvas><i id="sketchRect" style="border:2px solid white;box-shadow:0 0 0 1px #222"></i></div>
+        <figcaption><b id="sketchSize">Skica před prvním dílkem</b><span>Tohle je předloha pro celou vrstvu. Má 256 × 144 bodů. Program ji zvětší na velikost plátna. Bílý rámeček ukazuje, který kousek teď pejsek maluje.</span></figcaption>
+      </figure>
       <figure class="whole">
         <div><canvas role="img" id="underlay" width="480" height="270" aria-label="Aktuální plátno"></canvas><i id="neighborhood"></i><i id="location"></i></div>
-        <figcaption><b>Z čeho vycházím</b><span id="where"></span></figcaption>
+        <figcaption><b>Co je teď na plátně</b><span id="where"></span></figcaption>
       </figure>
       <div id="studio">
         <div class="process">
-          <div><div class="zoom"><canvas id="before" width="84" height="84"></canvas></div><b>Výřez</b>Takhle místo vypadalo před prvním tahem.</div>
+          <div><div class="zoom"><canvas id="before" width="84" height="84"></canvas></div><b>Původní malba</b>Takhle místo vypadalo před prvním tahem.</div>
           <div><div class="zoom"><canvas id="target" width="84" height="84"></canvas><i hidden class="point"></i></div><b>Vzor</b><span id="pattern"></span></div>
-          <div><div class="zoom"><canvas id="paint" width="84" height="84"></canvas><i hidden class="point"></i></div><b>Nové tahy</b>Volím místo, barvu a tvar každého tahu. Kroužek ukazuje poslední zaznamenaný tah.</div>
+          <div><div class="zoom"><canvas id="paint" width="84" height="84"></canvas><i hidden class="point"></i></div><b>Nové tahy</b>Na šedé ploše vzniká nový dílek podle vzoru. Kroužek ukazuje poslední zaznamenaný tah.</div>
           <div><div class="zoom"><canvas id="result" width="84" height="84"></canvas></div><b id="resultName">Na plátně</b><span id="mix"></span></div>
         </div>
         <div id="brush"></div>
@@ -601,9 +657,9 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       <div><dt>teplota čipu</dt><dd><span id="cTemp">–</span>&nbsp;°C</dd></div>
       <div><dt>číslo dílku</dt><dd id="cCount">0</dd></div>
       <div><dt>vrstva</dt><dd id="layer">–</dd></div>
-      <div><dt>čas malování</dt><dd><span id="cRun">–</span></dd></div>
+      <div><dt>doba provozu včetně přestávek</dt><dd><span id="cRun">–</span></dd></div>
       <div><dt>spotřeba</dt><dd><span id="cWh">–</span>&nbsp;kWh</dd></div>
-      <div><dt>odhad při 6 Kč/kWh</dt><dd>cca.&nbsp;<span id="cCzk">–</span>&nbsp;Kč</dd></div>
+      <div><dt><span id="tariff">odhad ceny</span></dt><dd>cca.&nbsp;<span id="cCzk">–</span>&nbsp;Kč</dd></div>
     </dl>
 
     <figure style="width:min(100%,72vw,300px);margin:24px auto 6px 0">
@@ -631,14 +687,14 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       <header>
         <h2 id="story-title">Jak jsem si pořídil umělého pejska</h2>
       </header>
-      <section class="versions" aria-label="Pět verzí pejska">
-        <h3>Učím svůj model malovat, jako bych cvičil pejska. Dnes už maluje jeho <em>pátá verze</em>.</h3>
+      <section class="versions" aria-label="Jak se pejsek učil malovat">
+        <h3>Učím svůj model malovat, jako bych cvičil pejska. Začínal s ikonkami. Dnes má <em>osm štětců</em>.</h3>
         <ol>
           <li><b>První pokyny</b>Podle mých pokynů skládala Gemma od Googlu ikonky ze znaků.</li>
           <li><b>První trénink</b>Na tisících příkladů se Gemma učila tvořit vlastní ikonky.</li>
           <li><b>Specialista na ikonky</b>Gemma navrhla jeden roh. Program ho zrcadlil a doplnil barvy.</li>
-          <li><b>První tahy štětcem</b>Gemma popsala každý tah devíti číslicemi. Program ho namaloval.</li>
-          <li aria-current="step"><b>Vlastní model · GALUMIMA</b>Můj model si načrtne celé plátno a pak ho maluje po dílcích.</li>
+          <li><b>První tahy štětcem</b>Gemma popsala každý tah devíti čísly. Program ho namaloval.</li>
+          <li aria-current="step"><b>Vlastní model · GALUMIMA</b>Jeden program chystá skicu celé vrstvy, druhý ji maluje po dílcích.</li>
         </ol>
       </section>
       <div class="story">
@@ -647,7 +703,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
         <p>Tedy malovat po&nbsp;svém.</p>
         <p class="chapter"><span class="initial">Z</span>ačínal jsem s&nbsp;Gemmou od Googlu. Schválně jsem si vybral malý model. Jak se později ukázalo, i&nbsp;ten malý byl na to, co jsem po něm chtěl, zbytečně velký.</p>
         <p>Nejdřív jsem Gemmě jen vysvětloval, co má kreslit. Pak jsem jí připravil pár tisíc ikonek a&nbsp;začal ji na nich trénovat. Jenže ona už toho spoustu uměla. A&nbsp;já jsem se při tom trénování docela nadřel, abych některé z&nbsp;těch jejích naučených návyků přebil.</p>
-        <p>Abych do&nbsp;jeho tvorby vnesl trochu nepředvídatelnosti, zapojil jsem do&nbsp;ní i&nbsp;skutečnou spotřebu elektřiny. Ta kolísala podle toho, jak moc se počítač právě namáhal, a&nbsp;ovlivňovala průhlednost jednotlivých ikonek.</p>
+        <p>Abych do&nbsp;její tvorby vnesl trochu nepředvídatelnosti, zapojil jsem do&nbsp;ní i&nbsp;skutečnou spotřebu elektřiny. Ta kolísala podle toho, jak moc se počítač právě namáhal, a&nbsp;ovlivňovala průhlednost jednotlivých ikonek.</p>
         <p>Obraz tak vznikal kostičku po&nbsp;kostičce, minutu po&nbsp;minutě. Když se plátno zaplnilo, začal přes něj pejsek kreslit další vrstvu. Minulost postupně prosvítá do&nbsp;přítomnosti a&nbsp;vzniká dílo, jehož výslednou podobu neznám ani já.</p>
         <p>Jenže jak už to tak bývá, člověk začne mít na&nbsp;svého pejska čím dál větší nároky. A&nbsp;tak šel znovu na&nbsp;cvičák.</p>
         <p>Třetí cvičák se mu sice zrovna moc nepovedl, ale i&nbsp;tak byl důležitý. Ani ty tři hodiny tréninku nakonec nebyly úplně k&nbsp;zahození. Pokud se toho moc nenaučil pejsek, naučil jsem se toho docela dost já.</p>
@@ -657,14 +713,22 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
         <h3>Jak jsem svého pejska naučil malovat</h3>
         <p>Vzal jsem 1 083 obrázků a napsal program, který se každý z nich pokusil namalovat pomocí 2 000 tahů štětce. Přitom si zapisoval, kam štětcem sáhl, jakou použil barvu a jak velkou stopu udělal.</p>
         <p>Tím jsem získal přes dva miliony příkladů, na kterých jsem svého malého malíře učil.</p>
-        <p>Vyrobil jsem mu vlastní štětce, připravil plátno a vytvořil malý počítačový mozek, kterému se odborně říká neuronová síť.</p>
-        <p>Ta má dokonce malou paměť. Díky ní může při každém dalším tahu využít to, co se dělo při těch předchozích.</p>
-        <p>Celý jeho naučený mozeček zabírá pouhých 2,2 MB. Vejde se na dvě staré diskety.</p>
-        <p class="chapter"><span class="initial">U</span> dílku číslo 4&nbsp;205 jsem štětec předal vlastnímu miniaturnímu modelu. Můj pejsek je už pátý v pořadí. Jeho mozeček jsem ale tolikrát předělával, že už má vlastní označení GALUMIMA v9. Kromě malování tenhle mrňous prakticky nic jiného neumí. Zpočátku navrhoval dvanáct tahů a&nbsp;program z&nbsp;nich vybíral. Dnes si každý tah vybírá sám.</p>
-        <p>Chvíli jsem mu na jeden dílek dopřával až 40&nbsp;000 tahů. Dnes si pro každý dílek losuje, kolikrát smí štětcem přejet po plátně.</p>
-        <p>Když pejsek maluje sám, počty tahů rostou podle Fibonacciho pravidla od 100 do 4&nbsp;000. Když mu půjčíte svůj prohlížeč, nejčastěji si vylosuje <strong>250 tahů</strong>. Používám Fiskovo rozdělení, které dovolí i vzácné výjimky až do 40&nbsp;000 tahů.</p>
-        <p>Před prvním dílkem si pejsek načrtne celé plátno. Každý dílek dostane přesně svůj výřez. Pejsek si sám vybírá barvy, štětce a jednotlivé tahy. Pod novou malbou dál prosvítá původní obraz. Skica se při předání štětce nemění.</p>
-        <p>A&nbsp;elektroměr má pořád poslední slovo. Při příkonu do 14&nbsp;W překryje nová malba tu původní ze&nbsp;40&nbsp;%. S&nbsp;každým wattem krytí plynule roste, až při 17&nbsp;W dosáhne 85&nbsp;%. I&nbsp;tehdy v&nbsp;novém dílku zůstává stopa starého. Původní malba totiž prosvítá.</p>
+        <p>Tehdy jsem mu vyrobil vlastní štětce, připravil plátno a vytvořil malý počítačový mozek, kterému se odborně říká neuronová síť.</p>
+        <p>Ta měla dokonce malou paměť. Díky ní mohla při každém dalším tahu využít to, co se dělo při těch předchozích.</p>
+        <p>Celý tehdejší mozeček zabíral pouhých 2,2 MB. Vešel by se na dvě staré diskety.</p>
+        <p class="chapter"><span class="initial">U</span> dílku číslo 4&nbsp;205 jsem štětec předal vlastnímu miniaturnímu modelu. Postupně jsem ho tolikrát předělával, že jsem si jednotlivé verze začal číslovat. Jedna z nich, devítka, uměla udělat skicu celého obrazu. Po oříznutí z ní zbylo 32 bodů na šířku a 18 na výšku.</p>
+        <h3>Co se děje před prvním dílkem</h3>
+        <p>Od vrstvy číslo 80 mi skicu chystá sedmnáctka. Vychází z toho, co na plátně zůstalo z minula. Na stránce <a id="openProcess" href="#platno">Plátno</a> si rozbalte „Jak vzniká dílek“. Uvidíte skicu celé vrstvy i to, co z ní zatím pejsek namaloval.</p>
+        <p>Kolik toho vlastně pozná? V osmdesáté vrstvě je vidět okno a vpravo dole kytky. V další vrstvě už se kytky začínají ztrácet. Pejsek dovede změřit, jak výrazná je hrana mezi světlou a tmavou plochou. Že právě přemalovává kytku, to neví.</p>
+        <p>A někdy si vystačí s tím, co už má. Třeba před prvním dílkem vrstvy 83 program jen doostřil zmenšeninu předchozí vrstvy a přidal kontrast.</p>
+        <h3>Jak pejsek vybírá tah</h3>
+        <p>Štětec jsem nechal čtrnáctce. Ta dostane ze zvětšené skici čtvereček o straně 84 bodů. Na kraji plátna se občas celý nevejde. Dílky trochu posouvám, nejvýš o pětinu jejich šířky. Na okraji je přidržím, aby mi neutekly z plátna.</p>
+        <p>Každý dílek začíná na šedé ploše o velikosti 128 × 128 bodů. Než pejsek udělá jeden tah, vyzkouší si jich dvaatřicet nanečisto. Pro každý pokus program vylosuje dvanáct míst. Z nich vybere to, kde se malba barevně nejvíc liší od vzoru.</p>
+        <p>Co se tedy pejsek naučil? Jak často sáhnout po kterém z osmi štětců v různých fázích malby. Směr, délku, šířku, průhlednost a barvu tahu počítá program. Po 36., 160., 480. a 1&nbsp;000. tahu zmenší základní šířku stopy. Na jemné detaily se tak u krátké malby ani nedostane.</p>
+        <p>Kolik tahů dostane, vylosuje program předem. Když maluje Raspberry Pi, začíná řada na 100, 150, 250, 400 a končí nejvýš na 4&nbsp;000. Když mu půjčíte svůj prohlížeč, nejčastěji vyjde 250 tahů, ale může jich být i 40&nbsp;000.</p>
+        <p>A proč má štětec teplotu 45&nbsp;%? Při nule by z těch dvaatřiceti pokusů pokaždé vyhrál ten, který malbu nejvíc přiblíží vzoru. Při 45&nbsp;% má pořád největší šanci, ale občas vyhraje jiný. Pokud nepomůže žádný, zůstane po tomhle pokusu plocha beze změny.</p>
+        <p>Nakonec program ještě třikrát projde tahy odzadu. Podle toho, kolik z kterého tahu zbylo pod těmi dalšími, doladí jeho barvu. Hotový dílek zmenší na 84 × 84 bodů. A teď přijde na řadu zásuvka.</p>
+        <p>Při příkonu do 14&nbsp;W překryje nová malba tu původní ze&nbsp;40&nbsp;%. S&nbsp;každým wattem krytí plynule roste, až při 17&nbsp;W dosáhne 85&nbsp;%. I&nbsp;tehdy v&nbsp;novém dílku zůstává stopa starého. Když měřič neodpoví, použiju krytí 40&nbsp;%.</p>
         <p class="chapter lead"><strong><span class="initial">A</span>&nbsp;na co jsem zatím přišel?</strong></p>
         <p>Původně jsem chtěl malý model hlavně proto, že mě baví zjišťovat, co všechno se dá z&nbsp;toho starého počítače ještě vymáčknout.</p>
         <p>Ono je celkem pochopitelné, že ty univerzální modely jsou tak velké. Vždyť co všechno musí umět. Jenže já z&nbsp;toho všeho potřebuju jednu jedinou věc.</p>
@@ -674,8 +738,8 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
         <p>A&nbsp;zatímco se to všechno učím, můj pejsek si maluje.</p>
       </div>
     </article>
-    <details id="tech" class="panel"><summary>Model a jeho výbava</summary>
-    <dl class="label" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));white-space:normal"><div><dt>Model</dt><dd>GALUMIMA v14</dd></div><div><dt>Skica</dt><dd>Dekodér v9</dd></div><div><dt>Malba</dt><dd>8 druhů štětců · 5 úrovní detailu</dd></div><div><dt>Počítač</dt><dd>Raspberry Pi 3 B</dd></div><div><dt>Plátno</dt><dd>1 920 × 1 080 px</dd></div><div><dt>Tahů na dílek</dt><dd>100 až 4 000 v galerii · 200 až 40 000 v prohlížeči</dd></div><div><dt>Technologie</dt><dd>Python, NumPy, Pillow, C a WebAssembly</dd></div><div><dt>Měření příkonu</dt><dd>Shelly</dd></div><div><dt>Malování</dt><dd>Raspberry Pi nebo prohlížeč návštěvníka</dd></div></dl></details>
+    <details id="tech" class="panel"><summary>Čím pejsek maluje</summary>
+    <dl class="label" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));white-space:normal"><div><dt>Skica celé vrstvy</dt><dd id="techPlan">–</dd></div><div><dt>Malba dílku</dt><dd id="techBrush">–</dd></div><div><dt>Teplota výběru tahů</dt><dd id="techTemperature">–</dd></div><div><dt>Velikost dílku</dt><dd>84 × 84 bodů před oříznutím</dd></div><div><dt>Malba</dt><dd>8 druhů štětců · 5 úrovní detailu</dd></div><div><dt>Počítač</dt><dd>Raspberry Pi 3 B</dd></div><div><dt>Plátno</dt><dd>1 920 × 1 080 px</dd></div><div><dt>Tahů na dílek</dt><dd>100 až 4 000 v galerii · 200 až 40 000 v prohlížeči</dd></div><div><dt>Technologie</dt><dd>Python, NumPy, Pillow, C++ a WebAssembly</dd></div><div><dt>Měření příkonu</dt><dd>Shelly</dd></div><div><dt>Malování</dt><dd>Raspberry Pi nebo prohlížeč návštěvníka</dd></div></dl></details>
 
 
     <div class="footer"><a class="source" href="https://github.com/JanZaremba/GALUMIMA" target="_blank" rel="noopener noreferrer">
@@ -990,7 +1054,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     showBlend();
     paintLiveCrop();
     const number=n=>cz(n,Number.isInteger(n)?0:1);
-    $('paintMeter').textContent=d.power_blend && d.power!=null && d.coverage!=null ? 'Při prvním tahu dílku č. '+s.cycle+' byl příkon '+number(d.power)+' W a krytí '+number(d.coverage)+' %.' : '';
+    $('paintMeter').textContent=d.power_blend && d.power!=null && d.coverage!=null ? 'Na začátku dílku č. '+s.cycle+' byl příkon '+number(d.power)+' W a krytí '+number(d.coverage)+' %.' : '';
     const saved=d.result && s.last_n>=s.cycle;
     $('now').textContent=(saved?'Poslední dílek':d.result?'Ukládám dílek':'Právě vzniká')+' #'+number(s.cycle);
     const bar=$('strokeBar');
@@ -1001,14 +1065,15 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     const first=d.layer_position===1;
     const prior=locations.get(s.cycle-1);
     const prev=prior&&prior.layer===d.layer?prior:tilesData?.items?.findLast(t=>t.n===s.cycle-1 && t.layer===d.layer);
-    for(const [id,t] of [['location',d],['neighborhood',prev]]){
+    for(const [id,t] of [['location',d],['sketchRect',d],['neighborhood',prev]]){
       const el=$(id);
       el.hidden=!t;
       if(!t)continue;
       Object.assign(el.style,{left:100*t.x/1920+'%',top:100*t.y/1080+'%',width:100*t.width/1920+'%',height:100*t.height/1080+'%'});
     }
-    $('where').textContent='Bílý rámeček ukazuje aktuální dílek. '+(first?'První dílek vrstvy maluji bez předlohy.':prev?'Přerušovaný rámeček označuje předchozí dílek. Jen ten mi slouží jako předloha.':'Jako předlohu používám jen předchozí dílek.');
-    $('pattern').textContent=first?'První vzor navrhuji sám.':'Vlastní návrh kombinuji s barvami předchozího dílku.';
+    $('planFigure').hidden=!d.sketch||d.planner!=='v17';
+    $('where').textContent='Bílý rámeček ukazuje aktuální dílek.';
+    $('pattern').textContent='Připravuji vzor.';
 
 
 
@@ -1028,12 +1093,12 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     if(d.guide_percent===100){
       $('where').textContent='Bílý rámeček ukazuje polohu dílku na plátně.';
       $('neighborhood').hidden=true;
-      $('pattern').textContent='Maluji podle výřezu společné skici. Detaily vznikají tah po tahu.';
+      $('pattern').textContent='Tohle je výřez ze zvětšené skici celé vrstvy.';
     }else if(d.guide_percent){
       $('where').textContent='Bílý rámeček ukazuje místo na plátně, ze kterého vycházím.'+(prev?' Přerušovaný označuje předchozí dílek.':'');
       $('pattern').textContent='Společná skica má ve vzoru váhu '+d.guide_percent+' %. Zůstává stejná až do posledního dílku.';
     }
-    if(Number.isFinite(d.temperature))$('pattern').textContent+=' Teplota modelu '+(d.model==='galumima-v14'?Math.round(d.temperature*100)+' %':cz(d.temperature,2))+'.';
+    if(d.model&&Number.isFinite(d.temperature))$('pattern').textContent+=' Teplota modelu '+(d.model==='galumima-v14'?Math.round(d.temperature*100)+' %':cz(d.temperature,2))+'.';
     const brush=$('brush');
     brush.replaceChildren();
     if(d.stroke){
@@ -1047,12 +1112,13 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       brush.textContent='Připravuji vzor pro první tah.';
     }
     refreshPoint();
-    const power=d.power==null?'Měřič je nedostupný. Používám náhradní krytí.':'Příkon při prvním tahu byl '+number(d.power)+' W.';
+    const power=d.power==null?'Měřič je nedostupný. Používám náhradní krytí.':'Příkon na začátku dílku byl '+number(d.power)+' W.';
     $('mix').textContent=(d.power_blend?power+' ':'')+'Nová malba má krytí '+number(d.coverage)+' %. Z původního obrazu zůstává '+number(100-d.coverage)+' %.';
   }
 
   function strokeText(d){
     if(!d.total)return 'Připravuji vzor';
+    if(!d.count&&d.model==='galumima-v14')return (d.engine==='c-wasm'?'Prohlížeč':'Raspberry Pi')+' počítá '+cz(d.total,0)+' tahů';
     if(d.stop_reason==='stable')return cz(d.count,0)+' z '+cz(d.stroke_limit,0)+' tahů · malba se ustálila';
     if(d.result||d.stop_reason)return cz(d.count,0)+' tahů · limit využit';
     return cz(d.count,0)+' tahů · limit '+cz(d.total,0);
@@ -1085,13 +1151,13 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       if($('activeLabel'))$('activeLabel').textContent=activeRecord.label;
     }
     const count=Number.isFinite(d.count)&&d.total?' · '+strokeText(d):'';
-    const finished=Number.isFinite(d.seconds)?'Dílek jsem dokončil za '+cz(d.seconds,1)+' s.':'Dílek je hotový.';
+    const finished=Number.isFinite(d.seconds)?'Samotná malba trvala '+cz(d.seconds,1)+' s.':'Dílek je hotový.';
     const label={
       cooling:'Počítač se ochlazuje. Za chvíli budu pokračovat.',
       look:'Připravuji si vzor.',
       colors:Number.isFinite(d.colors)?'V předloze vidím '+cz(d.colors,0)+' odstínů.':'Prohlížím si barvy.',
       plan:'Na tento dílek mám '+cz(d.total,0)+' tahů.',
-      painting:'Maluji podle vlastního vzoru'+count,
+      painting:'Maluji podle skici'+count,
       detail:'Dolaďuji detaily'+count,
       render:'Přenáším tahy na dílek.',
       blend:'Nanáším novou malbu na plátno.',
@@ -1127,7 +1193,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     if(age.textContent===label)return;
     age.dateTime='PT'+seconds+'S';
     age.textContent=label;
-    age.setAttribute('aria-label','Čas malování '+label);
+    age.setAttribute('aria-label','Doba provozu galerie '+label);
     $('cRun').textContent=label;
   }
   let loadingStatus=false, pendingStatus=false;
@@ -1145,6 +1211,11 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       guideStatus(s);
       document.dispatchEvent(new CustomEvent('gallery-frame',{detail:s}));
       updateStudio(s);
+      const info=s.info||{};
+      $('techPlan').textContent=info.planner==='v17'?'GALUMIMA v17 · 256 × 144 bodů':info.planner||'–';
+      $('techBrush').textContent=info.model?.replace('galumima-','GALUMIMA ')||(info.settings?.brush?'GALUMIMA '+info.settings.brush:'–');
+      const temp=info.temperature??info.settings?.temperature; $('techTemperature').textContent=Number.isFinite(temp)?(!info.model||info.model==='galumima-v14'?Math.round(temp*100)+' %':cz(temp,2)):'–';
+      if(Number.isFinite(s.tariff_czk_kwh))$('tariff').textContent='odhad při '+s.tariff_czk_kwh.toLocaleString('cs-CZ')+' Kč/kWh';
       $('layer').textContent=s.info?.layer??s.layer;
       $('powerLabel').textContent=s.simulated?'ukázka bez měřiče':['cooling','rest','snapshot'].includes(s.phase)?'poslední příkon':'příkon při zahájení dílku';
       $('wExtra').innerHTML=s.simulated?'Simulace':s.extra_w==null?'měření nedostupné':cz(s.extra_w,1)+'&nbsp;W';
@@ -1294,13 +1365,13 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     field('Původ',({image:'Rekonstrukce z otisku',history:'Vzor ze zálohy',r:'Náhodný vzor'}[t.s]||model[t.ml]||'Nezaznamenán')+(t.estimated?' (odhad)':''));
     if(t.t)field('Vznik',new Date(t.t*1000).toLocaleString('cs-CZ'));
     if(t.palette&&t.c)field('Tón malby',t.c);
-    if(t.direct)field('Vzor','Vlastní návrh modelu · přímé tahy');
+    if(t.direct&&!t.guide_percent)field('Vzor','Přímé tahy štětcem');
     if(Number.isFinite(t.faith))field('Vzor',t.faith+' % předloha · '+(100-t.faith)+' % motiv AI');
-    if(t.engine)field('Maloval',t.engine==='c-native'?'Počítač galerie · C':t.engine==='pi'?'Počítač galerie':t.engine==='blood'?'Prohlížeč · Blood':'Prohlížeč · C');
+    if(t.engine)field('Tahy počítal',t.engine==='c-native'||t.engine==='pi'?'Počítač galerie':'Prohlížeč návštěvníka');
     if(Number.isFinite(t.temperature))field('Teplota modelu',t.ml==='galumima-v14'?Math.round(t.temperature*100)+' %':cz(t.temperature,2));
     if(t.history_layers)field('Podklad','Celý obraz · vrstev '+t.history_layers);
     if(t.layer_position)field('Pořadí ve vrstvě',t.layer_position);
-    if(t.guide_percent)field('Společná skica','Váha '+t.guide_percent+' % · skica č. '+t.guide_seed);
+    if(t.guide_percent)field('Společná skica',(t.planner|| (t.layer>=80?'v17':'v9'))+' · vrstva '+t.layer);
     if(t.guide_percent===100)field('Podklad vzoru','Výřez společné skici');
     else if(t.guide_percent)field('Podklad vzoru',t.context?'Původní místo a předchozí dílek':'Původní místo na plátně');
     else if(t.context===1)field('Předloha','Předchozí dílek');
@@ -1309,7 +1380,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     if(t.stroke_limit)field('Limit',cz(t.stroke_limit,0)+' tahů'+(t.stop_reason==='stable'?' · malba se ustálila':''));
     if(t.strokes!=null)field('Malba',t.strokes+' tahů · krytí '+cz(t.n===currentStudioNumber?currentStudioCoverage:t.coverage*100,1)+' %');
     if(Number.isFinite(t.paint_s))field('Čas malby',cz(t.paint_s,1)+' s');
-    if(t.change!=null)field('Změna RGB',cz(t.change,2)+' %');
+    if(t.change!=null)field('Změna barev',cz(t.change,2)+' %');
     if(t.d!=null&&t.gn)field('Odlišnost',cz(t.d*100/(t.gn*t.gn),1)+' %');
     if(t.w!=null)field('Příkon',cz(t.w,1)+' W');
     }
@@ -1360,12 +1431,18 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     for(const n of document.querySelectorAll('.statement,.footer,#tech'))n.hidden=view!=='#pribeh';
     closeCard();
     if(view==='#platno')placeGuide(lastPosition);
+    if(view==='#pribeh')refreshStatus();
     window.scrollTo(0,0);
   }
+  $('openProcess').addEventListener('click',()=>{
+    document.querySelector('.explain').open=true;
+    setTimeout(()=>document.querySelector('.explain').scrollIntoView(),100);
+  });
+  $('tech').addEventListener('toggle',()=>{if($('tech').open)refreshStatus()});
   let stream=null, lastStatusVersion, lastGalleryVersion;
-  const showCanvas=()=>!['#history','#pribeh'].includes(location.hash);
+  const showCanvas=()=>location.hash!=='#pribeh';
   setInterval(()=>{
-    if(document.hidden||!showCanvas())return;
+    if(document.hidden)return; if(!showCanvas()){if($('tech').open)refreshStatus();return;}
     if(lastUpdate&&Date.now()-lastUpdate>90000)offline();
     if(!lastUpdate||Date.now()-lastUpdate>6500)refreshStatus();
   },4000);
