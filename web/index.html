@@ -365,6 +365,22 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
  #tech .label div{gap:14px}
  .statement{margin-top:20px}
 }
+#work{margin-top:20px;row-gap:clamp(20px,3vw,34px)}
+#work #phone{display:none}
+#work #phone.notice{display:block;min-height:0}
+#work #strokeMeter p{margin:0 0 .65em;max-width:65ch}
+#work #strokeMeter p:last-child{margin:0}
+#work #now{font:400 clamp(24px,2.1vw,30px)/1.2 var(--serif)}
+#work #meterNote{display:block;max-width:65ch;margin:1.2em 0 0!important;padding:0;font:400 clamp(18px,1.52vw,20px)/1.6 var(--serif)!important}
+#work #brush:empty{display:none}
+#work #planText{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px}
+#work #planText h3{margin:0 0 .45em;font:400 23px/1.3 var(--serif)}
+#work #planText p{max-width:68ch;font:400 18px/1.6 var(--serif);margin-bottom:.8em}
+.frame .caption{flex-wrap:wrap}
+#followTile{font:400 17px/1.5 var(--serif);color:var(--ink);text-underline-offset:4px}
+#followTile span{color:#893e22;white-space:normal;text-wrap:pretty}
+@media(min-width:701px){.frame .caption{justify-content:space-between;text-align:left;gap:12px}}
+@media(max-width:700px){.frame .caption{flex-direction:column;gap:8px}#work #stage{line-height:1.5}}
 </style></head>
 <body>
   <div class="wrap">
@@ -376,7 +392,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     <figure class="frame">
       <div class="canvas"><div class="easel" aria-hidden="true"><span><b>●</b></span><i></i><i></i><b></b></div><canvas hidden id="liveCrop" width="84" height="84" aria-hidden="true"></canvas><div id="focusTile" hidden></div><canvas role="img" id="art" aria-label="Živá mozaika. Kliknutím na dílek otevřete jeho historii." width="1920" height="1080"></canvas><div id="companion" hidden><div id="guide" role="img"><div class="poseFrame"><canvas class="dogPose" width="256" height="256"></canvas></div></div>
 </div></div>
-      <figcaption class="caption"><span id="hint">Klepnutím na dílek zobrazíte jeho historii.</span></figcaption>
+      <figcaption class="caption"><a href="#dilek" id="followTile"><span id="tileLine">Jak vzniká dílek</span> ↓</a><span id="hint">Klepnutím na dílek zobrazíte jeho historii.</span></figcaption>
     </figure>
     <section id="participate" aria-label="Společné malování">
       <style>
@@ -606,20 +622,18 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
 })();
 </script>
 
-    <details class="explain"><summary>Jak vzniká dílek</summary>
-    <p class="authorNote">Když můj pejsek domaluje poslední dílek, plátno nesmaže. Prohlédne si, co namaloval, a začne malovat rovnou přes to. <em>Jan Zaremba</em></p>
-    <p id="meterNote" style="font:italic 1.05rem/1.5 var(--serif);margin:1em 0">Čím větší příkon naměřím na začátku dílku, tím méně nechám prosvítat minulost. <span id="paintMeter"></span></p>
-    <section class="panel" id="work"><div id="phone"></div>
+    <details class="explain" id="dilek"><summary>Jak vzniká dílek</summary>
+    <section class="panel" id="work">
       <header><h2 id="now">Jak vzniká dílek</h2><span id="stage"></span></header>
+      <div id="phone"></div>
       <div id="strokeMeter">
         <progress id="strokeBar" aria-label="Využití limitu tahů" hidden></progress>
-        <p>Před dílkem číslo jedna zmenším celou poslední vrstvu na 256 × 144 bodů. Program k ní z 917 obrázků vybere 18, které mají podobně rozložené světlo a barvy. Z každého si zkusí vypůjčit trochu kresby a barev. Udělá dvě verze, jednu s větším kontrastem.</p>
-        <p>Další dva návrhy vzniknou jen úpravou původního obrazu. Celkem jich tedy může být 38. Neuronová síť jim dá známky podle barev, kontrastu a hran. Program přitom strhne body za příliš velkou změnu. Čím líp návrh vyjde, tím větší má šanci. Když žádný nepřekoná původní obraz, poslouží jako skica jeho zmenšenina.</p>
-        <p>Skica se pak až do konce vrstvy nemění. Z ní dostane pejsek vždycky jen kousek. Namaluje ho zvlášť a hotový dílek program přimíchá k tomu, co už na plátně je.</p>
+        <p>Pejsek maluje pořád na stejné plátno. Když ho celé přemaluje, má hotovou jednu vrstvu. Než začne další, připraví si podle toho, co na plátně zůstalo, malý obrázek. Říkám mu skica.</p>
+        <p>Na skice i na plátně najdete stejný bílý rámeček. Ze skici si pejsek vezme to, co je uvnitř. Ten kousek namaluje zvlášť a pak ho položí na stejné místo na plátně. To je jeden dílek.</p>
       </div>
       <figure class="whole" id="planFigure" hidden>
         <div><canvas id="layerSketch" width="256" height="144" style="display:block;width:100%;height:auto" role="img" aria-label="Skica celé vrstvy"></canvas><i id="sketchRect" style="border:2px solid white;box-shadow:0 0 0 1px #222"></i></div>
-        <figcaption><b id="sketchSize">Skica před prvním dílkem</b><span>Tohle je předloha pro celou vrstvu. Má 256 × 144 bodů. Program ji zvětší na velikost plátna. Bílý rámeček ukazuje, který kousek teď pejsek maluje.</span></figcaption>
+        <figcaption><b id="sketchSize">Skica před prvním dílkem</b><span>Podle téhle předlohy vznikne celá vrstva. Až do posledního dílku se skica nezmění.</span></figcaption>
       </figure>
       <figure class="whole">
         <div><canvas role="img" id="underlay" width="480" height="270" aria-label="Aktuální plátno"></canvas><i id="neighborhood"></i><i id="location"></i></div>
@@ -627,12 +641,23 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       </figure>
       <div id="studio">
         <div class="process">
-          <div><div class="zoom"><canvas id="before" width="84" height="84"></canvas></div><b>Původní malba</b>Takhle místo vypadalo před prvním tahem.</div>
-          <div><div class="zoom"><canvas id="target" width="84" height="84"></canvas><i hidden class="point"></i></div><b>Vzor</b><span id="pattern"></span></div>
-          <div><div class="zoom"><canvas id="paint" width="84" height="84"></canvas><i hidden class="point"></i></div><b>Nové tahy</b>Na šedé ploše vzniká nový dílek podle vzoru. Kroužek ukazuje poslední zaznamenaný tah.</div>
-          <div><div class="zoom"><canvas id="result" width="84" height="84"></canvas></div><b id="resultName">Na plátně</b><span id="mix"></span></div>
+          <div><div class="zoom"><canvas id="target" width="84" height="84"></canvas><i hidden class="point"></i></div><b>1. Kousek skici</b><span id="pattern"></span></div>
+          <div><div class="zoom"><canvas id="paint" width="84" height="84"></canvas><i hidden class="point"></i></div><b>2. Nová malba</b><span id="paintText">Pejsek zkouší napodobit vzor na šedém podkladu.</span></div>
+          <div><div class="zoom"><canvas id="before" width="84" height="84"></canvas></div><b>3. Co je pod ní</b>Takhle místo vypadalo, než na něj pejsek položil nový dílek.</div>
+          <div><div class="zoom"><canvas id="result" width="84" height="84"></canvas></div><b id="resultName">4. Výsledek</b><span id="mix"></span></div>
         </div>
+        <p id="meterNote"></p>
         <div id="brush"></div>
+      </div>
+      <div id="planText">
+        <h3>Kdy je obraz hotový?</h3>
+        <p>Po posledním dílku program porovná dvě hotové vrstvy. Všímá si hlavně tvarů a obrysů. Zkouší to na třech různě velkých zmenšeninách bez barev. Čím víc si odpovídají, tím menší číslo vyjde.</p>
+        <p>Když změna dvakrát za sebou klesne pod 15&nbsp;%, program uloží obraz do Proměn. Pejsek dostane novou předlohu, ale maluje dál na stejném plátně. Starý obraz pod ní pořád prosvítá.</p>
+        <p id="structureNote" hidden></p>
+        <h3>Jak vznikne skica před prvním dílkem?</h3>
+        <p>Když pejsek pokračuje ve stejném obraze, program zmenší poslední dokončenou vrstvu na 256 × 144 bodů. Pro nový obraz si nechá od devítky navrhnout čtyři skici a použije tu, která se tvary nejvíc liší od minulé malby. Z 917 obrázků k ní vybere 18, které mají podobně rozložené světlo a barvy. Z každého si zkusí vypůjčit trochu kresby a barev. Udělá dvě verze, jednu s větším kontrastem.</p>
+        <p>Další dva návrhy vzniknou jen úpravou původního obrazu. Celkem jich tedy může být 38. Neuronová síť jim dá známky podle barev, kontrastu a hran. Program přitom strhne body za příliš velkou změnu. Čím líp návrh vyjde, tím větší má šanci. Když žádný nepřekoná původní obraz, poslouží jako skica jeho zmenšenina.</p>
+        <p>Štětec pak dostává vždycky jen výřez ze zvětšené skici. Než udělá jeden tah, program jich vyzkouší 32 nanečisto. Čím víc se díky tahu přiblíží vzoru, tím větší šanci má tah na výběr. Další tah už počítá podle toho, co po předchozím na dílku přibylo.</p>
       </div>
     </section>
       </details>
@@ -718,7 +743,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
         <p>Celý tehdejší mozeček zabíral pouhých 2,2 MB. Vešel by se na dvě staré diskety.</p>
         <p class="chapter"><span class="initial">U</span> dílku číslo 4&nbsp;205 jsem štětec předal vlastnímu miniaturnímu modelu. Postupně jsem ho tolikrát předělával, že jsem si jednotlivé verze začal číslovat. Jedna z nich, devítka, uměla udělat skicu celého obrazu. Po oříznutí z ní zbylo 32 bodů na šířku a 18 na výšku.</p>
         <h3>Co se děje před prvním dílkem</h3>
-        <p>Od vrstvy číslo 80 mi skicu chystá sedmnáctka. Vychází z toho, co na plátně zůstalo z minula. Na stránce <a id="openProcess" href="#platno">Plátno</a> si rozbalte „Jak vzniká dílek“. Uvidíte skicu celé vrstvy i to, co z ní zatím pejsek namaloval.</p>
+        <p>Od vrstvy číslo 80 mi skicu chystá sedmnáctka. Vychází z toho, co na plátně zůstalo z minula. Podívejte se, <a id="openProcess" href="#dilek">jak vzniká dílek</a>. Uvidíte skicu celé vrstvy i to, co z ní zatím pejsek namaloval.</p>
         <p>Kolik toho vlastně pozná? V osmdesáté vrstvě je vidět okno a vpravo dole kytky. V další vrstvě už se kytky začínají ztrácet. Pejsek dovede změřit, jak výrazná je hrana mezi světlou a tmavou plochou. Že právě přemalovává kytku, to neví.</p>
         <p>A někdy si vystačí s tím, co už má. Třeba před prvním dílkem vrstvy 83 program jen doostřil zmenšeninu předchozí vrstvy a přidal kontrast.</p>
         <h3>Jak pejsek vybírá tah</h3>
@@ -973,7 +998,9 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
   new ResizeObserver(()=>placeGuide(lastPosition)).observe(art);
 
   function say(line){
-    if($('phone').textContent!==line)$('phone').textContent=line;
+    const notice=action==='cooling'||line.startsWith('Čekám na nové');
+    $('phone').classList.toggle('notice',notice);
+    $('phone').textContent=notice?line:'';
 
   }
   let studioKey='',currentStudioNumber=null,currentStudioCoverage=null;
@@ -1049,19 +1076,22 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     studioKey=key;
     currentStudioNumber=s.cycle; currentStudioCoverage=d.coverage;
     $('result').opacity=d.coverage/100;
-    $('resultName').textContent=d.result?(s.last_n>=s.cycle?'Na plátně':'Výsledek'):'Odhad';
+
     for(const id of ['before','target','paint','result'])preview(id,d[id],s.cycle);
     showBlend();
     paintLiveCrop();
     const number=n=>cz(n,Number.isInteger(n)?0:1);
-    $('paintMeter').textContent=d.power_blend && d.power!=null && d.coverage!=null ? 'Na začátku dílku č. '+s.cycle+' byl příkon '+number(d.power)+' W a krytí '+number(d.coverage)+' %.' : '';
-    const saved=d.result && s.last_n>=s.cycle;
-    $('now').textContent=(saved?'Poslední dílek':d.result?'Ukládám dílek':'Právě vzniká')+' #'+number(s.cycle);
-    const bar=$('strokeBar');
-    const limit=d.stroke_limit||d.total;
-    bar.hidden=!limit;
-    if(limit){bar.max=limit;bar.value=d.count||0;}
-    $('stage').textContent='Vrstva '+d.layer+(d.layer_position?' · dílek '+d.layer_position:'')+' · '+strokeText(d);
+    const saved=!!d.result && s.last_n>=s.cycle;
+    const pos=['vlevo nahoře','nahoře uprostřed','vpravo nahoře','vlevo uprostřed','uprostřed','vpravo uprostřed','vlevo dole','dole uprostřed','vpravo dole'][3*Math.floor((d.y+d.height/2)/360)+Math.floor((d.x+d.width/2)/640)];
+    const phase=s.phase==='cooling'?'Pejsek čeká, až počítač vychladne':saved?'Poslední dílek je '+pos:d.result?'Ukládám dílek '+pos:'Pejsek maluje '+pos;
+    $('tileLine').textContent=phase+' · Jak vzniká dílek';
+    $('now').textContent='Dílek č. '+number(s.cycle);
+    $('stage').textContent='Vrstva '+d.layer+(d.layer_position?' · '+d.layer_position+'. dílek':'')+' · '+pos;
+    $('strokeBar').hidden=true;
+    const total=d.count||d.stroke_limit||d.total;
+    const time=Number.isFinite(d.seconds)?' za '+number(d.seconds)+' s':'';
+    $('paintText').textContent=d.paint&&total?'Na šedém podkladu pejsek udělal '+number(total)+' tahů'+time+'.':total?'Podle vzoru teď '+(d.engine==='c-wasm'?'prohlížeč':'počítač galerie')+' počítá '+number(total)+' tahů.':'Každý dílek začíná na šedé ploše.';
+    $('resultName').textContent=saved?'4. Na plátně':'4. Výsledek';
     const first=d.layer_position===1;
     const prior=locations.get(s.cycle-1);
     const prev=prior&&prior.layer===d.layer?prior:tilesData?.items?.findLast(t=>t.n===s.cycle-1 && t.layer===d.layer);
@@ -1091,14 +1121,13 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
 
 
     if(d.guide_percent===100){
-      $('where').textContent='Bílý rámeček ukazuje polohu dílku na plátně.';
+      $('where').textContent='Tady se obrázek mění dílek po dílku. Pod novými tahy pořád prosvítá předchozí malba.';
       $('neighborhood').hidden=true;
-      $('pattern').textContent='Tohle je výřez ze zvětšené skici celé vrstvy.';
+      $('pattern').textContent='Takhle vypadá zvětšený kousek uvnitř rámečku.';
     }else if(d.guide_percent){
       $('where').textContent='Bílý rámeček ukazuje místo na plátně, ze kterého vycházím.'+(prev?' Přerušovaný označuje předchozí dílek.':'');
       $('pattern').textContent='Společná skica má ve vzoru váhu '+d.guide_percent+' %. Zůstává stejná až do posledního dílku.';
     }
-    if(d.model&&Number.isFinite(d.temperature))$('pattern').textContent+=' Teplota modelu '+(d.model==='galumima-v14'?Math.round(d.temperature*100)+' %':cz(d.temperature,2))+'.';
     const brush=$('brush');
     brush.replaceChildren();
     if(d.stroke){
@@ -1109,11 +1138,22 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       strokePoint={x:(x+u)/256,y:(y+v)/256,rgb:[r,g,b].map(n=>Math.max(0,Math.min(255,Math.round(255*n)))),place};
     }else{
       strokePoint=null;
-      brush.textContent='Připravuji vzor pro první tah.';
+      brush.textContent='';
     }
     refreshPoint();
-    const power=d.power==null?'Měřič je nedostupný. Používám náhradní krytí.':'Příkon na začátku dílku byl '+number(d.power)+' W.';
-    $('mix').textContent=(d.power_blend?power+' ':'')+'Nová malba má krytí '+number(d.coverage)+' %. Z původního obrazu zůstává '+number(100-d.coverage)+' %.';
+    const last=d.structure;
+    $('structureNote').hidden=!last;
+    if(last){
+      const diff=last.change;
+      const value=Number.isFinite(diff)?(diff<.15&&diff>=.1495?'těsně pod 15':cz(diff*100,1))+' %':'';
+      $('structureNote').textContent=last.new_motif?'Vrstva '+last.layer+' je první vrstvou nového obrazu. S ní porovnám další vrstvu.':
+        value?'Mezi vrstvami '+(last.layer-1)+' a '+last.layer+' vyšla změna struktury '+value+'. '+(last.finished?'Obraz je uložený v Proměnách.':last.streak===1?'Poprvé pod hranicí. Rozhodne další vrstva.':'Pejsek pokračuje ve stejném obraze.'):'Na porovnání zatím chybí druhá vrstva.';
+    }
+    const fresh=d.coverage, oldShare=100-fresh;
+    $('mix').textContent=Number.isFinite(fresh)?number(fresh)+' % nové malby a '+number(oldShare)+' % původní.':'Nová malba se spojí s původní.';
+    $('meterNote').textContent=!Number.isFinite(fresh)?'':(Number.isFinite(d.power)?
+      'Proč zrovna '+number(fresh)+' %? Na začátku dílku naměřila zásuvka '+number(d.power)+' W. Čím víc si počítač bere, tím víc nová malba překryje tu starou. Při 14 W a méně tvoří nová malba 40 %, při 17 W a víc 85 %.':
+      'Zásuvka tentokrát neposlala údaj o příkonu. Program proto použil předem nastavený podíl nové malby.');
   }
 
   function strokeText(d){
@@ -1173,7 +1213,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     $('elapsed').hidden=true;
     $('live').dataset.state='off';
     $('live').textContent='Čekám na data';
-    $('now').textContent='Poslední známý stav';
+    $('now').textContent='Poslední známý stav';$('tileLine').textContent='Čekám na údaje · Jak vzniká dílek';studioKey='';
     studioKey='';
     say('Čekám na nové údaje z galerie.');
   }
@@ -1256,7 +1296,8 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     const yesterday=new Date(Date.parse(today+'T12:00Z')-86400000).toISOString().slice(0,10);
     const dated=g.filter(it=>it.file.includes('otisk-')).sort((a,b)=>b.day.localeCompare(a.day));
     const layers=g.filter(it=>it.file.includes('vrstva-'));
-    for(const it of dated.concat(layers)){
+    const completed=g.filter(it=>it.file.includes('obraz-'));
+    for(const it of completed.concat(dated,layers)){
       const date=it.day.split('-');
       const name=date.length===3?(it.day===yesterday?'Včera · ':'')+Number(date[2])+'. '+Number(date[1])+'. '+date[0]:it.day;
       when.add(new Option(name,it.file));
@@ -1432,12 +1473,12 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     closeCard();
     if(view==='#platno')placeGuide(lastPosition);
     if(view==='#pribeh')refreshStatus();
-    window.scrollTo(0,0);
+    if(location.hash==='#dilek'){
+      $('dilek').open=true;
+      requestAnimationFrame(()=>$('dilek').scrollIntoView());
+    }else window.scrollTo(0,0);
   }
-  $('openProcess').addEventListener('click',()=>{
-    document.querySelector('.explain').open=true;
-    setTimeout(()=>document.querySelector('.explain').scrollIntoView(),100);
-  });
+  $('followTile').addEventListener('click',()=>{$('dilek').open=true});
   $('tech').addEventListener('toggle',()=>{if($('tech').open)refreshStatus()});
   let stream=null, lastStatusVersion, lastGalleryVersion;
   const showCanvas=()=>location.hash!=='#pribeh';
