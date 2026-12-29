@@ -1478,7 +1478,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       requestAnimationFrame(()=>$('dilek').scrollIntoView());
     }else window.scrollTo(0,0);
   }
-  $('followTile').addEventListener('click',()=>{$('dilek').open=true});
+  $('followTile')?.addEventListener('click',()=>{$('dilek').open=true});
   $('tech').addEventListener('toggle',()=>{if($('tech').open)refreshStatus()});
   let stream=null, lastStatusVersion, lastGalleryVersion;
   const showCanvas=()=>location.hash!=='#pribeh';
