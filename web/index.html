@@ -133,11 +133,19 @@
   .ped .triptych{display:block;width:100%;aspect-ratio:3/1;border-radius:4px}
   .ped .labels{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:11px}
   .ped .ped-col{margin:9px 0}
-  .ped .ped-meta .k{min-width:83px}
+  .ped .ped-meta .k{min-width:104px}
+  .ped .ped-when{color:var(--muted);font-size:12px}
+  .ped .ped-story{margin:10px 0;font-size:13px;line-height:1.45}
+  .ped .ped-more summary{cursor:pointer;color:var(--muted);font-size:12px;padding:4px 0}
+  .ped:not(.pinned) .ped-more{display:none}
   .ped .hint{margin:10px 0 4px;color:var(--muted);font-size:11px}
-  .ped .trail{display:flex;flex-wrap:wrap;gap:3px}
-  .trail button{min-width:24px;border-radius:3px;background:#eeeae1}
-  .trail button[aria-pressed=true]{color:white;background:#292722}
+  .ped .trail{display:flex;gap:2px;height:52px;padding:3px 0}
+  .ped .trail button{flex:1;min-width:0;padding:0;display:flex;flex-direction:column;border-radius:2px;overflow:hidden}
+  .ped .trail button i{flex:1;width:100%}
+  .ped .trail button[aria-pressed=true]{outline:2px solid #292722;outline-offset:1px}
+  .ped .trailEnds{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin:4px 0 12px}
+  .ped .band{display:flex;height:84px;border-radius:4px;overflow:hidden}
+  .ped .band i{flex:1}
   #split{--cut:50%;aspect-ratio:16/9;position:relative;background:#e6e1d7;border-radius:3px;overflow:hidden;isolation:isolate}
   #split img,#present{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   #past{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
@@ -1352,7 +1360,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     const now=art.getBoundingClientRect();
     inspectTile({type:'click',clientX:now.left+u*now.width,clientY:now.top+v*now.height});
   }
-  let pinned=false, records=[], selected=0, cursor=[];
+  let moreOpen=false, pinned=false, records=[], selected=0, cursor=[];
   function sizeOf(t){return t.gn===7?42:t.gn===11?66:84}
   function color(h){return /^#?[a-f0-9]{6}$/i.test(h)?'#'+h.replace('#',''):'#888'}
   function add(tag,parent,text,cls){
@@ -1364,9 +1372,25 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     const t=records[index], size=sizeOf(t);
     ped.replaceChildren();
     const head=add('div',ped,'','ped-head');
-    add('span',head,'#'+t.n,'ped-n');
-    add('span',head,'Vrstva '+t.layer,'ped-sub');
+    add('span',head,'Vrstva '+t.layer,'ped-n');
+    if(t.t)add('span',head,new Date(t.t*1000).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'}),'ped-when');
     if(pinned)add('button',head,'Zavřít').onclick=closeCard;
+    add('div',ped,!pinned?'Kliknutím otevřete historii místa':records.length>1?'Jak se místo měnilo · posledních '+records.length+' vrstev':'Historie místa','hint');
+    // Časová osa: vlevo nejstarší, vpravo nejnovější, sloupec = barvy po dané vrstvě.
+    const trail=add('div',ped,'','trail');
+    for(let i=records.length-1;i>=0;i--){
+      const r=records[i],b=add('button',trail,'');
+      for(const h of r.palette||[r.h])add('i',b,'').style.background=color(h);
+      b.title='Vrstva '+r.layer+' · #'+r.n;
+      b.setAttribute('aria-label',b.title);
+      b.setAttribute('aria-pressed',String(i===index));
+      b.onclick=()=>showRecord(i);
+    }
+    if(records.length>1){
+      const ends=add('div',ped,'','trailEnds');
+      add('span',ends,'Vrstva '+records.at(-1).layer);
+      add('span',ends,'Vrstva '+records[0].layer);
+    }
     if(t.active){
       const strip=add('canvas',ped,'','triptych');
       strip.width=252;strip.height=84;strip.id='activeStrip';
@@ -1386,6 +1410,9 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       }).catch(()=>{img.replaceWith('Náhled se nepodařilo načíst.');});
       const labels=add('div',ped,'','labels');
       for(const name of ['Podklad','Malba','Výsledek'])add('span',labels,name);
+    }else if(t.palette){
+      const band=add('div',ped,'','band');
+      for(const h of t.palette)add('i',band,'').style.background=color(h);
     }else{
       const box=add('div',ped,'','ped-mid');
       const crop=add('canvas',box,'');
@@ -1394,15 +1421,28 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       if(lastFrame!==null)crop.getContext('2d').drawImage(art,left,top,Math.min(1920,t.x+size)-left,Math.min(1080,t.y+size)-top,0,0,80,80);
       add('span',box,'Dnešní podoba místa na plátně. Původní náhled chybí.');
     }
-    const row=add('div',ped,'','ped-col');
-    add('span',row,t.palette?'Výsledek':'Barva');
-    for(const h of t.palette||[t.h])add('span',row,'','ped-sw').style.background=color(h);
-    if(!t.palette)add('span',row,t.c||'');
-    const meta=add('div',ped,'','ped-meta');
+    if(t.palette&&!t.strip)add('div',ped,'Barvy místa po této vrstvě','ped-col');
+    else{
+      const row=add('div',ped,'','ped-col');
+      add('span',row,t.palette?'Výsledek':'Barva');
+      for(const h of t.palette||[t.h])add('span',row,'','ped-sw').style.background=color(h);
+      if(!t.palette)add('span',row,t.c||'');
+    }
+    const story=[];
+    if(t.strokes)story.push('Pejsek tu položil '+cz(t.strokes,0)+' tahů.');
+    if(t.coverage!=null)story.push('Nová malba zakryla '+cz(t.n===currentStudioNumber?currentStudioCoverage:t.coverage*100,0)+' % toho, co bylo pod ní.');
+    if(t.change!=null)story.push(t.change<2?'Barvy se skoro nezměnily.':t.change<6?'Barvy se trochu posunuly.':'Barvy se výrazně změnily.');
+    if(story.length)add('p',ped,story.join(' '),'ped-story');
+    const more=add('details',ped,'','ped-more');
+    add('summary',more,'Podrobnosti');
+    more.open=moreOpen;
+    more.ontoggle=()=>{if(more.isConnected){moreOpen=more.open;placeCard()}};
+    const meta=add('div',more,'','ped-meta');
+    field('Číslo dílku','#'+t.n);
     function field(k,v){
       const line=add('div',meta,''); add('span',line,k,'k'); line.append(String(v));
     }
-    const model={'galumima-v14':'GALUMIMA v14','galumima-v9':'GALUMIMA v9 · VAE',painter:'Gemma 270M · malíř',ft:'Gemma 270M · doladěná',base:'Gemma 270M',test:'Testovací vzor'};
+    const model={'galumima-v19':'GALUMIMA v19','galumima-v14':'GALUMIMA v14','galumima-v9':'GALUMIMA v9 · VAE',painter:'Gemma 270M · malíř',ft:'Gemma 270M · doladěná',base:'Gemma 270M',test:'Testovací vzor'};
     field('Původ',({image:'Rekonstrukce z otisku',history:'Vzor ze zálohy',r:'Náhodný vzor'}[t.s]||model[t.ml]||'Nezaznamenán')+(t.estimated?' (odhad)':''));
     if(t.t)field('Vznik',new Date(t.t*1000).toLocaleString('cs-CZ'));
     if(t.palette&&t.c)field('Tón malby',t.c);
@@ -1413,30 +1453,23 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     if(t.history_layers)field('Podklad','Celý obraz · vrstev '+t.history_layers);
     if(t.layer_position)field('Pořadí ve vrstvě',t.layer_position);
     if(t.guide_percent)field('Společná skica',(t.planner|| (t.layer>=80?'v17':'v9'))+' · vrstva '+t.layer);
-    if(t.guide_percent===100)field('Podklad vzoru','Výřez společné skici');
+    if(t.guide_percent===100){/* skica je uvedena výš */}
     else if(t.guide_percent)field('Podklad vzoru',t.context?'Původní místo a předchozí dílek':'Původní místo na plátně');
     else if(t.context===1)field('Předloha','Předchozí dílek');
     else if(t.layer_position===1 && t.context===0)field('Předloha','Bez předlohy');
     else if(t.context)field('Okolí',t.context+' × '+t.context+' · využito '+t.fields+' z '+t.context**2+' polí');
-    if(t.stroke_limit)field('Limit',cz(t.stroke_limit,0)+' tahů'+(t.stop_reason==='stable'?' · malba se ustálila':''));
+    if(t.stroke_limit&&t.stroke_limit!==t.strokes)field('Limit',cz(t.stroke_limit,0)+' tahů'+(t.stop_reason==='stable'?' · malba se ustálila':''));
     if(t.strokes!=null)field('Malba',t.strokes+' tahů · krytí '+cz(t.n===currentStudioNumber?currentStudioCoverage:t.coverage*100,1)+' %');
     if(Number.isFinite(t.paint_s))field('Čas malby',cz(t.paint_s,1)+' s');
     if(t.change!=null)field('Změna barev',cz(t.change,2)+' %');
     if(t.d!=null&&t.gn)field('Odlišnost',cz(t.d*100/(t.gn*t.gn),1)+' %');
     if(t.w!=null)field('Příkon',cz(t.w,1)+' W');
     }
-    add('div',ped,pinned?'Historie místa · od nejnovější':'Kliknutím otevřete historii místa','hint');
-    const trail=add('div',ped,'','trail');
-    records.forEach((r,i)=>{
-      const b=add('button',trail,r.layer);
-      b.style.borderBottom='5px solid '+color(r.h);
-      b.title='Vrstva '+r.layer+' · #'+r.n;
-      if(r.active||r.context===7)b.textContent=r.layer+' · #'+r.n;
-      b.setAttribute('aria-pressed',String(i===index));
-      b.onclick=()=>showRecord(i);
-    });
     ped.hidden=false;
     ped.classList.toggle('pinned',pinned);
+    placeCard();
+  }
+  function placeCard(){
     const [x,y]=cursor,w=ped.offsetWidth,h=ped.offsetHeight;
     ped.style.left=Math.max(6,Math.min(innerWidth-w-6,x+w+20>innerWidth?x-w-14:x+14))+'px';
     ped.style.top=Math.max(6,Math.min(innerHeight-h-6,y+12))+'px';
@@ -1452,6 +1485,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       if(saved>=0&&!activeRecord.saved)hits.splice(saved,1);
       if(saved<0||!activeRecord.saved)hits.unshift(activeRecord);
     }
+    hits.splice(20);  // starší vrstvy zůstávají v datech, na kartičce už nic neříkají
     if(!hits.length)return closeCard();
     const pin=e.type==='click';
     if(!pin&&!ped.hidden&&hits.length===records.length&&hits.every((t,i)=>t===records[i]))return;
