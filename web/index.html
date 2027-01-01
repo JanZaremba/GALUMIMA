@@ -423,11 +423,10 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       <div class="title"><h1>Galerie umělé <em>imaginace</em></h1><p class="lede">Obraz, který v&nbsp;reálném čase maluje malá neuronová síť.</p></div>
       <nav aria-label="Galerie"><a href="#platno">Živá malba</a><a href="#history">Proměny</a><a href="#pribeh">Příběh</a></nav>
     </header>
-    <div class="intro"><p>GALUMIMA <span>·</span> Jan Zaremba</p><div class="liveRow"><span id="live" data-state="off">Připojuji…</span><time id="elapsed" hidden title="Doba provozu galerie včetně přestávek a chlazení"></time></div></div>
     <figure class="frame">
       <div class="canvas"><div class="easel" aria-hidden="true"></div><canvas hidden id="liveCrop" width="84" height="84" aria-hidden="true"></canvas><div id="focusTile" hidden></div><canvas role="img" id="art" aria-label="Živá mozaika. Kliknutím na dílek otevřete jeho historii." width="1920" height="1080"></canvas><span class="easel-clamp" aria-hidden="true"></span><div id="companion" hidden><div id="guide" role="img"><div class="poseFrame"><canvas class="dogPose" width="256" height="256"></canvas></div></div>
 </div></div>
-      <figcaption class="caption"><span id="hint">Klepnutím na dílek zobrazíte jeho historii.</span></figcaption>
+      <figcaption class="caption"><div class="intro"><p>GALUMIMA <span>·</span> Jan Zaremba</p><div class="liveRow"><span id="live" data-state="off">Připojuji…</span><time id="elapsed" hidden title="Doba provozu galerie včetně přestávek a chlazení"></time></div></div><span id="hint">Klepnutím na dílek zobrazíte jeho historii.</span></figcaption>
     </figure>
     <section id="participate" aria-label="Společné malování">
       <style>
@@ -576,6 +575,57 @@ nav{font-size:14px}
 #participate summary,.explain>summary,details.panel>summary{padding:15px 0;font-size:18px}
 }
 /* /galerie */
+/* galerie v3 2027-01-01 (smazat cely blok = navrat vzhledu) */
+@font-face{font-family:Newsreader;font-weight:400 500;font-display:swap;src:url(/typografie/newsreader-latin.woff2) format("woff2")}
+@font-face{font-family:Newsreader;font-weight:400 500;font-display:swap;src:url(/typografie/newsreader-latin-ext.woff2) format("woff2");unicode-range:U+0100-017F}
+@font-face{font-family:Newsreader;font-style:italic;font-weight:400;font-display:swap;src:url(/typografie/newsreader-latin-italic.woff2) format("woff2")}
+@font-face{font-family:Newsreader;font-style:italic;font-weight:400;font-display:swap;src:url(/typografie/newsreader-latin-ext-italic.woff2) format("woff2");unicode-range:U+0100-017F}
+@font-face{font-family:Manrope;font-weight:400 700;font-display:swap;src:url(/typografie/manrope-latin.woff2) format("woff2")}
+@font-face{font-family:Manrope;font-weight:400 700;font-display:swap;src:url(/typografie/manrope-latin-ext.woff2) format("woff2");unicode-range:U+0100-017F}
+/* stupnice: 40 nazev, 30 nadpis, 20 oddil, 18 text, 15 ovladani, 13 popisek */
+:root{--serif:Newsreader,Georgia,serif;--sans:Manrope,system-ui,sans-serif;--t1:clamp(29px,3.1vw,40px);--t2:clamp(25px,2.3vw,30px);--t3:20px;--t4:18px;--t5:15px;--t6:13px}
+body{font-family:var(--sans);font-optical-sizing:auto}
+.mast h1{font-size:var(--t1);letter-spacing:-.022em;line-height:1.1}
+.statement h2,.compareHead h2,#work #now{font-size:var(--t2);letter-spacing:-.016em;line-height:1.2}
+.lede{font-size:var(--t4);line-height:1.45;letter-spacing:0;margin-top:8px}
+#brushTitle,#participate summary,.explain>summary,details.panel>summary,.growth summary,#work #planText h3{font-size:var(--t3)!important;letter-spacing:-.008em;line-height:1.35}
+.growth h3{font-size:24px;letter-spacing:-.01em}
+.story p,#strokeMeter p,#work #planText p,#work #meterNote,.growth li p{font-size:var(--t4)!important;line-height:1.62!important;letter-spacing:0}
+nav,#participate #takeBrush{font:500 var(--t5)/1.3 var(--sans)!important;letter-spacing:-.005em}
+.intro p,#live,#hint,#participate .invitation,.label dt,#tech dt,#stage,#where,#mix,#pattern,#paintText{font-family:var(--sans);font-size:var(--t6)!important;letter-spacing:0}
+.label dd,#tech dd{font-family:var(--sans);font-size:var(--t5)!important;font-variant-numeric:tabular-nums}
+.story .initial{color:#793a26;font:400 3.5em/.82 var(--serif);background:none;height:auto;min-width:0;margin:.06em .09em 0 0}
+/* obraz ma prednost: zahlavi nizsi, popiska az pod stojanem jako v galerii */
+.wrap{max-width:min(1240px,max(960px,130svh))}
+.mast{padding:clamp(20px,3.2vh,38px) 0 clamp(14px,2.2vh,24px);align-items:flex-end}
+.frame{padding-top:3.6%}
+.caption{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:baseline;gap:4px 20px;padding:14px 0 20px;text-align:left}
+.caption .intro.intro:not([hidden]){display:contents}
+.caption .intro p{grid-area:1/1;margin:0}
+.caption #hint{grid-area:1/2;text-align:center}
+.caption .liveRow{grid-area:1/3;justify-self:end;display:block}
+#live{color:var(--faint);width:8.4em}
+#elapsed,#elapsed[hidden]{display:none!important}
+/* technika stranou */
+details.panel:not(#tech){margin-top:34px}
+details.panel:not(#tech)>summary{font-size:var(--t5)!important;font-family:var(--sans);color:var(--faint)}
+/* stojan: tenky malirsky, stin z tehoz modelu (stojan.py) */
+.easel::after{content:none}
+.easel::before{left:-3cqw;width:108cqw;height:72cqw;top:calc(100% - 60.96cqw);background:url("./stojan-malirsky.svg") 0 0/100% 100% no-repeat,url("./stin-malirsky.webp") 0 0/100% 100% no-repeat}
+.easel-clamp{left:48.2cqw;width:3.6cqw;height:1.25cqw;top:-.75cqw;border-radius:.25cqw;background:linear-gradient(#857b72,#625a53 30%,#47413c);filter:drop-shadow(0 .12cqw .14cqw #21180f66)}
+/* prave malovany dilek: jen slaby svetly lem */
+#focusTile{box-shadow:inset 0 0 0 1px #fffaf066,0 0 .5cqw #fffaf040}
+@media(max-width:700px){
+.mast{align-items:flex-start;gap:10px}
+.lede{font-size:17px}
+.caption{grid-template-columns:1fr auto}
+.caption #hint{grid-area:2/1/3/3;margin-top:2px}
+.caption .liveRow{grid-area:1/2}
+#participate #takeBrush{min-width:0;padding:10px 13px;font-size:14px!important}
+.story p,#strokeMeter p,#work #planText p,#work #meterNote,.growth li p{font-size:17px!important}
+}
+/* /galerie v3 */
+
 #participate .brushAction{position:relative;display:inline-flex}
 #participate .brushTooltip{position:absolute;z-index:5;inset-inline-end:0;top:100%;
   width:min(268px,calc(100vw - 44px));padding:11px 13px;
