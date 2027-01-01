@@ -398,6 +398,11 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
 .growth li{padding-bottom:12px}
 .growth li:before{top:3px}
 .growth li:not(:last-child):after{top:30px;bottom:0}
+#participate #brushStatus{margin:-6px 0 16px;max-width:68ch;color:#68645f}
+@media(max-width:700px){#participate #brushStatus{margin-top:0}}
+#participate #takeBrush{position:relative;overflow:hidden;isolation:isolate;min-width:172px}
+#brushFill{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#participate[data-active] button#takeBrush{color:#2a1208}
 .caption{flex-direction:column;align-items:center;gap:6px}
 .caption .about{margin:0;max-width:60ch;font:400 clamp(17px,1.5vw,20px)/1.45 var(--serif);color:#353535;text-align:center;text-wrap:balance}
 #planFigure[hidden]+.whole{grid-column:1/-1}
@@ -409,7 +414,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
 .growth li[aria-current] summary{color:#893e22}
 </style></head>
 <body>
-<noscript><section lang="en"><h2>About this page (for readers without JavaScript and for AI assistants)</h2><dl><dt>What it is</dt><dd>A live online gallery with one canvas that is continuously repainted by GALUMIMA, a small image model made by Jan Zaremba with help from Codex and Claude Code. The author calls it his little dog (pejsek): a metaphor for a small specialist that is trained, not a claim that it equals human art.</dd><dt>Hardware</dt><dd>Raspberry Pi 3 B, a small computer introduced in 2016. Images are generated on the device, not in a cloud service.</dd><dt>Model</dt><dd>GALUMIMA v20, in use since layer 146 (1 January 2027). A small latent diffusion network trained on a collection of 917 pictures the author had saved over the years. It uses an existing small image encoder and decoder (TAESD).</dd><dt>How a layer is made</dt><dd>The model looks at the current canvas, starts from random noise and invents a small design for the whole layer. The canvas is then painted tile by tile (84 x 84 px). For each tile the same model repaints the matching part of the design in its own way. It does not place real brush strokes; the stroke-like texture is generated.</dd><dt>Canvas</dt><dd>1920 x 1080 px, about 300 tiles per layer, a little over an hour per layer. New paint covers 40 to 85 percent of the old one depending on the measured power draw of the computer, so older layers show through.</dd><dt>History</dt><dd>December 2026: icons by Google's Gemma 3 270M. 22 December: own model v9 with brush strokes. 28 December: v14 brush and v17 planner that borrowed motifs from the picture collection. 31 December: v19 made its own designs. 1 January 2027: v20 designs the layer and repaints every tile.</dd><dt>Live data</dt><dd>out/status.json holds the current layer, tile number, chip temperature and power draw; out/current.png is the current canvas; out/gallery.json lists archived layers.</dd><dt>Language</dt><dd>The visible text is in Czech. Sections: Plátno (live canvas), Proměny (compare with older states), Příběh (the author's story and the timeline).</dd></dl></section></noscript>
+<noscript><section lang="en"><h2>About this page (for readers without JavaScript and for AI assistants)</h2><dl><dt>What it is</dt><dd>A live online gallery with one canvas that is continuously repainted by GALUMIMA, a small image model made by Jan Zaremba with help from Codex and Claude Code. The author calls it his little dog (pejsek): a metaphor for a small specialist that is trained, not a claim that it equals human art.</dd><dt>Hardware</dt><dd>Raspberry Pi 3 B, a small computer introduced in 2016. Images are generated on the device, not in a cloud service.</dd><dt>Model</dt><dd>GALUMIMA v20, in use since layer 146 (1 January 2027). A small latent diffusion network trained on a collection of 917 pictures the author had saved over the years. It uses an existing small image encoder and decoder (TAESD).</dd><dt>How a layer is made</dt><dd>The model looks at the current canvas, starts from random noise and invents a small design for the whole layer. The canvas is then painted tile by tile (84 x 84 px). For each tile the same model repaints the matching part of the design in its own way. It does not place real brush strokes; the stroke-like texture is generated.</dd><dt>Canvas</dt><dd>1920 x 1080 px, about 300 tiles per layer, a little over an hour per layer. New paint covers 40 to 85 percent of the old one depending on the measured power draw of the computer, so older layers show through.</dd><dt>History</dt><dd>December 2026: icons by Google's Gemma 3 270M. 22 December: own model v9 with brush strokes. 28 December: v14 brush and v17 planner that borrowed motifs from the picture collection. 31 December: v19 made its own designs. 1 January 2027: v20 designs the layer and repaints every tile.</dd><dt>Visitors can paint</dt><dd>A visitor can take over painting. The same v20 network then runs in their browser and invents the tiles, while the gallery checks two randomly chosen steps of each tile and puts it on the canvas.</dd><dt>Live data</dt><dd>out/status.json holds the current layer, tile number, chip temperature and power draw; out/current.png is the current canvas; out/gallery.json lists archived layers.</dd><dt>Language</dt><dd>The visible text is in Czech. Sections: Plátno (live canvas), Proměny (compare with older states), Příběh (the author's story and the timeline).</dd></dl></section></noscript>
   <div class="wrap">
     <header class="mast">
       <h1>Galerie umělé <em>imaginace</em></h1>
@@ -419,9 +424,10 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     <figure class="frame">
       <div class="canvas"><div class="easel" aria-hidden="true"><span><b>●</b></span><i></i><i></i><b></b></div><canvas hidden id="liveCrop" width="84" height="84" aria-hidden="true"></canvas><div id="focusTile" hidden></div><canvas role="img" id="art" aria-label="Živá mozaika. Kliknutím na dílek otevřete jeho historii." width="1920" height="1080"></canvas><div id="companion" hidden><div id="guide" role="img"><div class="poseFrame"><canvas class="dogPose" width="256" height="256"></canvas></div></div>
 </div></div>
-      <figcaption class="caption"><p class="about">Malý počítač tu bez přestání maluje jeden obraz. Každá vrstva překryje tu předchozí, ale nikdy úplně.</p><span id="hint">Klepnutím na dílek zobrazíte jeho historii.</span></figcaption>
+      <figcaption class="caption"><p class="about">Maličká neuronová síť tu tvoří velké věci v&nbsp;reálném čase. Přidáte se?</p><span id="hint">Klepnutím na dílek zobrazíte jeho historii.</span></figcaption>
     </figure>
-    <style>
+    <section id="participate" aria-label="Společné malování">
+      <style>
       #participate{border-block:1px solid var(--line);padding:19px 0 12px;margin:0 0 22px}
       #participate .brushRow{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
       #participate .brushCopy{flex:1 1 320px}
@@ -493,6 +499,155 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       }
       @media(max-width:400px){#brushTitle{font-size:17px}}
       </style>
+      <div class="brushRow">
+        <div class="brushCopy">
+          <h2 id="brushTitle" role="status">Malujte s pejskem</h2>
+          <span class="invitation">Půjčte mu na chvíli svůj počítač.</span>
+        </div>
+        <button id="takeBrush" type="button"><canvas id="brushFill" aria-hidden="true"></canvas><span id="brushLabel">Převzít malování</span></button>
+      </div>
+      <p id="brushStatus" role="status"></p>
+    </section>
+<script>
+(()=>{
+ const el=id=>document.getElementById(id);
+ const btn=el('takeBrush'),status=el('brushStatus'),title=el('brushTitle'),panel=el('participate');
+ const note=panel.querySelector('.invitation');
+ let worker,key='',job='',layer='',timer,pulse,total=0,misses=0,ended=false,notice=0;
+ const label=el('brushLabel');
+ // Tlacitko se pri priprave vymaluje ctverecky zive malby, v nahodnem poradi.
+ const fill=(()=>{
+  const c=el('brushFill'),ctx=c.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)');
+  let cells=[],goal=0,shown=0,frame=0,last=0,src=null,size=8;
+  function clear(){cancelAnimationFrame(frame);frame=0;cells=[];goal=shown=0;ctx.clearRect(0,0,c.width,c.height)}
+  function start(){
+   clear();
+   const box=btn.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),art=el('art');
+   c.width=Math.round(box.width*dpr);c.height=Math.round(box.height*dpr);size=Math.max(4,Math.round(8*dpr));
+   src=document.createElement('canvas');src.width=c.width;src.height=c.height;
+   const h=art.width*c.height/c.width;
+   src.getContext('2d').drawImage(art,0,(art.height-h)*.55,art.width,h,0,0,c.width,c.height);
+   for(let y=0;y<c.height;y+=size)for(let x=0;x<c.width;x+=size)cells.push({x,y,a:0});
+   for(let i=cells.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]]}
+  }
+  function step(now){
+   const dt=Math.min(60,now-last);last=now;
+   shown=Math.min(goal*cells.length,shown+Math.max(1,cells.length*dt/1400));
+   let busy=shown<goal*cells.length;
+   ctx.clearRect(0,0,c.width,c.height);
+   for(let i=0;i<Math.floor(shown);i++){
+    const k=cells[i];
+    k.a=calm.matches?1:Math.min(1,k.a+dt/260);
+    if(k.a<1)busy=true;
+    ctx.globalAlpha=k.a*.42;
+    ctx.drawImage(src,k.x,k.y,size,size,k.x,k.y,size,size);
+   }
+   ctx.globalAlpha=1;
+   frame=busy?requestAnimationFrame(step):0;
+  }
+  function to(p){
+   if(!cells.length)return;
+   goal=Math.max(goal,Math.min(1,p));
+   if(!frame){last=performance.now();frame=requestAnimationFrame(step)}
+  }
+  return {start,to,clear};
+ })();
+ const tiles=n=>n.toLocaleString('cs-CZ')+' '+(n===1?'dílek':n>1&&n<5?'dílky':'dílků');
+ document.addEventListener('gallery-frame',({detail:s})=>{
+  const d=s.info||{};
+  if(worker||ended||Date.now()<notice)return;
+  if(!['save','done','rest','archive','snapshot'].includes(s.phase)||!d.engine)return;
+  title.textContent=d.engine==='c-wasm'?'Právě maluje návštěvník':'Malujte s pejskem';
+ });
+ const api=(path,body)=>fetch('/maluji/'+path,{method:'POST',headers:{'X-Gallery':'v1','X-Motor':'v20d1','X-Lease':key,'X-Job':job,'X-Canvas':layer},body,keepalive:path==='stop',signal:AbortSignal.timeout(10000)});
+ function stop(head,msg,done=false){
+  clearInterval(pulse);clearTimeout(timer);
+  if(key)api('stop').catch(()=>{});
+  key='';worker?.terminate();worker=null;ended=done;
+  notice=Date.now()+9000;
+  panel.removeAttribute('data-active');
+  label.textContent=done?'Malovat dál':'Převzít malování';fill.clear();
+  title.textContent=head;status.textContent=msg;
+  note.textContent=total?'Namalovali jste '+tiles(total)+'. Děkujeme.':'Půjčte mu na chvíli svůj počítač.';
+ }
+ const gone=()=>stop('Spojení přerušeno','Dál maluje galerie sama. Převzít ji můžete znovu.');
+ function lost(){
+  const w=worker;
+  clearInterval(pulse);clearTimeout(timer);
+  if(!w||!layer||misses>=4)return gone();
+  misses++;
+  status.textContent='Spojení vypadlo, navazuji znovu…';
+  timer=setTimeout(()=>begin(w).catch(()=>{if(w===worker)lost()}),3000);
+ }
+ async function begin(w){
+  if(w!==worker)return;
+  if(key){await api('stop').catch(()=>{});key='';job=''}
+  const r=await api('start');
+  if(w!==worker)return;
+  if(r.status===410)return finished();
+  if(r.status===409&&misses)return lost();
+  if(r.status===409)return stop('Teď to nejde','Maluje jiný návštěvník, nebo se malování právě předává. Zkuste to za chvíli.');
+  if(!r.ok)return lost();
+  const text=await r.text();
+  if(w!==worker)return;
+  [key,layer]=text.split(' ');
+  title.textContent='Malujete vy';label.textContent='Vrátit malování';
+  status.textContent='';
+  poll(w);
+ }
+ const finished=()=>stop('Vrstva je hotová','Chystá se další. Můžete si ji vzít taky.',true);
+ async function poll(w){
+  if(w!==worker)return;
+  try{
+   const r=await api('poll');
+   if(w!==worker)return;
+   if(r.status===410)return finished();
+   if(r.status===204){timer=setTimeout(()=>poll(w),60);return}
+   if(!r.ok)return lost();
+   const b=await r.arrayBuffer();
+   if(w!==worker)return;
+   job=new TextDecoder().decode(b.slice(0,24));
+   const task=b.slice(24);
+   clearInterval(pulse);
+   pulse=setInterval(()=>api('pulse').catch(()=>{}),2000);
+   w.postMessage(task,[task]);
+  }catch{if(w===worker)lost()}
+ }
+ btn.onclick=()=>{
+  if(worker)return stop('Malování předáno','');
+  if(!window.Worker||!window.WebAssembly||!AbortSignal.timeout)return stop('Tady to nejde','Tento prohlížeč neumí model spustit.');
+  const w=worker=new Worker('/maluji/malir20.js?v=3');
+  key=job=layer='';total=misses=0;ended=false;
+  panel.setAttribute('data-active','');
+  title.textContent='Připravuji pejska';
+  note.textContent='Malování můžete kdykoli vrátit.';
+  label.textContent='Připravuji…';status.textContent='';
+  fill.start();
+  w.onerror=()=>{if(w===worker)stop('Model se nespustil','Dál maluje galerie sama.')};
+  w.onmessage=async({data})=>{
+   if(w!==worker)return;
+   try{
+    if(data==='error')return stop('Model se nespustil','Dál maluje galerie sama.');
+    if(data.hotovo!==undefined)return fill.to(data.hotovo);
+    if(data==='ready'){
+     fill.to(1);
+     return await begin(w);
+    }else{
+     const r=await api('submit',data.result);clearInterval(pulse);
+     if(w!==worker)return;
+     if(!r.ok)return lost();
+     total++;misses=0;
+     note.textContent='Máte za sebou '+tiles(total)+'.';
+    }
+    poll(w);
+   }catch{if(w===worker)lost()}
+  };
+  w.postMessage(null);
+ };
+ addEventListener('pagehide',()=>{if(worker)stop('Malování předáno','')});
+})();
+</script>
+
 
 
     <details class="explain" id="dilek"><summary>Jak vzniká dílek</summary>
@@ -1282,7 +1437,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     if(t.palette&&t.c)field('Tón malby',t.c);
     if(t.direct&&!t.guide_percent)field('Vzor','Přímé tahy štětcem');
     if(Number.isFinite(t.faith))field('Vzor',t.faith+' % předloha · '+(100-t.faith)+' % motiv AI');
-    if(t.engine)field(t.stop_reason==='raster'?'Malbu vytvořil':'Tahy počítal',t.engine==='c-native'||t.engine==='pi'?'Počítač galerie':'Prohlížeč návštěvníka');
+    if(t.engine)field(t.stop_reason==='raster'||t.ml==='galumima-v20'?'Dílek vymyslel':'Tahy počítal',t.engine==='c-native'||t.engine==='pi'?'Počítač galerie':'Prohlížeč návštěvníka');
     if(Number.isFinite(t.temperature))field('Teplota modelu',t.ml==='galumima-v14'?Math.round(t.temperature*100)+' %':cz(t.temperature,2));
     if(t.history_layers)field('Podklad','Celý obraz · vrstev '+t.history_layers);
     if(t.layer_position)field('Pořadí ve vrstvě',t.layer_position);
