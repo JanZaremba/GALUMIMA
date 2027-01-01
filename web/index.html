@@ -545,6 +545,16 @@ nav a,#hint,.label dt,#tech dt{color:var(--faint)}
 /* stojan: spodek ve skutecnem pomeru stran predlohy (1672:941) */
 .easel::after{height:19.1%;bottom:calc(-19.1% + 1px)}
 .canvas{margin-bottom:11.6%}
+/* stin na zemi: dotyk u patek, polostin kolem nich, siroky stin celeho obrazu; svetlo shora */
+.easel{filter:none}
+.easel::before{content:"";position:absolute;left:0;width:100%;height:7cqw;top:calc(100% + 7.44cqw);background:
+radial-gradient(closest-side,rgba(38,26,16,1.000) 0%,rgba(38,26,16,0.903) 15%,rgba(38,26,16,0.663) 30%,rgba(38,26,16,0.395) 45%,rgba(38,26,16,0.189) 60%,rgba(38,26,16,0.069) 75%,rgba(38,26,16,0.015) 90%,rgba(38,26,16,0.000) 100%) 25.85cqw 2.06cqw/5.6cqw 1.05cqw no-repeat,
+radial-gradient(closest-side,rgba(38,26,16,0.550) 0%,rgba(38,26,16,0.496) 15%,rgba(38,26,16,0.365) 30%,rgba(38,26,16,0.217) 45%,rgba(38,26,16,0.104) 60%,rgba(38,26,16,0.038) 75%,rgba(38,26,16,0.008) 90%,rgba(38,26,16,0.000) 100%) 24.45cqw 1.65cqw/8.4cqw 2.3cqw no-repeat,
+radial-gradient(closest-side,rgba(60,42,26,0.240) 0%,rgba(60,42,26,0.217) 15%,rgba(60,42,26,0.159) 30%,rgba(60,42,26,0.095) 45%,rgba(60,42,26,0.045) 60%,rgba(60,42,26,0.017) 75%,rgba(60,42,26,0.004) 90%,rgba(60,42,26,0.000) 100%) 20.15cqw 1.10cqw/17cqw 4.0cqw no-repeat,
+radial-gradient(closest-side,rgba(38,26,16,1.000) 0%,rgba(38,26,16,0.903) 15%,rgba(38,26,16,0.663) 30%,rgba(38,26,16,0.395) 45%,rgba(38,26,16,0.189) 60%,rgba(38,26,16,0.069) 75%,rgba(38,26,16,0.015) 90%,rgba(38,26,16,0.000) 100%) 68.98cqw 2.06cqw/5.6cqw 1.05cqw no-repeat,
+radial-gradient(closest-side,rgba(38,26,16,0.550) 0%,rgba(38,26,16,0.496) 15%,rgba(38,26,16,0.365) 30%,rgba(38,26,16,0.217) 45%,rgba(38,26,16,0.104) 60%,rgba(38,26,16,0.038) 75%,rgba(38,26,16,0.008) 90%,rgba(38,26,16,0.000) 100%) 67.58cqw 1.65cqw/8.4cqw 2.3cqw no-repeat,
+radial-gradient(closest-side,rgba(60,42,26,0.240) 0%,rgba(60,42,26,0.217) 15%,rgba(60,42,26,0.159) 30%,rgba(60,42,26,0.095) 45%,rgba(60,42,26,0.045) 60%,rgba(60,42,26,0.017) 75%,rgba(60,42,26,0.004) 90%,rgba(60,42,26,0.000) 100%) 63.28cqw 1.10cqw/17cqw 4.0cqw no-repeat,
+radial-gradient(closest-side,rgba(70,50,32,0.170) 0%,rgba(70,50,32,0.153) 15%,rgba(70,50,32,0.113) 30%,rgba(70,50,32,0.067) 45%,rgba(70,50,32,0.032) 60%,rgba(70,50,32,0.012) 75%,rgba(70,50,32,0.003) 90%,rgba(70,50,32,0.000) 100%) -8.80cqw 0.40cqw/118cqw 5.0cqw no-repeat}
 /* pod obrazem: jeden rytmus, jedna linka */
 #live,#elapsed,.intro p{font-size:14px}
 #hint{font-size:14px}
@@ -570,15 +580,29 @@ nav{font-size:14px}
 #participate summary,.explain>summary,details.panel>summary{padding:15px 0;font-size:18px}
 }
 /* /galerie */
+#participate .brushAction{position:relative;display:inline-flex}
+#participate .brushTooltip{position:absolute;z-index:5;inset-inline-end:0;top:100%;
+  width:min(268px,calc(100vw - 44px));padding:11px 13px;border:1px solid #d8c6b8;
+  border-radius:4px;background:#fcf8f2;box-shadow:0 6px 18px #41281616;
+  color:#524944;font:400 13px/1.48 var(--sans);visibility:hidden}
+#participate .brushTooltip strong{display:block;color:#763d29;font-weight:600;margin-bottom:3px}
+#takeBrush:focus-visible+.brushTooltip{visibility:visible}
+@media(hover:hover){
+  #takeBrush:hover+.brushTooltip,#participate .brushTooltip:hover{visibility:visible}
+}
 </style>
       <div class="brushRow">
         <div class="brushCopy">
           <h2 id="brushTitle" role="status">Malujte s pejskem</h2>
           <span class="invitation">Půjčte mu na chvíli svůj počítač.</span>
         </div>
-        <button id="takeBrush" type="button"><canvas id="brushFill" aria-hidden="true"></canvas><span id="brushLabel">Převzít malování</span></button>
+        <span class="brushAction">
+          <button id="takeBrush" type="button" aria-describedby="brushTooltip"><canvas id="brushFill" aria-hidden="true"></canvas><span id="brushLabel">Převzít malování</span></button>
+          <span class="brushTooltip" id="brushTooltip" role="tooltip"><strong>AI přímo ve vašem prohlížeči</strong> Po kliknutí se stáhne malý model a výpočet proběhne u vás. Galerie z vypočtených čísel vytvoří malbu.</span>
+        </span>
       </div>
       <p id="brushStatus" role="status"></p>
+
     </section>
 <script>
 (()=>{
