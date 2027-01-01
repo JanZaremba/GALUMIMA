@@ -625,6 +625,35 @@ details.panel:not(#tech)>summary{font-size:var(--t5)!important;font-family:var(-
 #participate #takeBrush{min-width:0;padding:10px 13px;font-size:14px!important}
 .story p,#strokeMeter p,#work #planText p,#work #meterNote,.growth li p{font-size:17px!important}
 }
+/* Promeny: tichy sal */
+.sal{margin-top:20px}
+.room{padding:38px 0 6px;border-top:1px solid var(--line);margin-top:34px}
+.room header{display:flex;align-items:baseline;gap:4px 16px;flex-wrap:wrap;margin-bottom:24px}
+.room h3{margin:0;font:italic 400 24px/1.3 var(--serif);letter-spacing:-.01em;color:var(--ink)}
+.room header p{font-size:var(--t6);color:var(--faint)}
+.wall{display:grid;grid-template-columns:repeat(3,1fr);gap:34px 32px}
+.mid .wall{grid-template-columns:repeat(4,1fr);gap:28px 26px}
+.small .wall{grid-template-columns:repeat(6,1fr);gap:22px 20px}
+.wall button{display:block;width:100%;padding:0;border:0;aspect-ratio:16/9;background:#e9e1d4;cursor:pointer;box-shadow:0 0 0 1px #36281012,3px 5px 12px -2px rgba(52,38,25,.2);transition:box-shadow .3s ease,transform .3s ease}
+.wall img{display:block;width:100%;height:100%;object-fit:cover}
+.wall button:hover{transform:translateY(-2px);box-shadow:0 0 0 1px #36281012,5px 9px 18px -3px rgba(52,38,25,.27)}
+#shotBox{width:min(94vw,148vh,1920px);max-width:none;max-height:none;padding:0;border:0;background:none;color:var(--ink);overflow:visible}
+#shotBox::backdrop{background:rgba(244,238,227,.96)}
+#shotBox .shot{aspect-ratio:16/9;background:#e9e1d4 center/cover;box-shadow:0 0 0 1px #36281012,10px 16px 36px -6px rgba(52,38,25,.32)}
+#shotImage{display:block;width:100%;height:100%}
+.shotBar{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 24px;padding:18px 0 0;font:400 var(--t5)/1.4 var(--sans)}
+#shotName{margin-right:auto;font:400 var(--t3)/1.3 var(--serif)}
+.shotBar button,.shotBar a{padding:6px 0;border:0;background:none;color:var(--terra);font:inherit;cursor:pointer}
+.shotBar button:hover,.shotBar a:hover{text-decoration:underline;text-underline-offset:5px}
+@media(max-width:700px){.shotBar{font-size:14px;gap:4px 16px}#shotName{flex-basis:100%}}
+.wall figcaption{display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-size:var(--t6);line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums}
+.wall figcaption a{color:var(--terra);opacity:0;transition:opacity .2s}
+.wall figure:hover a,.wall a:focus-visible{opacity:1}
+@media(hover:none){.wall figcaption a{opacity:1}}
+.room .more{display:block;margin:30px auto 0;padding:9px 16px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--terra);font:500 var(--t5)/1.3 var(--sans);cursor:pointer}
+.room .more:hover{border-color:currentColor}
+@media(max-width:700px){.room{padding-top:28px;margin-top:26px}.wall,.mid .wall{grid-template-columns:1fr 1fr;gap:20px 14px}.small .wall{grid-template-columns:repeat(3,1fr);gap:16px 10px}.small figcaption{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.wall button,.wall a{transition:none}.wall button:hover{transform:none}}
 /* /galerie v3 */
 
 #participate .brushAction{position:relative;display:inline-flex}
@@ -835,9 +864,11 @@ details.panel:not(#tech)>summary{font-size:var(--t5)!important;font-family:var(-
         <input type="range" min="0" max="100" value="50" id="slider" aria-label="Podíl staršího snímku vlevo">
       </div>
       <div class="archiveTools" id="compareHelp">Posuňte čáru a uvidíte, co pod dnešním plátnem zmizelo.</div>
-      <details class="archiveTools"><summary>Stáhnout starší snímky a vrstvy</summary>
-        <div class="gallery" id="gallery" hidden></div>
-      </details>
+      <div class="sal" id="gallery" hidden></div>
+      <dialog id="shotBox" aria-labelledby="shotName">
+        <div class="shot"><img id="shotImage" alt=""></div>
+        <div class="shotBar"><span id="shotName"></span><button type="button" id="shotCompare">Porovnat s dneškem</button><a id="shotSave" href="#history">Uložit originál</a><button type="button" id="shotClose">Zavřít</button></div>
+      </dialog>
     </section>
     <details class="panel"><summary>Technické zákulisí</summary>
     <dl class="label" aria-label="Provozní údaje" tabindex="0">
@@ -1430,7 +1461,7 @@ details.panel:not(#tech)>summary{font-size:var(--t5)!important;font-family:var(-
   };
   slider.oninput();
   function compare(){
-    if(!when.value)return;
+    if(!when.value||location.hash!=='#history')return;
     $('pastDate').textContent=when.selectedOptions[0].textContent;
     $('past').src='out/'+when.value;
   }
@@ -1443,6 +1474,7 @@ details.panel:not(#tech)>summary{font-size:var(--t5)!important;font-family:var(-
     $('compareHelp').textContent='Posuňte čáru a uvidíte, co pod dnešním plátnem zmizelo.';
   };
   when.onchange=compare;
+  window.addEventListener('hashchange',compare);
   function choices(g){
     const previous=when.value;
     when.replaceChildren();
@@ -1462,21 +1494,78 @@ details.panel:not(#tech)>summary{font-size:var(--t5)!important;font-family:var(-
     compare();
   }
 
-  $('gallery').parentElement.addEventListener('toggle',function(){
-    if(this.open)this.querySelectorAll('img[data-url]:not([src])').forEach(im=>im.src=im.dataset.url);
-  });
+  // Galerie starších obrazů: malé náhledy, originál se stáhne až po klepnutí.
+  let allLayers=false;
+  function hang(el,title,note,items,cls,label){
+    if(!items.length)return;
+    const room=add('section',el,'','room '+cls);
+    const head=add('header',room,'');
+    add('h3',head,title); add('p',head,note);
+    const wall=add('div',room,'','wall');
+    for(const it of items){
+      const name=it.file.split('/').pop(), f=add('figure',wall,'');
+      const look=add('button',f,''); look.type='button'; look.dataset.file=it.file;
+      look.setAttribute('aria-label','Otevřít originál: '+it.day);
+      const im=document.createElement('img');
+      im.alt=''; im.loading='lazy'; im.decoding='async'; im.width=400; im.height=225;
+      im.onerror=()=>im.remove();
+      im.src='out/galerie/male/'+name.replace('.png','.webp');
+      look.append(im);
+      look.onclick=()=>openShot(it);
+      const c=add('figcaption',f,''); add('span',c,label(it));
+      const save=add('a',c,'Uložit'); save.href='out/'+it.file; save.download=name;
+      save.setAttribute('aria-label','Uložit originál: '+it.day);
+    }
+    return room;
+  }
+  // Velký pohled: hned náhled, přes něj se načte originál.
+  const shotBox=$('shotBox'),shotImage=$('shotImage');
+  let shotNow=null;
+  function openShot(it){
+    shotNow=it;
+    const name=it.file.split('/').pop();
+    shotImage.parentElement.style.backgroundImage='url("out/galerie/male/'+name.replace('.png','.webp')+'")';
+    shotImage.removeAttribute('src'); shotImage.alt=it.day; shotImage.src='out/'+it.file;
+    const d=it.day.split('-');
+    $('shotName').textContent=d.length===3?Number(d[2])+'. '+Number(d[1])+'. '+d[0]:it.day;
+    $('shotSave').href='out/'+it.file; $('shotSave').download=name;
+    if(!shotBox.open)shotBox.showModal();
+  }
+  function stepShot(by){
+    const all=[...document.querySelectorAll('#gallery button[data-file]')];
+    const next=all[all.findIndex(b=>b.dataset.file===shotNow?.file)+by];
+    if(next)next.click();
+  }
+  shotBox.addEventListener('click',e=>{if(e.target===shotBox)shotBox.close()});
+  shotBox.addEventListener('keydown',e=>{if(e.key==='ArrowRight')stepShot(1);if(e.key==='ArrowLeft')stepShot(-1)});
+  shotBox.addEventListener('close',()=>shotImage.removeAttribute('src'));
+  window.addEventListener('hashchange',()=>shotBox.close());
+  $('shotClose').onclick=()=>shotBox.close();
+  $('shotCompare').onclick=()=>{
+    when.value=shotNow.file; shotBox.close(); compare();
+    $('history').scrollIntoView();
+  };
+  function showGallery(g){
+    const el=$('gallery'), kind=k=>g.filter(it=>it.file.includes(k));
+    el.replaceChildren(); el.hidden=!g.length;
+    const layers=kind('vrstva-'), number=it=>String(Number(it.file.match(/(\d+)\.png$/)[1]));
+    hang(el,'Hotové obrazy','Chvíle, kdy se malba ustálila.',kind('obraz-'),'big',it=>'Vrstva '+number(it));
+    hang(el,'Den po dni','Jak plátno vypadalo na konci dne.',kind('otisk-').sort((a,b)=>b.day.localeCompare(a.day)),'mid',
+      it=>{const d=it.day.split('-');return d.length===3?Number(d[2])+'. '+Number(d[1])+'. '+d[0]:it.day});
+    const room=hang(el,'Všechny vrstvy','Jedna za druhou, od nejnovější.',allLayers?layers:layers.slice(0,18),'small',number);
+    if(room&&!allLayers&&layers.length>18){
+      const more=add('button',room,'Zobrazit všech '+layers.length,'more'); more.type='button';
+      more.onclick=()=>{allLayers=true;showGallery(g)};
+    }
+  }
   async function refreshGallery(){
-    try{ var g=await (await fetch('out/gallery.json?t='+Date.now())).json(); var el=$('gallery');
-      var fingerprint=JSON.stringify(g);
+    try{
+      const g=await (await fetch('out/gallery.json?t='+Date.now())).json();
+      const fingerprint=JSON.stringify(g);
       if(fingerprint===lastGallery)return;
       choices(g);
       lastGallery=fingerprint;
-      if(!g.length){el.hidden=true;return;} el.hidden=false; el.innerHTML='';
-      g.forEach(function(it){ var f=document.createElement('figure');
-        var a=document.createElement('a'); a.href='out/'+it.file; a.download=it.file.split('/').pop(); a.title='uložit otisk';
-        var im=document.createElement('img'); im.alt=it.day; im.loading='lazy'; im.dataset.url='out/'+it.file;
-        if(el.parentElement.open)im.src=im.dataset.url; a.appendChild(im);
-        var c=document.createElement('figcaption'); c.textContent=it.day; f.appendChild(a); f.appendChild(c); el.appendChild(f); });
+      showGallery(g);
     }catch(e){}
   }
   // --- rodokmen dlaždic: po najetí myší malá kartička (kdy / jak / proč) ---
