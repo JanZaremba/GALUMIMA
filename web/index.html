@@ -387,6 +387,18 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
 #followTile span{color:#893e22;white-space:normal;text-wrap:pretty}
 @media(min-width:701px){.frame .caption{justify-content:space-between;text-align:left;gap:12px}}
 @media(max-width:700px){.frame .caption{flex-direction:column;gap:8px}#work #stage{line-height:1.5}}
+/* Jak pejsek rostl: nazev, veta az po klepnuti */
+.versions.growth{border:0;padding:0;margin:54px 0 0}
+.growth h3{font:italic 400 clamp(26px,2.2vw,28px)/1.22 var(--serif);color:#353535;margin:0 0 20px}
+.growth li{padding-bottom:12px}
+.growth li:before{top:3px}
+.growth li:not(:last-child):after{top:30px;bottom:0}
+.growth details{border:0;padding:0;margin:0}
+.growth summary{display:flex;justify-content:space-between;align-items:baseline;width:100%;margin:0;padding:1px 0;font:400 20px/1.3 var(--serif);color:#353535;cursor:pointer;list-style:none}
+.growth details p{margin:4px 28px 4px 0;font:400 15px/1.5 var(--sans);color:#555}
+.versions.growth li:last-child:before{background:none;color:inherit;border-radius:0;top:3px;line-height:21px;text-indent:0}
+.versions.growth li[aria-current]:before{background:#984017;color:#fff;border-radius:50%;line-height:28px;top:0}
+.growth li[aria-current] summary{color:#893e22}
 </style></head>
 <body>
   <div class="wrap">
@@ -718,56 +730,36 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       <header>
         <h2 id="story-title">Jak jsem si pořídil umělého pejska</h2>
       </header>
-      <section class="versions" aria-label="Jak se pejsek učil malovat">
-        <h3>Učím svůj model malovat, jako bych cvičil pejska. Začínal s ikonkami. Dnes má <em>osm štětců</em>.</h3>
+      <div class="story">
+        <p><span class="initial">P</span>roč se pořád hnát jen za superinteligencí? Není cesta poznání také cestou chyb? A&nbsp;co kdybychom ty chyby využili k&nbsp;malování?</p>
+        <p>Malování beru jako dar. Někteří lidé dovedou zachytit, co cítí, a&nbsp;dát kus své duše na obdiv ostatním. Já to neumím. Můžu si ale vycvičit malíře.</p>
+        <p>Říkám mu pejsek. Nechci ho srovnávat s&nbsp;lidským uměním, spíš s&nbsp;výchovou psa. Umí jedinou věc: malovat. A&nbsp;protože je maličký, maluje po malých kouscích. Z&nbsp;větších by se zadýchal.</p>
+        <p>Na cvičišti už byl víc než dvacetkrát. Sám bych to nezvládl, pomáhají mi Codex a&nbsp;Claude Code. Velké modely mi tak pomáhají vychovat jeden úplně malý.</p>
+        <p>Učí se z&nbsp;obrázků, které jsem si za roky brouzdání po internetu uložil, protože se mi líbily. Z&nbsp;mého vkusu teď skládá něco, co by se dalo nazvat mojí fantazií.</p>
+        <p>Maluje pořád na jedno plátno. Každá vrstva překryje tu předchozí, ale nikdy úplně. Minulost prosvítá do přítomnosti a&nbsp;jak to bude vypadat zítra, nevím ani já.</p>
+        <p>Nečekám, že se vám to bude líbit. Já mám radost z&nbsp;každého posunu a&nbsp;z&nbsp;každého nového plátna. A&nbsp;hlavně díky tomu konečně rozumím tomu, jak se umělá inteligence učí.</p>
+        <p>A&nbsp;zatímco se to všechno učím já, můj pejsek si maluje.</p>
+      </div>
+      <section class="versions growth" aria-labelledby="growth-title">
+        <h3 id="growth-title">Jak pejsek rostl</h3>
         <ol>
-          <li><b>První pokyny</b>Podle mých pokynů skládala Gemma od Googlu ikonky ze znaků.</li>
-          <li><b>První trénink</b>Na tisících příkladů se Gemma učila tvořit vlastní ikonky.</li>
-          <li><b>Specialista na ikonky</b>Gemma navrhla jeden roh. Program ho zrcadlil a doplnil barvy.</li>
-          <li><b>První tahy štětcem</b>Gemma popsala každý tah devíti čísly. Program ho namaloval.</li>
-          <li aria-current="step"><b>Vlastní model · GALUMIMA</b>Jeden program chystá skicu celé vrstvy, druhý ji maluje po dílcích.</li>
+          <li><details><summary>Nápad</summary><p>Co takhle vychovat si malou umělou inteligenci, která umí jen malovat?</p></details></li>
+          <li><details><summary>Cizí pejsek</summary><p>Začal jsem s&nbsp;hotovým modelem od Googlu a&nbsp;vysvětloval mu, co má kreslit.</p></details></li>
+          <li><details><summary>První cvičák</summary><p>Na tisících příkladů se učil skládat vlastní obrázky z&nbsp;kostiček.</p></details></li>
+          <li><details><summary>Malý podvod</summary><p>Nakreslil jeden roh, zbytek za něj dokreslil program jako v&nbsp;zrcadle.</p></details></li>
+          <li><details><summary>Zásuvka</summary><p>O&nbsp;tom, jak moc nová malba překryje starou, začala rozhodovat elektřina.</p></details></li>
+          <li><details><summary>První štětec</summary><p>Místo kostiček zkusil malovat tahy. Moc mu to nešlo.</p></details></li>
+          <li><details><summary>Vlastní pejsek</summary><p>Cizího jsem vyměnil za vlastního, mnohem menšího a&nbsp;cvičeného jen na malování.</p></details></li>
+          <li><details><summary>Jistější tlapka</summary><p>Naučil se každý tah nejdřív vyzkoušet nanečisto.</p></details></li>
+          <li><details><summary>Celý obraz</summary><p>Začal si před malováním dělat skicu, nápady si ale půjčoval z&nbsp;cizích obrázků.</p></details></li>
+          <li><details><summary>Slepá ulička</summary><p>Zkusil jsem rychlejší štětec. Maloval hůř, tak šel do šuplíku.</p></details></li>
+          <li><details><summary>Vlastní nápady</summary><p>Přestal si půjčovat a&nbsp;začal si vymýšlet sám. Jenže obraz postupně bledl a&nbsp;hnědl.</p></details></li>
+          <li><details><summary>Nové barvy</summary><p>Dostal veselejší předlohu a&nbsp;plátno ožilo.</p></details></li>
+          <li><details><summary>Fantazie</summary><p>Nový mozeček si z&nbsp;náhody a&nbsp;ze starého plátna vymyslí celý obraz.</p></details></li>
+          <li aria-current="step"><details><summary>Vlastní rukopis</summary><p>Po svém teď maluje i&nbsp;každý malý kousek.</p></details></li>
+          <li><details><summary>Co dál?</summary><p>Možná dostane náladu: v&nbsp;chladu bude klidný, a&nbsp;když se zahřeje, začne divočit.</p></details></li>
         </ol>
       </section>
-      <div class="story">
-        <p><span class="initial">U</span>mělá inteligence se dá využít různě. Můžete se hnát za&nbsp;vytvořením obecné umělé inteligence, ale taky to můžete vzít z&nbsp;druhého konce. Pořídit si vlastní mrňavý model a&nbsp;vychovat si takového malého pejska. Bude znát pár povelů, občas něco poplete, ale bude dobře vědět, co po&nbsp;něm chcete.</p>
-        <p>Já se snažím právě takového pejska vychovat. Vejde se na&nbsp;jedno obyčejné staré CD a&nbsp;má jeden zvláštní talent. Umí malovat.</p>
-        <p>Tedy malovat po&nbsp;svém.</p>
-        <p class="chapter"><span class="initial">Z</span>ačínal jsem s&nbsp;Gemmou od Googlu. Schválně jsem si vybral malý model. Jak se později ukázalo, i&nbsp;ten malý byl na to, co jsem po něm chtěl, zbytečně velký.</p>
-        <p>Nejdřív jsem Gemmě jen vysvětloval, co má kreslit. Pak jsem jí připravil pár tisíc ikonek a&nbsp;začal ji na nich trénovat. Jenže ona už toho spoustu uměla. A&nbsp;já jsem se při tom trénování docela nadřel, abych některé z&nbsp;těch jejích naučených návyků přebil.</p>
-        <p>Abych do&nbsp;její tvorby vnesl trochu nepředvídatelnosti, zapojil jsem do&nbsp;ní i&nbsp;skutečnou spotřebu elektřiny. Ta kolísala podle toho, jak moc se počítač právě namáhal, a&nbsp;ovlivňovala průhlednost jednotlivých ikonek.</p>
-        <p>Obraz tak vznikal kostičku po&nbsp;kostičce, minutu po&nbsp;minutě. Když se plátno zaplnilo, začal přes něj pejsek kreslit další vrstvu. Minulost postupně prosvítá do&nbsp;přítomnosti a&nbsp;vzniká dílo, jehož výslednou podobu neznám ani já.</p>
-        <p>Jenže jak už to tak bývá, člověk začne mít na&nbsp;svého pejska čím dál větší nároky. A&nbsp;tak šel znovu na&nbsp;cvičák.</p>
-        <p>Třetí cvičák se mu sice zrovna moc nepovedl, ale i&nbsp;tak byl důležitý. Ani ty tři hodiny tréninku nakonec nebyly úplně k&nbsp;zahození. Pokud se toho moc nenaučil pejsek, naučil jsem se toho docela dost já.</p>
-        <p>Ve čtvrté verzi dostal pejsek poprvé štětec. Gemma místo ikonek popisovala jednotlivé tahy čísly. Takhle namalovala 51 dílků.</p>
-        <p>Výsledky to mělo. Dokonce se na ně tady můžete podívat. Jenže pořád to nějak nebylo ono.</p>
-        <p>A&nbsp;tak jsem si říkal, jestli by nakonec nebylo jednodušší vychovat si od začátku vlastního pejska. Takového, kterého bych nemusel nejdřív půlku věcí odnaučovat.</p>
-        <h3>Jak jsem svého pejska naučil malovat</h3>
-        <p>Vzal jsem 1 083 obrázků a napsal program, který se každý z nich pokusil namalovat pomocí 2 000 tahů štětce. Přitom si zapisoval, kam štětcem sáhl, jakou použil barvu a jak velkou stopu udělal.</p>
-        <p>Tím jsem získal přes dva miliony příkladů, na kterých jsem svého malého malíře učil.</p>
-        <p>Tehdy jsem mu vyrobil vlastní štětce, připravil plátno a vytvořil malý počítačový mozek, kterému se odborně říká neuronová síť.</p>
-        <p>Ta měla dokonce malou paměť. Díky ní mohla při každém dalším tahu využít to, co se dělo při těch předchozích.</p>
-        <p>Celý tehdejší mozeček zabíral pouhých 2,2 MB. Vešel by se na dvě staré diskety.</p>
-        <p class="chapter"><span class="initial">U</span> dílku číslo 4&nbsp;205 jsem štětec předal vlastnímu miniaturnímu modelu. Postupně jsem ho tolikrát předělával, že jsem si jednotlivé verze začal číslovat. Jedna z nich, devítka, uměla udělat skicu celého obrazu. Po oříznutí z ní zbylo 32 bodů na šířku a 18 na výšku.</p>
-        <h3>Co se děje před prvním dílkem</h3>
-        <p>Od vrstvy číslo 80 mi skicu chystá sedmnáctka. Vychází z toho, co na plátně zůstalo z minula. Podívejte se, <a id="openProcess" href="#dilek">jak vzniká dílek</a>. Uvidíte skicu celé vrstvy i to, co z ní zatím pejsek namaloval.</p>
-        <p>Kolik toho vlastně pozná? V osmdesáté vrstvě je vidět okno a vpravo dole kytky. V další vrstvě už se kytky začínají ztrácet. Pejsek dovede změřit, jak výrazná je hrana mezi světlou a tmavou plochou. Že právě přemalovává kytku, to neví.</p>
-        <p>A někdy si vystačí s tím, co už má. Třeba před prvním dílkem vrstvy 83 program jen doostřil zmenšeninu předchozí vrstvy a přidal kontrast.</p>
-        <h3>Jak pejsek vybírá tah</h3>
-        <p>Štětec jsem nechal čtrnáctce. Ta dostane ze zvětšené skici čtvereček o straně 84 bodů. Na kraji plátna se občas celý nevejde. Dílky trochu posouvám, nejvýš o pětinu jejich šířky. Na okraji je přidržím, aby mi neutekly z plátna.</p>
-        <p>Každý dílek začíná na šedé ploše o velikosti 128 × 128 bodů. Než pejsek udělá jeden tah, vyzkouší si jich dvaatřicet nanečisto. Pro každý pokus program vylosuje dvanáct míst. Z nich vybere to, kde se malba barevně nejvíc liší od vzoru.</p>
-        <p>Co se tedy pejsek naučil? Jak často sáhnout po kterém z osmi štětců v různých fázích malby. Směr, délku, šířku, průhlednost a barvu tahu počítá program. Po 36., 160., 480. a 1&nbsp;000. tahu zmenší základní šířku stopy. Na jemné detaily se tak u krátké malby ani nedostane.</p>
-        <p>Kolik tahů dostane, vylosuje program předem. Když maluje Raspberry Pi, začíná řada na 100, 150, 250, 400 a končí nejvýš na 4&nbsp;000. Když mu půjčíte svůj prohlížeč, nejčastěji vyjde 250 tahů, ale může jich být i 40&nbsp;000.</p>
-        <p>A proč má štětec teplotu 45&nbsp;%? Při nule by z těch dvaatřiceti pokusů pokaždé vyhrál ten, který malbu nejvíc přiblíží vzoru. Při 45&nbsp;% má pořád největší šanci, ale občas vyhraje jiný. Pokud nepomůže žádný, zůstane po tomhle pokusu plocha beze změny.</p>
-        <p>Nakonec program ještě třikrát projde tahy odzadu. Podle toho, kolik z kterého tahu zbylo pod těmi dalšími, doladí jeho barvu. Hotový dílek zmenší na 84 × 84 bodů. A teď přijde na řadu zásuvka.</p>
-        <p>Při příkonu do 14&nbsp;W překryje nová malba tu původní ze&nbsp;40&nbsp;%. S&nbsp;každým wattem krytí plynule roste, až při 17&nbsp;W dosáhne 85&nbsp;%. I&nbsp;tehdy v&nbsp;novém dílku zůstává stopa starého. Když měřič neodpoví, použiju krytí 40&nbsp;%.</p>
-        <p class="chapter lead"><strong><span class="initial">A</span>&nbsp;na co jsem zatím přišel?</strong></p>
-        <p>Původně jsem chtěl malý model hlavně proto, že mě baví zjišťovat, co všechno se dá z&nbsp;toho starého počítače ještě vymáčknout.</p>
-        <p>Ono je celkem pochopitelné, že ty univerzální modely jsou tak velké. Vždyť co všechno musí umět. Jenže já z&nbsp;toho všeho potřebuju jednu jedinou věc.</p>
-        <p>A&nbsp;tak mi zatím vychází, že když už vím, co přesně od takového pomocníka chci, bude lepší si ho na to vychovat sám. Na cokoli jiného je ten můj prakticky nepoužitelný. A&nbsp;čím dál víc se mi líbí i&nbsp;to, že je tím pádem o&nbsp;něco bezpečnější. Těžko ho někdo přemluví, aby dělal něco, co vůbec neumí.</p>
-        <p>Když jsem začínal, chtěl jsem zjistit, jestli dokážu naučit umělou inteligenci malovat.</p>
-        <p>Nakonec jsem se toho možná naučil víc já než můj pejsek.</p>
-        <p>A&nbsp;zatímco se to všechno učím, můj pejsek si maluje.</p>
-      </div>
     </article>
     <details id="tech" class="panel"><summary>Čím pejsek maluje</summary>
     <dl class="label" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));white-space:normal"><div><dt>Skica celé vrstvy</dt><dd id="techPlan">–</dd></div><div><dt>Malba dílku</dt><dd id="techBrush">–</dd></div><div><dt>Teplota výběru tahů</dt><dd id="techTemperature">–</dd></div><div><dt>Velikost dílku</dt><dd>84 × 84 bodů před oříznutím</dd></div><div><dt>Malba</dt><dd>8 druhů štětců · 5 úrovní detailu</dd></div><div><dt>Počítač</dt><dd>Raspberry Pi 3 B</dd></div><div><dt>Plátno</dt><dd>1 920 × 1 080 px</dd></div><div><dt>Tahů na dílek</dt><dd>100 až 4 000 v galerii · 200 až 40 000 v prohlížeči</dd></div><div><dt>Technologie</dt><dd>Python, NumPy, Pillow, C++ a WebAssembly</dd></div><div><dt>Měření příkonu</dt><dd>Shelly</dd></div><div><dt>Malování</dt><dd>Raspberry Pi nebo prohlížeč návštěvníka</dd></div></dl></details>
