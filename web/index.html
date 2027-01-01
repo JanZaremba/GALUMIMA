@@ -1163,6 +1163,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
   }
 
   function strokeText(d){
+    if(d.stop_reason==="raster")return "Přímá malba v20";
     if(!d.total)return 'Připravuji vzor';
     if(!d.count&&d.model==='galumima-v14')return (d.engine==='c-wasm'?'Prohlížeč':'Raspberry Pi')+' počítá '+cz(d.total,0)+' tahů';
     if(d.stop_reason==='stable')return cz(d.count,0)+' z '+cz(d.stroke_limit,0)+' tahů · malba se ustálila';
@@ -1205,7 +1206,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       plan:'Na tento dílek mám '+cz(d.total,0)+' tahů.',
       painting:'Maluji podle skici'+count,
       detail:'Dolaďuji detaily'+count,
-      render:'Přenáším tahy na dílek.',
+      render:d.stop_reason==='raster'?'Přenáším malbu na dílek.':'Přenáším tahy na dílek.',
       blend:'Nanáším novou malbu na plátno.',
       save:'Ukládám hotový dílek.',
       done:finished,rest:finished,
@@ -1426,13 +1427,13 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     function field(k,v){
       const line=add('div',meta,''); add('span',line,k,'k'); line.append(String(v));
     }
-    const model={'galumima-v19':'GALUMIMA v19','galumima-v14':'GALUMIMA v14','galumima-v9':'GALUMIMA v9 · VAE',painter:'Gemma 270M · malíř',ft:'Gemma 270M · doladěná',base:'Gemma 270M',test:'Testovací vzor'};
+    const model={'galumima-v20':'GALUMIMA v20','galumima-v19':'GALUMIMA v19','galumima-v14':'GALUMIMA v14','galumima-v9':'GALUMIMA v9 · VAE',painter:'Gemma 270M · malíř',ft:'Gemma 270M · doladěná',base:'Gemma 270M',test:'Testovací vzor'};
     field('Původ',({image:'Rekonstrukce z otisku',history:'Vzor ze zálohy',r:'Náhodný vzor'}[t.s]||model[t.ml]||'Nezaznamenán')+(t.estimated?' (odhad)':''));
     if(t.t)field('Vznik',new Date(t.t*1000).toLocaleString('cs-CZ'));
     if(t.palette&&t.c)field('Tón malby',t.c);
     if(t.direct&&!t.guide_percent)field('Vzor','Přímé tahy štětcem');
     if(Number.isFinite(t.faith))field('Vzor',t.faith+' % předloha · '+(100-t.faith)+' % motiv AI');
-    if(t.engine)field('Tahy počítal',t.engine==='c-native'||t.engine==='pi'?'Počítač galerie':'Prohlížeč návštěvníka');
+    if(t.engine)field(t.stop_reason==='raster'?'Malbu vytvořil':'Tahy počítal',t.engine==='c-native'||t.engine==='pi'?'Počítač galerie':'Prohlížeč návštěvníka');
     if(Number.isFinite(t.temperature))field('Teplota modelu',t.ml==='galumima-v14'?Math.round(t.temperature*100)+' %':cz(t.temperature,2));
     if(t.history_layers)field('Podklad','Celý obraz · vrstev '+t.history_layers);
     if(t.layer_position)field('Pořadí ve vrstvě',t.layer_position);
@@ -1443,7 +1444,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     else if(t.layer_position===1 && t.context===0)field('Předloha','Bez předlohy');
     else if(t.context)field('Okolí',t.context+' × '+t.context+' · využito '+t.fields+' z '+t.context**2+' polí');
     if(t.stroke_limit&&t.stroke_limit!==t.strokes)field('Limit',cz(t.stroke_limit,0)+' tahů'+(t.stop_reason==='stable'?' · malba se ustálila':''));
-    if(t.strokes!=null)field('Malba',t.strokes+' tahů · krytí '+cz(t.n===currentStudioNumber?currentStudioCoverage:t.coverage*100,1)+' %');
+    if(t.strokes!=null)field('Malba',(t.stop_reason==='raster'?'Přímá malba':t.strokes+' tahů')+' · krytí '+cz(t.n===currentStudioNumber?currentStudioCoverage:t.coverage*100,1)+' %');
     if(Number.isFinite(t.paint_s))field('Čas malby',cz(t.paint_s,1)+' s');
     if(t.change!=null)field('Změna barev',cz(t.change,2)+' %');
     if(t.d!=null&&t.gn)field('Odlišnost',cz(t.d*100/(t.gn*t.gn),1)+' %');
