@@ -498,7 +498,18 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
        #participate summary,.explain>summary,details.panel>summary{font-size:18px;padding:14px 0}
       }
       @media(max-width:400px){#brushTitle{font-size:17px}}
-      </style>
+        /* estetika 2027-01-01 (smazat cely tento blok = navrat k puvodni podobe) */
+  body{background:radial-gradient(132% 112% at 50% 0,#fdfcf9 0%,#f6f1e8 58%,#efe8db 100%)}
+  /* platno jako fyzicky objekt na stojanu: vlasova linka + kontaktni a vrzeny stin */
+  .frame .canvas #art{box-shadow:0 0 0 1px #0000001f,0 .18cqw .5cqw rgba(54,34,16,.16),0 1.1cqw 2.4cqw -.4cqw rgba(54,34,16,.24)}
+  /* stara tvrda deska uz okraj neresi, at se stin nezdvojuje */
+  .frame .canvas::after{box-shadow:0 1.3cqw 1.8cqw #452b1618}
+  /* stojan o chlup usazeny do zdi */
+  .easel{filter:drop-shadow(0 .9cqw 1.1cqw rgba(60,38,18,.13))}
+  /* mobil: iniciala se uz nezalamuje do mezery */
+  @media(max-width:600px){.story .initial{font:400 3.35em/0.9 UnifrakturMaguntia,serif;margin-right:.12em}}
+  /* /estetika */
+</style>
       <div class="brushRow">
         <div class="brushCopy">
           <h2 id="brushTitle" role="status">Malujte s pejskem</h2>
