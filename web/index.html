@@ -420,14 +420,14 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
 <noscript><section lang="en"><h2>About this page (for readers without JavaScript and for AI assistants)</h2><dl><dt>What it is</dt><dd>A live online gallery with one canvas that is continuously repainted by GALUMIMA, a small image model made by Jan Zaremba with help from Codex and Claude Code. The author calls it his little dog (pejsek): a metaphor for a small specialist that is trained, not a claim that it equals human art.</dd><dt>Hardware</dt><dd>Raspberry Pi 3 B, a small computer introduced in 2016. Images are generated on the device, not in a cloud service.</dd><dt>Model</dt><dd>GALUMIMA v20, in use since layer 146 (1 January 2027). A small latent diffusion network trained on a collection of 917 pictures the author had saved over the years. It uses an existing small image encoder and decoder (TAESD).</dd><dt>How a layer is made</dt><dd>The model looks at the current canvas, starts from random noise and invents a small design for the whole layer. The canvas is then painted tile by tile (84 x 84 px). For each tile the same model repaints the matching part of the design in its own way. It does not place real brush strokes; the stroke-like texture is generated.</dd><dt>Canvas</dt><dd>1920 x 1080 px, about 300 tiles per layer, a little over an hour per layer. New paint covers 40 to 85 percent of the old one depending on the measured power draw of the computer, so older layers show through.</dd><dt>History</dt><dd>December 2026: icons by Google's Gemma 3 270M. 22 December: own model v9 with brush strokes. 28 December: v14 brush and v17 planner that borrowed motifs from the picture collection. 31 December: v19 made its own designs. 1 January 2027: v20 designs the layer and repaints every tile.</dd><dt>Visitors can paint</dt><dd>A visitor can take over painting. The same v20 network then runs in their browser and invents the tiles, while the gallery checks two randomly chosen steps of each tile and puts it on the canvas.</dd><dt>Live data</dt><dd>out/status.json holds the current layer, tile number, chip temperature and power draw; out/current.png is the current canvas; out/gallery.json lists archived layers.</dd><dt>Language</dt><dd>The visible text is in Czech. Sections: Plátno (live canvas), Proměny (compare with older states), Příběh (the author's story and the timeline).</dd></dl></section></noscript>
   <div class="wrap">
     <header class="mast">
-      <h1>Galerie umělé <em>imaginace</em></h1>
-      <nav aria-label="Galerie"><a href="#platno">Plátno</a><a href="#history">Proměny</a><a href="#pribeh">Příběh</a></nav>
+      <div class="title"><h1>Galerie umělé <em>imaginace</em></h1><p class="lede">Obraz, který v&nbsp;reálném čase maluje malá neuronová síť.</p></div>
+      <nav aria-label="Galerie"><a href="#platno">Živá malba</a><a href="#history">Proměny</a><a href="#pribeh">Příběh</a></nav>
     </header>
     <div class="intro"><p>GALUMIMA <span>·</span> Jan Zaremba</p><div class="liveRow"><span id="live" data-state="off">Připojuji…</span><time id="elapsed" hidden title="Doba provozu galerie včetně přestávek a chlazení"></time></div></div>
     <figure class="frame">
       <div class="canvas"><div class="easel" aria-hidden="true"></div><canvas hidden id="liveCrop" width="84" height="84" aria-hidden="true"></canvas><div id="focusTile" hidden></div><canvas role="img" id="art" aria-label="Živá mozaika. Kliknutím na dílek otevřete jeho historii." width="1920" height="1080"></canvas><span class="easel-clamp" aria-hidden="true"></span><div id="companion" hidden><div id="guide" role="img"><div class="poseFrame"><canvas class="dogPose" width="256" height="256"></canvas></div></div>
 </div></div>
-      <figcaption class="caption"><p class="about">Maličká neuronová síť tu tvoří velké věci v&nbsp;reálném čase. Přidáte se?</p><span id="hint">Klepnutím na dílek zobrazíte jeho historii.</span></figcaption>
+      <figcaption class="caption"><span id="hint">Klepnutím na dílek zobrazíte jeho historii.</span></figcaption>
     </figure>
     <section id="participate" aria-label="Společné malování">
       <style>
@@ -524,6 +524,52 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
 .easel-clamp {
     background-size: 62% 36cqw;
 }
+
+/* galerie 2027-01-01b (smazat cely blok = navrat vzhledu) */
+:root{--muted:#4d504b;--faint:#5b5f5a;--terra:#9c4f35}
+/* lehce tmavsi okraje stranky, do stredu se vytraci; pod obsahem, nechyta mys */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;box-shadow:inset 0 0 clamp(50px,13vw,190px) rgba(84,58,32,.2)}
+/* zahlavi */
+.mast{align-items:flex-end}
+.lede{margin-top:10px;font:400 clamp(17px,1.5vw,20px)/1.4 var(--serif);color:#4b4a46;text-wrap:balance}
+nav{font-size:15px}
+nav a,#hint,.label dt,#tech dt{color:var(--faint)}
+/* platno: jemna tkanina, mekky stin, tichy obrys maloveneho dilku */
+.canvas::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:soft-light;opacity:.2;background:url(data:image/webp;base64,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) 0 0/120px}
+.easel-clamp,#focusTile{z-index:2}
+.frame .canvas #art{box-shadow:0 0 0 1px #3628100f,0 .3cqw .7cqw rgba(54,40,24,.16),0 1.2cqw 3cqw -.6cqw rgba(54,40,24,.2)}
+#focusTile{background:none;filter:none;opacity:1;box-shadow:inset 0 0 0 1px #fffaf08c,0 0 0 1px #1c171233}
+#focusTile:before{content:none}
+#focusTile.quiet{opacity:.6}
+@media(prefers-contrast:more){#focusTile{box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #000}}
+/* stojan: spodek ve skutecnem pomeru stran predlohy (1672:941) */
+.easel::after{height:19.1%;bottom:calc(-19.1% + 1px)}
+.canvas{margin-bottom:11.6%}
+/* pod obrazem: jeden rytmus, jedna linka */
+#live,#elapsed,.intro p{font-size:14px}
+#hint{font-size:14px}
+/* stav a cas: pevna mista podle nejdelsiho textu, pri zmene se nic neposune */
+.liveRow{display:grid;grid-template-columns:8.2em 7.6em;gap:0;font-size:14px;flex:none}
+#live{justify-content:flex-start}
+#elapsed{text-align:right;white-space:nowrap}
+#elapsed:before{content:none}
+#elapsed[hidden]{display:block!important;visibility:hidden}
+#participate .invitation{font-size:15px;color:var(--muted)}
+#participate .brushRow{padding:22px 0}
+#participate summary,.explain>summary,details.panel>summary{padding:18px 0;font-size:20px}
+#participate:not([data-active]) #takeBrush{background:var(--terra);border-color:var(--terra);color:#fffaf4}
+#participate:not([data-active]) #takeBrush:hover{background:#82402a}
+@media(max-width:700px){
+.mast{align-items:flex-start}
+.lede{margin-top:6px;font-size:17px}
+nav{font-size:14px}
+#live,.intro p,#hint,#participate .invitation{font-size:13px}
+.liveRow{grid-template-columns:8.2em;font-size:13px}
+#elapsed,#elapsed[hidden]{display:none!important}
+#participate .brushRow{padding:16px 0 42px}
+#participate summary,.explain>summary,details.panel>summary{padding:15px 0;font-size:18px}
+}
+/* /galerie */
 </style>
       <div class="brushRow">
         <div class="brushCopy">
@@ -676,7 +722,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
 
 
 
-    <details class="explain" id="dilek"><summary>Jak vzniká dílek</summary>
+    <details class="explain" id="dilek"><summary>Jak vzniká obraz</summary>
     <section class="panel" id="work">
       <header><h2 id="now">Jak vzniká dílek</h2><span id="stage"></span></header>
       <div id="phone"></div>
@@ -722,7 +768,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
         <div class="gallery" id="gallery" hidden></div>
       </details>
     </section>
-    <details class="panel"><summary>Čas, teplota a spotřeba</summary>
+    <details class="panel"><summary>Technické zákulisí</summary>
     <dl class="label" aria-label="Provozní údaje" tabindex="0">
       <div><dt id="powerLabel">příkon při zahájení dílku</dt><dd id="wExtra">–&nbsp;W</dd></div>
       <div><dt>cíl chlazení</dt><dd id="targetTemp">–</dd></div>
