@@ -139,13 +139,11 @@
   .ped .ped-more summary{cursor:pointer;color:var(--muted);font-size:12px;padding:4px 0}
   .ped:not(.pinned) .ped-more{display:none}
   .ped .hint{margin:10px 0 4px;color:var(--muted);font-size:11px}
-  .ped .trail{display:flex;gap:2px;height:52px;padding:3px 0}
-  .ped .trail button{flex:1;min-width:0;padding:0;display:flex;flex-direction:column;border-radius:2px;overflow:hidden}
-  .ped .trail button i{flex:1;width:100%}
-  .ped .trail button[aria-pressed=true]{outline:2px solid #292722;outline-offset:1px}
-  .ped .trailEnds{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin:4px 0 12px}
-  .ped .band{display:flex;height:84px;border-radius:4px;overflow:hidden}
-  .ped .band i{flex:1}
+  .ped .shots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .ped .shots button{padding:0;text-align:left;font-size:11px;color:var(--muted)}
+  .ped .shots canvas{display:block;width:100%;aspect-ratio:1;border-radius:4px;background:#eeeae1;margin-bottom:3px}
+  .ped .shots button[aria-pressed=true]{color:inherit}
+  .ped .shots button[aria-pressed=true] canvas{outline:2px solid #292722;outline-offset:1px}
   #split{--cut:50%;aspect-ratio:16/9;position:relative;background:#e6e1d7;border-radius:3px;overflow:hidden;isolation:isolate}
   #split img,#present{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   #past{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
@@ -1345,8 +1343,9 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
        e.clientX<box.right&&e.clientY>=box.top&&e.clientY<box.bottom)return inspectTile(e);
     if(!tilesData || (tilesData.items.at(-1)?.n??-1)<goal){
       if(!historyRequest){
-        historyRequest=fetch('out/tiles.json?v='+goal,{cache:'no-store',signal:AbortSignal.timeout(60000)})
-          .then(r=>{if(!r.ok)throw Error();return r.json()})
+        const load=name=>fetch('out/'+name+'?v='+goal,{cache:'no-store',signal:AbortSignal.timeout(60000)})
+          .then(r=>{if(!r.ok)throw Error();return r.json()});
+        historyRequest=load('nedavne.json').catch(()=>load('tiles.json'))
           .then(data=>{
             if(generation===epoch && Array.isArray(data.items))tilesData=data;
           }).finally(()=>{historyRequest=null});
@@ -1359,6 +1358,27 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     if(id!==clickId||generation!==epoch||!showCanvas())return;
     const now=art.getBoundingClientRect();
     inspectTile({type:'click',clientX:now.left+u*now.width,clientY:now.top+v*now.height});
+  }
+  // Jak místo vypadalo po vrstvě: výřez z náhledu vrstvy, u rozdělané vrstvy ze živého plátna.
+  const layerImages=new Map();
+  function layerImage(layer){
+    if(!layerImages.has(layer)){
+      const img=new Image();
+      img.src='out/galerie/nahledy/vrstva-'+String(layer).padStart(6,'0')+'.webp';
+      const ready=img.decode().then(()=>img);
+      ready.catch(()=>layerImages.delete(layer));
+      layerImages.set(layer,ready);
+      for(const old of layerImages.keys())if(layerImages.size>6&&old!==layer)layerImages.delete(old);
+    }
+    return layerImages.get(layer);
+  }
+  function drawShot(shot,r,place){
+    const x=Math.max(0,place.x),y=Math.max(0,place.y),size=sizeOf(place);
+    const w=Math.min(1920,x+(place.width||size))-x,h=Math.min(1080,y+(place.height||size))-y;
+    shot.width=w; shot.height=h; shot.style.aspectRatio=w+'/'+h;
+    const draw=src=>shot.getContext('2d').drawImage(src,x,y,w,h,0,0,w,h);
+    if(r.active||r.layer===tilesData?.items.at(-1)?.layer){if(lastFrame!==null)draw(art);return}
+    layerImage(r.layer).then(draw).catch(()=>{if(shot.isConnected)shot.replaceWith('Náhled chybí.')});
   }
   let moreOpen=false, pinned=false, records=[], selected=0, cursor=[];
   function sizeOf(t){return t.gn===7?42:t.gn===11?66:84}
@@ -1375,21 +1395,14 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     add('span',head,'Vrstva '+t.layer,'ped-n');
     if(t.t)add('span',head,new Date(t.t*1000).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'}),'ped-when');
     if(pinned)add('button',head,'Zavřít').onclick=closeCard;
-    add('div',ped,!pinned?'Kliknutím otevřete historii místa':records.length>1?'Jak se místo měnilo · posledních '+records.length+' vrstev':'Historie místa','hint');
-    // Časová osa: vlevo nejstarší, vpravo nejnovější, sloupec = barvy po dané vrstvě.
-    const trail=add('div',ped,'','trail');
+    add('div',ped,records.length>1?'Jak se místo měnilo':'Historie místa','hint');
+    const place=records.find(r=>!r.active)||t, shots=add('div',ped,'','shots');
     for(let i=records.length-1;i>=0;i--){
-      const r=records[i],b=add('button',trail,'');
-      for(const h of r.palette||[r.h])add('i',b,'').style.background=color(h);
-      b.title='Vrstva '+r.layer+' · #'+r.n;
-      b.setAttribute('aria-label',b.title);
+      const r=records[i],b=add('button',shots,'');
+      if(Number.isFinite(place.x))drawShot(add('canvas',b,''),r,place);
+      b.append('Vrstva '+r.layer+(i?'':' · teď'));
       b.setAttribute('aria-pressed',String(i===index));
       b.onclick=()=>showRecord(i);
-    }
-    if(records.length>1){
-      const ends=add('div',ped,'','trailEnds');
-      add('span',ends,'Vrstva '+records.at(-1).layer);
-      add('span',ends,'Vrstva '+records[0].layer);
     }
     if(t.active){
       const strip=add('canvas',ped,'','triptych');
@@ -1399,35 +1412,6 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       add('div',ped,t.label,'ped-col').id='activeLabel';
       paintLiveCrop();
     }else{
-    if(t.strip){
-      const img=add('canvas',ped,'','triptych');
-      img.width=96; img.height=32;
-      img.setAttribute('aria-label','Podklad, malba a výsledek');
-      const bytes=Uint8Array.from(atob(t.strip),c=>c.charCodeAt(0));
-      createImageBitmap(new Blob([bytes],{type:'image/png'})).then(bitmap=>{
-        img.getContext('2d').drawImage(bitmap,0,0);
-        bitmap.close();
-      }).catch(()=>{img.replaceWith('Náhled se nepodařilo načíst.');});
-      const labels=add('div',ped,'','labels');
-      for(const name of ['Podklad','Malba','Výsledek'])add('span',labels,name);
-    }else if(t.palette){
-      const band=add('div',ped,'','band');
-      for(const h of t.palette)add('i',band,'').style.background=color(h);
-    }else{
-      const box=add('div',ped,'','ped-mid');
-      const crop=add('canvas',box,'');
-      crop.width=crop.height=80;
-      const left=Math.max(0,t.x),top=Math.max(0,t.y);
-      if(lastFrame!==null)crop.getContext('2d').drawImage(art,left,top,Math.min(1920,t.x+size)-left,Math.min(1080,t.y+size)-top,0,0,80,80);
-      add('span',box,'Dnešní podoba místa na plátně. Původní náhled chybí.');
-    }
-    if(t.palette&&!t.strip)add('div',ped,'Barvy místa po této vrstvě','ped-col');
-    else{
-      const row=add('div',ped,'','ped-col');
-      add('span',row,t.palette?'Výsledek':'Barva');
-      for(const h of t.palette||[t.h])add('span',row,'','ped-sw').style.background=color(h);
-      if(!t.palette)add('span',row,t.c||'');
-    }
     const story=[];
     if(t.strokes)story.push('Pejsek tu položil '+cz(t.strokes,0)+' tahů.');
     if(t.coverage!=null)story.push('Nová malba zakryla '+cz(t.n===currentStudioNumber?currentStudioCoverage:t.coverage*100,0)+' % toho, co bylo pod ní.');
@@ -1485,7 +1469,9 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
       if(saved>=0&&!activeRecord.saved)hits.splice(saved,1);
       if(saved<0||!activeRecord.saved)hits.unshift(activeRecord);
     }
-    hits.splice(20);  // starší vrstvy zůstávají v datech, na kartičce už nic neříkají
+    // Jeden záznam na vrstvu, jen poslední čtyři; starší vrstvy zůstávají uložené na disku.
+    const layers=new Set();
+    for(let i=0;i<hits.length;i++)if(layers.has(hits[i].layer)||layers.size===4)hits.splice(i--,1);else layers.add(hits[i].layer);
     if(!hits.length)return closeCard();
     const pin=e.type==='click';
     if(!pin&&!ped.hidden&&hits.length===records.length&&hits.every((t,i)=>t===records[i]))return;
