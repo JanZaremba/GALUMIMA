@@ -231,19 +231,29 @@ h1 em:after{content:"";display:inline-block;background:#984017;width:.15em;heigh
   #strokeMeter p{margin:12px 0 0;max-width:84ch;font:400 14px/1.6 var(--sans)}
   #stage{font-variant-numeric:tabular-nums}
   .frame{padding-top:2.4%;container-type:inline-size}
-  .frame .canvas{isolation:isolate;margin-bottom:5.7%}
+  .frame .canvas{isolation:isolate;margin-bottom:5.15%}
   .easel{position:absolute;inset:0;pointer-events:none;z-index:-1}
   #art{position:relative;aspect-ratio:16/9}
   #art:not([data-frame]){visibility:hidden}
   .frame .canvas::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:#f3f0e9;box-shadow:0 .45cqw #bdb3a2,0 .7cqw #968671,0 1.4cqw 2cqw #452b1638}
-  .easel::before,.easel::after{content:"";position:absolute;pointer-events:none}
+  .easel::before,.easel::after,.easel i{position:absolute;pointer-events:none}
+  .easel::before,.easel::after{content:""}
   .easel::before{width:7%;height:1.55cqw;min-height:5px;left:46.5%;bottom:calc(100% - 1px);
-    border-radius:.38cqw .38cqw 0 0;
-    background:radial-gradient(circle at center, #887359 0 1px, transparent 1.5px),
-      linear-gradient(#dec8aa,#b79670);
+    border-radius:.3cqw .3cqw 0 0;
+    background:radial-gradient(circle at center, #8e785b 0 1px, transparent 1.5px),
+      linear-gradient(#dbc7ae,#b49776);
     box-shadow:inset 0 1px #fff5,0 1px 2px #4e322320}
-  .easel::after{left:-.6%;width:101.2%;height:5.25cqw;top:100%;
-    background:url("./stojan-dub.png") no-repeat center bottom / 113% 21.55cqw}
+  .easel::after{left:-.55%;width:101.1%;height:.85cqw;min-height:3px;top:100%;border-radius:1px 1px .23cqw .23cqw;
+    background:repeating-linear-gradient(1deg,#65442713 0 1px,transparent 1px 4px),
+      linear-gradient(90deg,#ac8b66,#c5a783 16%,#c9ad8b 47%,#bd9c77 80%,#a88763);
+    box-shadow:inset 0 1px #fff5,inset 0 -1px #6a4e3440}
+  .easel i{top:calc(100% + .55cqw);left:20%;width:2.55%;height:3.85cqw;
+    transform:skewX(-11deg);border-radius:0 0 .24cqw .24cqw;
+    background:repeating-linear-gradient(92deg,#71543916 0 1px,transparent 1px 4px),
+      linear-gradient(90deg,#a88865,#c9ad8b 35%,#b69470);
+    box-shadow:inset 0 -1px #65492f32}
+  .easel i+i{left:auto;right:20%;transform:scaleX(-1) skewX(-11deg)}
+
 
 
   /* UnifrakturMaguntia: Copyright (c) 2010, j. 'mach' wust; Copyright (c) 2009, Peter Wiegel. SIL Open Font License 1.1, text: /typografie/OFL.txt */
@@ -425,7 +435,7 @@ nav a,.label dt,#tech dt,#hint,#paintMeter{color:#737373}
     </header>
     <div class="intro"><p>GALUMIMA <span>·</span> Jan Zaremba</p><div class="liveRow"><span id="live" data-state="off">Připojuji…</span><time id="elapsed" hidden title="Doba provozu galerie včetně přestávek a chlazení"></time></div></div>
     <figure class="frame">
-      <div class="canvas"><div class="easel" aria-hidden="true"></div><canvas hidden id="liveCrop" width="84" height="84" aria-hidden="true"></canvas><div id="focusTile" hidden></div><canvas role="img" id="art" aria-label="Živá mozaika. Kliknutím na dílek otevřete jeho historii." width="1920" height="1080"></canvas><div id="companion" hidden><div id="guide" role="img"><div class="poseFrame"><canvas class="dogPose" width="256" height="256"></canvas></div></div>
+      <div class="canvas"><div class="easel" aria-hidden="true"><i></i><i></i></div><canvas hidden id="liveCrop" width="84" height="84" aria-hidden="true"></canvas><div id="focusTile" hidden></div><canvas role="img" id="art" aria-label="Živá mozaika. Kliknutím na dílek otevřete jeho historii." width="1920" height="1080"></canvas><div id="companion" hidden><div id="guide" role="img"><div class="poseFrame"><canvas class="dogPose" width="256" height="256"></canvas></div></div>
 </div></div>
       <figcaption class="caption"><p class="about">Maličká neuronová síť tu tvoří velké věci v&nbsp;reálném čase. Přidáte se?</p><span id="hint">Klepnutím na dílek zobrazíte jeho historii.</span></figcaption>
     </figure>
