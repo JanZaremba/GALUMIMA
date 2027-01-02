@@ -2,44 +2,42 @@
 
 [Živá galerie](https://www.50kwp.cz/) · [Zdroj stránky](web/index.html)
 
-Před prvním dílkem si malíř prohlédne celé plátno. Plánovač v17 vybere návrh kompozice. Malíř v14 pak skládá jednotlivé dílky z tahů štětce. S jejich výpočtem může pomoci i prohlížeč návštěvníka.
+Jedno plátno, které v reálném čase pořád dokola přemalovává malá neuronová síť. Běží na Raspberry Pi 3 B, obrazy nevznikají v cloudu. Autor Jan Zaremba jí říká pejsek. S výcvikem pomáhají Codex a Claude Code.
 
-Na začátku každého dílku určí naměřený příkon, kolik předchozí malby bude prosvítat. Vyšší příkon znamená větší krytí.
+## Jak maluje teď (GALUMIMA v20)
 
-Po každé vrstvě program porovná rozložení tvarů s předchozí vrstvou. Když se struktura dvakrát za sebou změní o méně než 15 %, uloží hotový obraz. Další motiv vzniká na stejném plátně.
+Platí od 1. ledna 2027.
+
+1. **Nápad.** Síť si z náhodného šumu vymyslí motiv celého obrazu. Motiv pak drží ve všech jeho vrstvách.
+2. **Dílky.** Plátno 1920 × 1080 bodů maluje po čtvercích 84 × 84. Každý dílek si síť znovu představí po svém. Skutečné tahy štětce nepokládá, jejich vzhled je součástí vymyšleného obrazu.
+3. **Krytí.** Nová malba překryje starou ze 75 až 95 % podle naměřeného příkonu počítače. Zbytek prosvítá.
+4. **Hotový obraz.** Když se vrstvy po sobě skoro nemění, nejpozději ale po pěti vrstvách, začne nový motiv na stejném plátně.
+
+Návštěvník může malování na chvíli převzít. Stejná síť pak počítá dílky v jeho prohlížeči a galerie výsledek před položením na plátno kontroluje.
+
+v20 je malá latentní difuzní síť, trénovaná na 917 obrázcích, které si autor za roky uložil. K převodu obrazu používá hotový kodér a dekodér TAESD.
+
+## Vývoj
+
+| Kdy | Co se změnilo |
+| --- | --- |
+| prosinec 2026 | ikony od modelu Gemma 3 270M |
+| 22. 12. 2026 | v9, první vlastní model, maluje tahy štětce |
+| 28. 12. 2026 | štětec v14 a plánovač v17, motivy si půjčoval ze sbírky obrázků |
+| 31. 12. 2026 | v19, vlastní návrhy |
+| 1. 1. 2027 | v20, vymýšlí motiv i každý dílek |
 
 ## Co je v tomto repozitáři
 
-Stránka galerie se aktualizuje z živé instalace. [Generátor](gen.py) a [test](test_gen.py) patří ke staršímu demu s Gemmou. Současný malíř, jeho váhy a obrazové předlohy jsou spravovány samostatně. Místní ukázka nemá všechny služby živé galerie.
+- `web/index.html`: stránka živé galerie, aktualizuje se sama. Písma, obrázky a další služby galerie tu nejsou, místně se proto nezobrazí celá.
+- `gen.py` a `test_gen.py`: starší generátor ikon s Gemmou z prosince 2026. Dnes už nemaluje a je tu jen jako archiv, samostatně se nespustí.
 
-## Vyzkoušení bez modelu a měřiče
+Současný malíř v20, jeho váhy ani tréninkové obrázky tu nejsou.
 
-V kořenové složce projektu spusťte v Linuxu nebo macOS s Pythonem 3.10+ následující příkazy. Stačí standardní knihovna Pythonu.
+## English
 
-```sh
-python3 test_gen.py
-GALERIE_OUT=web/out python3 gen.py --demo 80
-python3 -m http.server 8000 --bind 127.0.0.1 --directory web
-```
+One canvas, continuously repainted by a small neural network on a Raspberry Pi 3 B, with no cloud service involved. Since 1 January 2027 the painter is GALUMIMA v20, a small latent diffusion network trained on 917 pictures the author had saved over the years. It uses the existing TAESD image encoder and decoder.
 
-Otevřete [místní galerii](http://127.0.0.1:8000). Demo vytvoří statický náhled. Pro průběžnou simulaci spusťte v dalším terminálu příkaz níže. Při dalším spuštění se pokračuje z uloženého plátna.
+The network invents a motif from random noise and keeps it for all layers of one painting. It then repaints the 1920 × 1080 canvas in 84 × 84 px tiles, reimagining each tile. It does not place real brushstrokes, the texture is generated. New paint covers 75 to 95% of the old, depending on the measured power draw. A new motif starts when consecutive layers barely change, or after five layers at the latest. Visitors can take over and compute tiles in their browser, and the gallery checks the results.
 
-```sh
-GALERIE_OUT=web/out python3 gen.py --sim --no-model --interval 5
-```
-
-## English · A painting in layers
-
-Before the first tile, the v17 planner considers the existing canvas and selects a composition. The v14 painter builds each tile from brushstrokes. A visitor’s browser can help compute them. Higher power readings increase opacity.
-
-After each layer the program measures structural change. Two consecutive changes below 15% finish the painting. The gallery saves it and starts another motif on the same canvas.
-
-This repository contains the live page and an older Gemma demo. The demo commands above run locally without a model or meter. The production painter and its supporting services are maintained separately.
-
-### Nastavení staršího dema · Legacy demo settings
-
-| Variable | Účel / Purpose |
-| --- | --- |
-| `GALERIE_OUT` | Adresář obrazu a stavu / Canvas and checkpoint directory |
-| `LLAMA_HOST` | Adresa llama-server / Host and port for llama-server, default `127.0.0.1:8090` |
-| `SHELLY_URL` | Adresa měření / Shelly Switch.GetStatus endpoint returning `apower` and `aenergy.total` |
+This repository contains the live page (`web/index.html`) and, as an archive only, the December 2026 icon generator based on Gemma (`gen.py`, `test_gen.py`), which does not run on its own. The v20 painter, its weights and the training pictures are not included.
